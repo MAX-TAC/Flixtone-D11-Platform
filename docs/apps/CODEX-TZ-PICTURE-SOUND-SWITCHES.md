@@ -99,6 +99,115 @@
 
 ---
 
+## 2A. Цветовые тюнеры — полный список (28 параметров)
+
+`tv_picture_color_tune_enable = 1` (включено). Это **поканальная цветокоррекция по 7 секторам**
+плюс калибровка баланса белого. В текущем меню этого нет — только общая цветовая температура.
+
+### 2A.1 По 7 цветам: тон, насыщенность, яркость (21 параметр)
+
+Диапазон всех: **0…100**, по умолчанию 50.
+
+| Сектор | Тон (hue) | Насыщенность | Яркость |
+|---|---|---|---|
+| Красный | `tv_picture_color_tune_hue_red` | `tv_picture_color_tune_saturation_red` | `tv_picture_color_tune_brightness_red` |
+| Зелёный | `..._hue_green` | `..._saturation_green` | `..._brightness_green` |
+| Синий | `..._hue_blue` | `..._saturation_blue` | `..._brightness_blue` |
+| Голубой (cyan) | `..._hue_cvan` | `..._saturation_cvan` | `..._brightness_cvan` |
+| Пурпурный | `..._hue_megenta` | `..._saturation_megenta` | `..._brightness_megenta` |
+| Жёлтый | `..._hue_yellow` | `..._saturation_yellow` | `..._brightness_yellow` |
+| Телесный | `..._hue_flesh_tone` | `..._saturation_flesh_tone` | `..._brightness_flesh_tone` |
+
+> Внимание: вендор пишет `cvan` (вместо cyan) и `megenta` (вместо magenta) — это **имена ключей**,
+> их нельзя «исправлять».
+
+### 2A.2 Баланс белого: gain и offset (6 параметров)
+
+| Параметр | Ключ | Диапазон | По умолчанию |
+|---|---|---|---|
+| Усиление красного | `tv_picture_color_tune_gain_red` | 0…100 | 50 |
+| Усиление зелёного | `tv_picture_color_tune_gain_green` | 0…100 | 50 |
+| Усиление синего | `tv_picture_color_tune_gain_blue` | 0…100 | 50 |
+| Смещение красного | `tv_picture_color_tune_offset_red` | 0…100 | 50 |
+| Смещение зелёного | `tv_picture_color_tune_offset_green` | 0…100 | 50 |
+| Смещение синего | `tv_picture_color_tune_offset_blue` | 0…100 | 50 |
+
+### 2A.3 Что это даёт
+
+- **Тон по секторам** — можно сдвинуть конкретный цвет (например, сделать кожу теплее, не трогая всё).
+- **Насыщенность по секторам** — приглушить перенасыщенный красный, усилить зелёный.
+- **Яркость по секторам** — вытянуть тёмные оттенки конкретного цвета.
+- **Gain/offset** — классическая калибровка баланса белого (как в мониторах).
+
+### 2A.4 Где разместить
+
+Новая группа **«Цветокоррекция»** на странице «Изображение», после «Цвет и баланс белого»:
+
+```
+Цветокоррекция
+  Включить                      → переключатель (color_tune_enable)
+  Красный: тон                  → слайдер 0..100
+  Красный: насыщенность         → слайдер 0..100
+  Красный: яркость              → слайдер 0..100
+  ... (то же для зелёного, синего, голубого, пурпурного, жёлтого, телесного)
+  Усиление R / G / B            → 3 слайдера
+  Смещение R / G / B            → 3 слайдера
+```
+
+Итого 28 контролов — много, поэтому лучше **вложенным экраном** «Цветокоррекция», а не одной простынёй.
+
+---
+
+## 2B. Дополнительные функции картинки (проверены 2026-12-01)
+
+| Функция | Ключ | Ответ | Что делает |
+|---|---|---|---|
+| Auto Color | `tv_picture_video_auto_color` | ✅ 0 | Автоматическая подстройка цвета |
+| **APO** (Automatic Playback Optimization) | `tv_picture_video_automatic_playback_optimization` | ✅ 0 | Авто-оптимизация под тип контента |
+| Blue Stretch | `tv_picture_video_blue_stretch` | ✅ 0 | Растяжение синего канала |
+| Color Space | `tv_picture_video_color_space` | ✅ 0 | Выбор цветового пространства |
+| IMAX Auto Detect | `tv_picture_video_imax_auto_detect` | ✅ 0 | Автоопределение IMAX-контента |
+| Light Sense | `tv_picture_video_light_sense` | ✅ 0 | Датчик освещённости |
+| Low Blue Light | `tv_picture_video_low_bluelight` | ✅ 0 | Защита глаз (меньше синего) |
+| PC Mode | `tv_picture_video_pc_mode` | ✅ 0 | Режим подключения к ПК |
+| HDMI RGB Range | `tv_picture_video_hdmi_rgb_range` | ✅ 0 | Full/Limited RGB для HDMI |
+| Film Mode (DI) | `tv_picture_video_di_film_mode` | ✅ 0 | Обработка плёночного материала (24p) |
+| **Local Dimming** | `tv_picture_video_local_dimming` | ❌ **-1** | Не поддерживается (1LCD) |
+| DLG Mode | `tv_picture_video_dlg_mode` | ⬜ нет вызова | Не слушается OEM-сервисом |
+
+### Дополнительно: функции в APK, но БЕЗ ключа `tv_picture_*`
+
+Эти config ID существуют в `com.trd.framework`, но OEM не создал для них `Settings.Global`-ключ,
+поэтому **через `settings put` их не активировать** (проверено: прямая запись `g_video__*` игнорируется):
+
+```
+g_video__vid_deblocking            — устранение блочности (важно для YouTube 1080p!)
+g_video__vid_di_edge               — деинтерлейсинг: кромки
+g_video__vid_di_ma                 — деинтерлейсинг: motion adaptive
+g_video__vid_xvycc                 — расширенный цветовой охват xvYCC
+g_video__vid_wgc                   — Wide Gamut Control
+g_video__vid_gamut_mapping_mode    — маппинг охвата
+g_video__vid_dynamic_range_expansion — расширение динамического диапазона
+g_video__vid_vibrant_color         — насыщенный цвет
+g_video__vid_black_stretch         — растяжение чёрного
+g_video__vid_white_stretch         — растяжение белого
+g_video__vid_luma                  — управление яркостью (luma)
+g_video__vid_black_bar_detect      — детект чёрных полос
+g_fusion_picture__auto_picture     — авто-режим картинки
+g_fusion_picture__dynamic_contrast — динамический контраст
+g_fusion_picture__mpeg_art_reduction — устранение MPEG-артефактов
+g_fusion_picture__noise_reduction  — шумоподавление (fusion-путь)
+g_fusion_picture__macro_dimming    — макро-димминг
+g_fusion_picture__film_mode        — плёночный режим (fusion-путь)
+```
+
+**Как их активировать:** только прямым вызовом `MtkTvConfig.setConfigValue(cfgId, value)`
+из системного приложения (uid 1000). `MtkTvConfig` — MediaTek TW SDK, лежит в
+`/system/framework/` или в пакете `com.mediatek.tv.service`, не в публичном `framework.jar`.
+Это отдельная задача — требует проверки доступности класса из нашего APK.
+
+---
+
 ## 3. Куда разместить в меню
 
 ### Страница «Изображение»

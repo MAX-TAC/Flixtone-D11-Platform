@@ -84,9 +84,71 @@
 | Функция | Ключ | Статус |
 |---|---|---|
 | Color Tuner (включение) | `tv_picture_color_tune_enable` | ✅ 1 |
-| Тон/насыщенность/яркость по 7 цветам | `tv_picture_color_tune_*` | ⬜ (28 параметров) |
-| RGB gain/offset | `tv_picture_color_tune_gain_*`, `offset_*` | ⬜ |
-| Blue light | `tv_picture_video_low_bluelight` | ⬜ |
+| Тон/насыщенность/яркость по 7 цветам | `tv_picture_color_tune_*` | ✅ 21 параметр, 0…100 |
+| RGB gain | `tv_picture_color_tune_gain_*` | ✅ 3 параметра, 0…100 |
+| RGB offset | `tv_picture_color_tune_offset_*` | ✅ 3 параметра, 0…100 |
+| Blue light | `tv_picture_video_low_bluelight` | ✅ 0 |
+
+### Полный список цветового тюнера (28 параметров)
+
+**По 7 секторам** (red, green, blue, cvan/cyan, megenta/magenta, yellow, flesh_tone):
+
+| Параметр | Ключи | Диапазон |
+|---|---|---|
+| Тон | `tv_picture_color_tune_hue_<сектор>` | 0…100 (50 = нейтраль) |
+| Насыщенность | `tv_picture_color_tune_saturation_<сектор>` | 0…100 |
+| Яркость | `tv_picture_color_tune_brightness_<сектор>` | 0…100 |
+
+**Баланс белого** (gain/offset R/G/B): 0…100, по умолчанию 50.
+
+> Имена `cvan` и `megenta` — вендорские опечатки в идентификаторах, менять нельзя.
+
+### Дополнительные функции картинки (проверено 2026-12-01)
+
+| Функция | Ключ | Статус |
+|---|---|---|
+| Auto Color | `tv_picture_video_auto_color` | ✅ |
+| APO (Automatic Playback Optimization) | `tv_picture_video_automatic_playback_optimization` | ✅ |
+| Blue Stretch | `tv_picture_video_blue_stretch` | ✅ |
+| Color Space | `tv_picture_video_color_space` | ✅ |
+| IMAX Auto Detect | `tv_picture_video_imax_auto_detect` | ✅ |
+| Light Sense | `tv_picture_video_light_sense` | ✅ |
+| Low Blue Light | `tv_picture_video_low_bluelight` | ✅ |
+| PC Mode | `tv_picture_video_pc_mode` | ✅ |
+| HDMI RGB Range | `tv_picture_video_hdmi_rgb_range` | ✅ |
+| Film Mode (DI) | `tv_picture_video_di_film_mode` | ✅ |
+| **Local Dimming** | `tv_picture_video_local_dimming` | ❌ **-1** (1LCD) |
+| DLG Mode | `tv_picture_video_dlg_mode` | ⬜ нет вызова OEM |
+
+### Функции в APK без ключа Settings.Global
+
+Присутствуют как config ID в `com.trd.framework`, но OEM не создал `tv_*`-ключ,
+поэтому через `settings put` **не активируются** (проверено — прямая запись `g_video__*` игнорируется):
+
+```
+g_video__vid_deblocking              — устранение блочности (критично для 1080p YouTube)
+g_video__vid_di_edge                 — деинтерлейсинг: кромки
+g_video__vid_di_ma                   — деинтерлейсинг: motion adaptive
+g_video__vid_xvycc                   — расширенный цветовой охват
+g_video__vid_wgc                     — Wide Gamut Control
+g_video__vid_gamut_mapping_mode      — маппинг охвата
+g_video__vid_dynamic_range_expansion — расширение динамического диапазона
+g_video__vid_vibrant_color           — насыщенный цвет
+g_video__vid_black_stretch           — растяжение чёрного
+g_video__vid_white_stretch           — растяжение белого
+g_video__vid_luma                    — управление яркостью
+g_video__vid_black_bar_detect        — детект чёрных полос
+g_fusion_picture__auto_picture       — авто-режим
+g_fusion_picture__dynamic_contrast   — динамический контраст
+g_fusion_picture__mpeg_art_reduction — устранение MPEG-артефактов
+g_fusion_picture__noise_reduction    — шумоподавление (fusion-путь)
+g_fusion_picture__macro_dimming      — макро-димминг
+g_fusion_picture__film_mode          — плёночный режим (fusion-путь)
+```
+
+**Как активировать:** только прямым вызовом `MtkTvConfig.setConfigValue(cfgId, value)`
+из системного приложения (uid 1000). Класс MediaTek TW SDK, лежит не в публичном `framework.jar`
+(проверено — в framework.jar его нет). Требует отдельного исследования доступности из нашего APK.
 
 ### 2.4 Режимы и пресеты
 

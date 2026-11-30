@@ -245,17 +245,128 @@ g_fusion_picture__film_mode          — плёночный режим (fusion-�
 
 | Датчик | Путь | Статус |
 |---|---|---|
+| Акселерометр | `LSM6DDS3TR`, `android.sensor.accelerometer` | ✅ есть |
+| Гироскоп | `LSM6DDS3TR`, `android.sensor.gyroscope` | ✅ есть |
+| Game Rotation / Gravity / Linear Accel | AOSP-производные | ✅ есть |
+| **Датчик освещённости (Light Sense)** | — | ❌ **ФИЗИЧЕСКИ ОТСУТСТВУЕТ** |
+| Датчик приближения | — | ❌ нет |
 | Температура CPU | thermal zone `mtk-thermal` | ✅ работает |
 | Температура GPU | thermal zone `gpu-thermal` | ✅ |
 | Температура APU | thermal zone `apu-thermal` | ✅ |
-| **Температура LCD** | `com.trd.sdk.TrdSystemManager.getTemperatureCtrl().getTemperatueLCD()` | 🟡 требует OEM-пути |
+| **Температура LCD** | `TrdSystemManager.getTemperatureCtrl().getTemperatueLCD()` | 🟡 требует OEM-пути |
 | **Температура LED** | то же, `getTemperatueLED()` | 🟡 требует OEM-пути |
 | Ambient | то же, `getTemperatueAMB()` | ⬜ |
 | Скорость вентилятора | `getFanSpeed()` | ⬜ |
 | ToF (дальномер) | `getTofCtrl()` | ✅ есть на 8054, отсутствует на 8052 |
-| Датчик освещённости | `g_video__vid_light_sense_switch` | ⬜ |
+
+### Про Light Sense (проверено 2026-12-01)
+
+```
+dumpsys sensorservice: только accelerometer, gyroscope, game_rotation, gravity, linear_acceleration
+mAmbientLightSensor = Sensor{type: , name: , ...}   ← пустой
+```
+
+**Вывод:** `tv_picture_video_light_sense` принимает `return=0`, но **датчика нет** — эффекта не будет.
+Контрол в меню добавлять **не нужно**. Это же касается авто-подстройки яркости под освещение.
 
 **Важно:** имена `getLedTem`/`getLcdTem` в коде KuSource **перепутаны вендором** — `getLedTem` читает LCD, `getLcdTem` читает LED.
+
+---
+
+## 5A. Режимы изображения (расшифровано 2026-12-01)
+
+`picture_mode` → `g_video__picture_mode`. Расшифровка по логу `DataSeparaterUtil`:
+
+| Значение | Режим |
+|---|---|
+| 0 | **User** (пользовательский) |
+| 1 | Other |
+| 2 | **Sport** |
+| 3 | **Vivid** (яркий) |
+| 4, 5, 6 | Other |
+| 7 | **Standard** |
+| 8 | Other |
+| 9 | **Movie** (кино) |
+| 10 | **Game** |
+| 11 | **EnergySaving** (эко) |
+| 12…20 | Other (включая AI_PQ) |
+
+**Проверено:** все значения 0…20 принимаются (`return=0`), кроме того `picture_mode=16` был текущим по умолчанию.
+
+**AI PQ** присутствует в enum (`PICTURE_MODE_AI_PQ` / `VIDEO_PICTUREMODE_AI_PQ`), но его числовое
+значение в логе отображается как `Other` — точное значение требует отдельного определения
+(кандидаты: 12…20). При включении AI-режима OEM читает `g_video__vid_aisr` — это единственная
+AI-обработка изображения, которая реально есть.
+
+---
+
+## 5B. AI-функции: итоговый вывод (2026-12-01)
+
+Полный поиск по `com.coolux.source`, `com.trd.framework`, `com.rjpj.tcorrection`:
+
+| AI-функция | Где | Статус |
+|---|---|---|
+| **AI PQ** (режим изображения) | `PICTURE_MODE_AI_PQ` | 🟡 пресет есть, внутри только AISR |
+| **AISR** (AI Super Resolution) | `g_video__vid_aisr`, `VIDEOINFO_TYPE_AISR_LEVEL` | ✅ работает, но эффект = лёгкое усиление контуров |
+| **AI AQ** (звук) | `AUD_SOUND_MODE_AI_AQ`, `AUDIO_INFO_GET_TYPE_AIAQ_SUPPORT` | ⬜ не проверено на слух |
+| **AI коррекция трапеции** | `persist.rjpj.autokeystone.*` | ✅ работает |
+| **AI автофокус** | `persist.rjpj.autofocus.*` | ✅ работает |
+| **AI обход препятствий** | `persist.rjpj.obstacle.avoidance` | ✅ работает |
+| **AI авто-вертикаль** | `persist.rjpj.keystone.auto.vertical` | ✅ |
+| IMAX Auto Detect | `tv_picture_video_imax_auto_detect` | ✅ принимается, AI не является |
+
+**Вывод: тема AI закрыта.** Кроме коррекции проекции и слабого AISR — ничего нет.
+Ни нейросетевого апскейла, ни AI-денойза, ни AI-MEMC на этом SoC не реализовано.
+Названия «AI» в интерфейсе — маркетинг: внутри обычные адаптивные фильтры.
+
+---
+
+## 5C. Аппаратные улучшатели, которые НЕ используются
+
+Проверено по `return value` и наличию `Settings.Global`-ключа:
+
+| Функция | Config ID | Ключ | Статус |
+|---|---|---|---|
+| **Deblocking** (устранение блочности) | `g_video__vid_deblocking` | **нет** | 🟡 аппаратно есть, недоступно |
+| **MPEG Art Reduction** | `g_fusion_picture__mpeg_art_reduction` | **нет** | 🟡 аппаратно есть, недоступно |
+| xvYCC (расширенный охват) | `g_video__vid_xvycc` | **нет** | 🟡 |
+| WGC (Wide Gamut Control) | `g_video__vid_wgc` | **нет** | 🟡 |
+| Gamut Mapping Mode | `g_video__vid_gamut_mapping_mode` | **нет** | 🟡 |
+| Dynamic Range Expansion | `g_video__vid_dynamic_range_expansion` | **нет** | 🟡 |
+| Vibrant Color | `g_video__vid_vibrant_color` | **нет** | 🟡 |
+| Black/White Stretch | `g_video__vid_black_stretch` / `white_stretch` | **нет** | 🟡 |
+| Di Edge / Di MA (деинтерлейсинг) | `g_video__vid_di_edge` / `di_ma` | **нет** | 🟡 |
+| Auto Picture | `g_fusion_picture__auto_picture` | **нет** | 🟡 |
+| Dynamic Contrast | `g_fusion_picture__dynamic_contrast` | **нет** | 🟡 |
+| Macro Dimming | `g_fusion_picture__macro_dimming` | **нет** | 🟡 |
+
+**Почему недоступны:** OEM-сервис `agent.tvmenusettingsservice` маппит только фиксированный список
+`tv_*` → `g_*`. Прямая запись `g_video__*` игнорируется (проверено — лог `setConfigValue` не появляется).
+
+**Как открыть:** вызвать `MtkTvConfig.setConfigValue(cfgId, value)` напрямую из системного APK (uid 1000).
+Класс MediaTek TW SDK **отсутствует** в публичном `framework.jar` (проверено). Требуется поиск в
+`com.mediatek.tv.service` или vendor-библиотеках.
+
+**Приоритет для картинки:** deblocking и mpeg_art_reduction — именно они борются с артефактами
+сжатия YouTube 1080p (блочность, «мыльность»). Это единственные оставшиеся функции с реальным
+потенциалом улучшения.
+
+---
+
+## 5D. HDR: панель заявляет, но режим один
+
+```
+hdrCapabilities: mSupportedHdrTypes=[2, 3]   (HDR10, HLG)
+mMaxLuminance = 500.0 нит
+supportedColorModes = [0]                     ← только SDR-режим!
+mIsHdrLayerPresent = false
+```
+
+**Противоречие:** панель сообщает поддержку HDR10/HLG, но доступен только один цветовой режим (SDR).
+Dolby Vision отсутствует (нет `colorMode` для DV, нет DoVi-конфига в активном состоянии).
+
+**Вывод:** HDR потенциально возможен на уровне метаданных, но фактическое переключение в HDR-режим
+не подтверждено. Требуется HDR-контент для проверки.
 
 ---
 

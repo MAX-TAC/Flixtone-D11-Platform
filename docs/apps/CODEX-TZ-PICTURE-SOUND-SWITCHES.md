@@ -1,0 +1,200 @@
+# ТЗ для Codex: добавить переключатели и ползунки картинки/звука в кастомное меню
+
+Дата: 2026-12-01
+Устройство: FlixTone D11, 8054 (`mt5873`/`mt9660`, 1LCD, Android 13)
+Проверено: все ключи ниже опрошены на живом устройстве через `setConfigValue` → `return value`.
+
+---
+
+## 0. Как читать этот документ
+
+- `return=0` — железо принимает настройку (проверено на живом проекторе 2026-12-01).
+- `return=-1` — НЕ поддерживается этой моделью, контрол добавлять НЕ нужно.
+- Все ключи читаются/пишутся через **`Settings.Global`** (`settings put global <key> <value>`).
+- Запись в `Settings.Global` автоматически доходит до железа через `agent.tvmenusettingsservice`
+  → `TV_MtkTvConfig.setConfigValue`. Применяется мгновенно (`isUpdate=3`).
+- **Важно:** значения `-1` не использовать — это «не поддерживается».
+
+---
+
+## 1. Важное различие: ДВЕ разные группы настроек
+
+Пользователь спрашивал, являются ли `dark_detail`, `local_contrast`, `sharpness`, `de_counter`
+теми же настройками, что яркость/контраст/гамма. **Ответ: нет, это разные блоки обработки.**
+
+### Группа A — базовые уровни (глобальные, влияют на весь сигнал)
+
+| Параметр | Ключ | Диапазон | Тип | Проверка |
+|---|---|---|---|---|
+| Яркость | `picture_brightness` | 0…100 | слайдер | работает (значение 50) |
+| Контраст | `picture_contrast` | 0…100 | слайдер | работает (значение 50) |
+| Резкость | `picture_sharpness` | 0…100 | слайдер | работает (значение 12) |
+| Гамма | `picture_gamma` | 0…3 | список | работает (значение 2) |
+
+### Группа B — адаптивная видео-обработка (отдельные блоки, влияют локально)
+
+| Параметр | Ключ | Диапазон | Тип | Проверка |
+|---|---|---|---|---|
+| Детализация теней | `tv_picture_video_dark_detail` | 0…3 (принимает и 5) | список/слайдер | return=0 ✅ |
+| Локальный контраст | `tv_picture_video_local_contrast_control` | 0…3 | список | return=0 ✅ |
+| Подавление контуров (de-contour) | `tv_picture_video_de_counter` | 0…1 | переключатель | return=0 ✅ |
+| Адаптивная яркость (luma) | `tv_picture_video_adaptive_luma_control` | 0…3 | список | return=0 ✅ |
+| AISR (усиление контуров) | `tv_picture_video_aisr` | 0…3 | список | return=0 ✅, эффект слабый |
+| Precision Detail | `tv_picture_video_precision_detail` | 0…1 | переключатель | return=0 ✅ |
+| MaxVivid | `tv_picture_video_maxvivid` | 0…1 | переключатель | return=0 ✅ |
+| Live Tone | `tv_picture_video_live_tone` | 0…1 | переключатель | return=0 ✅ |
+| Flesh Tone | `tv_picture_video_flesh_tone` | 0…1 | переключатель | return=0 ✅ |
+| DNR (шумодав) | `tv_picture_advance_video_dnr` | 0…3 | список | return=0 ✅ |
+| MPEG NR | `tv_picture_advance_video_mpeg_nr` | 0…3 | список | return=0 ✅ |
+| MEMC (генерация кадров) | `tv_picture_advance_video_mjc_effect` | 0…3 | список | return=0 ✅, эффект заметен |
+| MEMC demo (split) | `tv_picture_video_mjc_demo_partition` | 0…100? | список | доставляется, split-screen не появлялся — требует проверки значений 25/50/75 |
+
+### НЕ поддерживается — контролы НЕ добавлять
+
+| Параметр | Ключ | Ответ |
+|---|---|---|
+| 4K UHD Upscaling | `tv_picture_video_4k_uhd_upscaling` | **-1** ❌ |
+| Noise Reduction (общий) | `tv_picture_video_noise_reduction` | **-1** ❌ |
+| Speaker L/R swap | `sound_speaker_lr_swap` | **-1** ❌ |
+
+---
+
+## 2. Звук — что добавлять
+
+Все ниже проверены, `return=0`.
+
+### 2.1 Группа «Улучшение звука» (переключатели)
+
+| Название в UI | Ключ | Тип |
+|---|---|---|
+| Dolby Atmos | `sound_advanced_dolby_atmos` | переключатель |
+| Dolby Audio Processing | `sound_advanced_dolby_ap` | переключатель |
+| Виртуальное окружение | `sound_advanced_surround_virtualizer` | переключатель |
+| Выравнивание громкости | `sound_advanced_volume_leveler` | переключатель |
+| Усиление диалогов | `sound_advanced_dialogue_enhancer` | переключатель |
+| DTS Studio Sound | `sound_dts_studio_enable` | переключатель |
+| DTS TruSurround | `sound_dts_trusurroundx` | переключатель |
+| DTS TruVolume HD | `sound_dts_truvolumehd` | переключатель |
+| DTS Dialog Clarity | `sound_dts_dialogClarity` | список 0…3 |
+| DBX | `sound_dbx_enable` | переключатель |
+| Усиление баса | `sound_bass_enhancement` | переключатель |
+| Sonic Emotion | `sound_sonic_emotion` | переключатель |
+| Absolute 3D Sound | `sound_absolute_3d_sound` | переключатель |
+| Автогромкость | `sound_auto_volume_control` | переключатель |
+
+### 2.2 Группа «Баланс и тембр» (слайдеры)
+
+| Название | Ключ | Диапазон |
+|---|---|---|
+| Баланс L/R | `sound_balance` | −50…+50 (0 = центр) |
+| Басы | `sound_bass` | 0…10 |
+| Высокие | `sound_treble` | 0…10 |
+
+### 2.3 Задержки (уже частично есть)
+
+| Название | Ключ | Диапазон |
+|---|---|---|
+| Задержка динамиков | `sound_speaker_delay` | мс |
+| Задержка SPDIF | `sound_spdif_delay` | мс |
+
+---
+
+## 3. Куда разместить в меню
+
+### Страница «Изображение»
+
+Существующие группы: «Обработка изображения», «Цвет и баланс белого», «Видеопоток (не влияет на Android)».
+
+Добавить в **«Обработка изображения»**:
+
+```
+Обработка изображения
+  MEMC                          → переход (уже есть)
+  HDR                           → переключатель (уже есть)
+  Живой тон (Live Tone)         → переключатель (уже есть)
+  AISR                          → СПИСОК 0..3 (сейчас переключатель!)  ← ИЗМЕНИТЬ
+  Precision Detail              → переключатель                        ← ДОБАВИТЬ
+  Детализация теней             → СПИСОК 0..3                          ← ДОБАВИТЬ
+  Локальный контраст            → СПИСОК 0..3                          ← ДОБАВИТЬ
+  Подавление контуров           → переключатель                        ← ДОБАВИТЬ
+  MaxVivid                      → переключатель                        ← ДОБАВИТЬ
+  Шумоподавление (DNR)          → СПИСОК 0..3                          ← ДОБАВИТЬ
+  Шумоподавление MPEG           → СПИСОК 0..3                          ← ДОБАВИТЬ
+```
+
+В группу **«Видеопоток»** (или отдельную «Базовые»):
+
+```
+  Яркость                       → слайдер 0..100 (picture_brightness)
+  Контраст                      → слайдер 0..100 (picture_contrast)
+  Резкость                      → слайдер 0..100 (picture_sharpness)
+  Гамма                         → список 0..3     (picture_gamma)
+```
+
+### Страница «Звук»
+
+Добавить группу **«Улучшение звука»** (после «Обработка звука»):
+
+```
+Улучшение звука
+  Dolby Atmos                   → переключатель
+  Dolby Audio Processing        → переключатель
+  Виртуальное окружение         → переключатель
+  Выравнивание громкости        → переключатель
+  Усиление диалогов             → переключатель
+  DTS Studio Sound              → переключатель
+  DTS TruSurround               → переключатель
+  DTS TruVolume HD              → переключатель
+  DTS Dialog Clarity            → СПИСОК 0..3
+  DBX                           → переключатель
+  Усиление баса                 → переключатель
+  Sonic Emotion                 → переключатель
+  Absolute 3D Sound             → переключатель
+```
+
+И группу **«Баланс и тембр»**:
+
+```
+Баланс и тембр
+  Баланс                        → слайдер −50..+50
+  Басы                          → слайдер 0..10
+  Высокие                       → слайдер 0..10
+```
+
+---
+
+## 4. Требования к реализации
+
+1. **Только `Settings.Global`** — не создавать новых SharedPreferences. Все ключи уже существуют
+   и слушаются OEM-сервисом `agent.tvmenusettingsservice`, который применяет их мгновенно.
+2. **Не добавлять контролы для `return=-1`** (см. раздел 1).
+3. **AISR — изменить с переключателя на список 0…3**, потому что это уровень, а не вкл/выкл.
+4. **MEMC (`mjc_effect`) — список 0…3**, уже встречается как «Игровой режим»; проверить, не дублируется.
+5. Все подписи — на русском, как в существующем меню.
+6. Порядок — как в разделах 3.1/3.2, чтобы логика была: базовые → адаптивные → шум/детали.
+7. **Не трогать** `g_video__*` напрямую — только через `Settings.Global`-ключи (`tv_picture_*`),
+   иначе OEM-сервис не применит.
+
+---
+
+## 5. Что подтверждено на устройстве (доказательства)
+
+```
+2026-12-01 00:34  TV_MtkTvConfig: setConfigValue cfgId=g_video__vid_dark_detail, value=1,
+                  Leave setConfigValue, return value = 0
+2026-12-01 00:21  TV_MtkTvConfig: setConfigValue cfgId=g_video__vid_aisr, value=3,
+                  Leave setConfigValue, return value = 0
+2026-12-01 00:21  TV_MtkTvConfig: setConfigValue cfgId=g_fusion_picture__4k_uhd_upscaling, value=1,
+                  Leave setConfigValue, return value = -1        ← не поддерживается
+```
+
+Полная карта: `docs/hardware/HARDWARE-FEATURES-MAP.md`.
+
+---
+
+## 6. Ограничения, которые важно знать
+
+- **Настоящего 4K-апскейлера нет** — `4k_uhd_upscaling` возвращает `-1`. Не обещать в UI «4K».
+- AISR даёт только лёгкое усиление контуров (проверено визуально).
+- Скриншот (`screencap`) не показывает эффект STR/AISR — он снимает кадр до обработки `imgdisp`.
+- `sound_speaker_lr_swap` — `-1`, контрол не добавлять.

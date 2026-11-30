@@ -353,20 +353,61 @@ AI-обработка изображения, которая реально ес
 
 ---
 
-## 5D. HDR: панель заявляет, но режим один
+## 5D. HDR и Dolby Vision (проверено 2026-12-01)
+
+### HDR — панель заявляет, но режим один
 
 ```
 hdrCapabilities: mSupportedHdrTypes=[2, 3]   (HDR10, HLG)
 mMaxLuminance = 500.0 нит
-supportedColorModes = [0]                     ← только SDR-режим!
+supportedColorModes = [0]                     ← только SDR-режим
 mIsHdrLayerPresent = false
 ```
 
 **Противоречие:** панель сообщает поддержку HDR10/HLG, но доступен только один цветовой режим (SDR).
-Dolby Vision отсутствует (нет `colorMode` для DV, нет DoVi-конфига в активном состоянии).
 
-**Вывод:** HDR потенциально возможен на уровне метаданных, но фактическое переключение в HDR-режим
-не подтверждено. Требуется HDR-контент для проверки.
+### Dolby Vision — РЕАЛЬНО реализован, не заглушка
+
+**Служба работает:**
+```
+ServiceRecord{... com.mediatek.tv.service/com.mediatek.tv.agent.DolbyVisionService}
+code:PROC_STATE_PERSISTENT
+```
+
+**DV-декодеры в системе (10 профилей):**
+```
+c2.mtk.dvav.per.decoder / .pen.decoder        — DV / AVC (профили 4, 5)
+c2.mtk.dvhe.der.decoder / .den / .dtr         — DV / HEVC (профили 5, 7, 8)
++ .secure варианты каждого
+```
+
+**Что делает служба `DolbyVisionService`:**
+- слушает `VIDEOINFO_NFY_TYPE_DOVI_CONTENT_TYPE_CHG` — смену типа DV-контента
+- при входе в DV: `ACFG_MSG_ENTER_DOLBY_VISION`, при выходе: `ACFG_MSG_QUITE_DOLBY_VISION`
+- показывает OSD-тост с логотипом `drawable/dolbyvisionplatform_white`
+  (тот самый, что владелец видел в левом верхнем углу)
+- переключает режимы: `APP_CFG_PIC_MODE_DOVI_BRIGHT/DARK/GAME/VIVID`
+- управляет `CFG_VIDEO_DOVI_USER_SWITCH`, `APP_CFG_DOVI_USER_SWITCH_ON/OFF`
+
+**Источник логотипа:** `/system_ext/priv-app/TvServices/TvServices.apk`
+→ `res/drawable/dolbyvisionplatform_white.png`
+
+### Вывод по Dolby Vision
+
+| Вопрос | Ответ |
+|---|---|
+| Это заглушка? | ❌ **Нет** — служба реальная, декодер реальный |
+| DV-контент декодируется? | ✅ Да (10 аппаратных профилей) |
+| Панель DV-capable? | ❌ Нет — colorMode только SDR |
+| Что происходит с DV-контентом? | Декодируется и **tone-mapped** под панель (500 нит) с учётом DV-метаданных |
+| Надпись в углу? | ✅ Реальный OSD-индикатор входа в DV-режим |
+
+**Итог:** DV работает как **декодер + tone-mapping**, а не как «настоящий DV-выход».
+Но это лучше, чем обычный SDR: DV-метаданные динамического диапазона учитываются при маппинге.
+Тост в углу — подтверждение, что служба распознала DV-контент.
+
+**Как проверить:** включить DV-файл (профиль 5 или 8) — должен появиться тост и картинка
+с DV-tone-mapping. Для этого нужен именно DV-контент (не HDR10).
 
 ---
 

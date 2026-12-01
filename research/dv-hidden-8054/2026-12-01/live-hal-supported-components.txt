@@ -1,0 +1,166 @@
+Beginning of dump -- C2ComponentStore: android.componentStore.mtk
+
+  Supported components:
+
+    name: c2.mtk.adpcmima.decoder
+    domain: 2
+    kind: 1
+    rank: 8
+    mediaType: audio/x-adpcm-dvi-ima
+    aliases:
+
+    name: c2.mtk.adpcmms.decoder
+    domain: 2
+    kind: 1
+    rank: 8
+    mediaType: audio/x-adpcm-ms
+    aliases:
+
+    name: c2.mtk.adts.decoder
+    domain: 2
+    kind: 1
+    rank: 8
+    mediaType: audio/mp4a-latm-hw
+    aliases:
+
+    name: c2.mtk.av1.decoder
+    domain: 1
+    kind: 1
+    rank: 8
+    mediaType: video/av01
+    aliases:
+
+    name: c2.mtk.av1.decoder.secure
+    domain: 1
+    kind: 1
+    rank: 8
+    mediaType: video/av01
+    aliases:
+
+    name: c2.mtk.avc.decoder
+    domain: 1
+    kind: 1
+    rank: 8
+    mediaType: video/avc
+    aliases:
+
+    name: c2.mtk.avc.decoder.secure
+    domain: 1
+    kind: 1
+    rank: 8
+    mediaType: video/avc
+    aliases:
+
+    name: c2.mtk.avc.encoder
+    domain: 1
+    kind: 2
+    rank: 8
+    mediaType: video/avc
+    aliases:
+
+    name: c2.mtk.avs.decoder
+    domain: 1
+    kind: 1
+    rank: 8
+    mediaType: video/avs
+    aliases:
+
+    name: c2.mtk.avs2.decoder
+    domain: 1
+    kind: 1
+    rank: 8
+    mediaType: video/avs2
+    aliases:
+
+    name: c2.mtk.h263.decoder
+    domain: 1
+    kind: 1
+    rank: 8
+    mediaType: video/3gpp
+    aliases:
+
+    name: c2.mtk.hevc.decoder
+    domain: 1
+    kind: 1
+    rank: 8
+    mediaType: video/hevc
+    aliases:
+
+    name: c2.mtk.hevc.decoder.secure
+    domain: 1
+    kind: 1
+    rank: 8
+    mediaType: video/hevc
+    aliases:
+
+    name: c2.mtk.mjpeg.decoder
+    domain: 1
+    kind: 1
+    rank: 8
+    mediaType: video/x-motion-jpeg
+    aliases:
+
+    name: c2.mtk.mpeg.decoder
+    domain: 2
+    kind: 1
+    rank: 8
+    mediaType: audio/mpeg
+    aliases:
+
+    name: c2.mtk.mpeg2.decoder
+    domain: 1
+    kind: 1
+    rank: 8
+    mediaType: video/mpeg2
+    aliases:
+
+    name: c2.mtk.mpeg2.decoder.secure
+    domain: 1
+    kind: 1
+    rank: 8
+    mediaType: video/mpeg2
+    aliases:
+
+    name: c2.mtk.mpeg4.decoder
+    domain: 1
+    kind: 1
+    rank: 8
+    mediaType: video/mp4v-es
+    aliases:
+
+    name: c2.mtk.vc1.decoder
+    domain: 1
+    kind: 1
+    rank: 8
+    mediaType: video/VC1
+    aliases:
+
+    name: c2.mtk.vp8.decoder
+    domain: 1
+    kind: 1
+    rank: 8
+    mediaType: video/x-vnd.on2.vp8
+    aliases:
+
+    name: c2.mtk.vp9.decoder
+    domain: 1
+    kind: 1
+    rank: 8
+    mediaType: video/x-vnd.on2.vp9
+    aliases:
+
+    name: c2.mtk.vp9.decoder.secure
+    domain: 1
+    kind: 1
+    rank: 8
+    mediaType: video/x-vnd.on2.vp9
+    aliases:
+
+    name: c2.mtk.wmv3.decoder
+    domain: 1
+    kind: 1
+    rank: 8
+    mediaType: video/x-ms-wmv
+    aliases:
+
+[Active component details omitted; supported-list excerpt only.]

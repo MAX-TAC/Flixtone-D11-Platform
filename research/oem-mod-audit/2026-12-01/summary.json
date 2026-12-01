@@ -1,0 +1,1725 @@
+{
+  "date": "2026-12-01",
+  "level": "STATIC_CONFIRMED",
+  "device_access": false,
+  "apk_modification": false,
+  "artifacts": {
+    "stock-kusource": {
+      "source": "FlixTone_D11_Audit/apk/com.coolux.source/KuSourceRJ.apk",
+      "sha256": "15bf7b9fe31844bace197989ae393af7c3e4ca5a9c3c2019a4f662f0a9d881cc",
+      "size": 58460781,
+      "package": "com.coolux.source",
+      "signature": {
+        "verify_exit": 0,
+        "cert_and_schemes": [
+          "Verified using v1 scheme (JAR signing): false",
+          "Verified using v2 scheme (APK Signature Scheme v2): false",
+          "Verified using v3 scheme (APK Signature Scheme v3): true",
+          "Verified using v3.1 scheme (APK Signature Scheme v3.1): false",
+          "Verified using v4 scheme (APK Signature Scheme v4): false",
+          "Signer #1 certificate SHA-256 digest: c8a2e9bccf597c2fb6dc66bee293fc13f2fc47ec77bc6b2b0d52c11f51192ab8",
+          "Signer #1 public key SHA-256 digest: 3d3df7dc9bf26e02d4cd76256d41d45e41a4dedebe7feb95c40e3697681be8a7"
+        ],
+        "badging_exit": 0,
+        "package": "package: name='com.coolux.source' versionCode='41' versionName='5.3' platformBuildVersionName='15' platformBuildVersionCode='35' compileSdkVersion='35' compileSdkVersionCodename='15'",
+        "sdk": [
+          "sdkVersion:'28'",
+          "targetSdkVersion:'33'"
+        ],
+        "warnings": []
+      },
+      "application_attributes": {
+        "{http://schemas.android.com/apk/res/android}allowBackup": "true",
+        "{http://schemas.android.com/apk/res/android}appComponentFactory": "androidx.core.app.CoreComponentFactory",
+        "{http://schemas.android.com/apk/res/android}dataExtractionRules": "@xml/data_extraction_rules",
+        "{http://schemas.android.com/apk/res/android}extractNativeLibs": "false",
+        "{http://schemas.android.com/apk/res/android}fullBackupContent": "@xml/backup_rules",
+        "{http://schemas.android.com/apk/res/android}icon": "@mipmap/source_inco",
+        "{http://schemas.android.com/apk/res/android}label": "@string/app_name",
+        "{http://schemas.android.com/apk/res/android}networkSecurityConfig": "@xml/network_security_config",
+        "{http://schemas.android.com/apk/res/android}persistent": "true",
+        "{http://schemas.android.com/apk/res/android}roundIcon": "@mipmap/source_inco",
+        "{http://schemas.android.com/apk/res/android}supportsRtl": "true",
+        "{http://schemas.android.com/apk/res/android}theme": "@android:style/Theme.Translucent.NoTitleBar.Fullscreen",
+        "{http://schemas.android.com/apk/res/android}usesCleartextTraffic": "true"
+      },
+      "components": [
+        {
+          "type": "activity",
+          "name": "com.coolux.source.MainActivity",
+          "attributes": {
+            "{http://schemas.android.com/apk/res/android}exported": "true",
+            "{http://schemas.android.com/apk/res/android}launchMode": "singleInstance",
+            "{http://schemas.android.com/apk/res/android}name": "com.coolux.source.MainActivity"
+          },
+          "actions": [
+            "android.intent.action.MAIN",
+            "android.settings.SOURCE_SETTINGS"
+          ]
+        },
+        {
+          "type": "activity",
+          "name": "com.coolux.source.activity.BootSoureActivity",
+          "attributes": {
+            "{http://schemas.android.com/apk/res/android}exported": "true",
+            "{http://schemas.android.com/apk/res/android}name": "com.coolux.source.activity.BootSoureActivity"
+          },
+          "actions": [
+            "android.settings.BOOTSOURE_SETTINGS"
+          ]
+        },
+        {
+          "type": "activity",
+          "name": "com.coolux.source.activity.BrightActivity",
+          "attributes": {
+            "{http://schemas.android.com/apk/res/android}exported": "true",
+            "{http://schemas.android.com/apk/res/android}name": "com.coolux.source.activity.BrightActivity"
+          },
+          "actions": [
+            "android.settings.BRIGHT_SETTINGS"
+          ]
+        },
+        {
+          "type": "activity",
+          "name": "com.coolux.source.activity.VoiceActivity",
+          "attributes": {
+            "{http://schemas.android.com/apk/res/android}exported": "true",
+            "{http://schemas.android.com/apk/res/android}name": "com.coolux.source.activity.VoiceActivity"
+          },
+          "actions": [
+            "android.settings.VOICE_SETTINGS"
+          ]
+        },
+        {
+          "type": "activity",
+          "name": "com.coolux.source.activity.RestoreActivity",
+          "attributes": {
+            "{http://schemas.android.com/apk/res/android}exported": "true",
+            "{http://schemas.android.com/apk/res/android}name": "com.coolux.source.activity.RestoreActivity"
+          },
+          "actions": [
+            "android.settings.RESTORE_SETTINGS"
+          ]
+        },
+        {
+          "type": "activity",
+          "name": "com.coolux.source.activity.HighTemperatureActivity",
+          "attributes": {
+            "{http://schemas.android.com/apk/res/android}exported": "true",
+            "{http://schemas.android.com/apk/res/android}name": "com.coolux.source.activity.HighTemperatureActivity"
+          },
+          "actions": [
+            "android.high.temperature"
+          ]
+        },
+        {
+          "type": "activity",
+          "name": "com.coolux.source.activity.FanDetectionActivity",
+          "attributes": {
+            "{http://schemas.android.com/apk/res/android}exported": "true",
+            "{http://schemas.android.com/apk/res/android}name": "com.coolux.source.activity.FanDetectionActivity"
+          },
+          "actions": [
+            "android.fan.detection"
+          ]
+        },
+        {
+          "type": "activity",
+          "name": "com.coolux.source.activity.AllAppAutoActivity",
+          "attributes": {
+            "{http://schemas.android.com/apk/res/android}exported": "true",
+            "{http://schemas.android.com/apk/res/android}name": "com.coolux.source.activity.AllAppAutoActivity"
+          },
+          "actions": [
+            "android.settings.ALLAPPSAUTO"
+          ]
+        },
+        {
+          "type": "activity",
+          "name": "com.coolux.source.activity.AuthorizationActivity",
+          "attributes": {
+            "{http://schemas.android.com/apk/res/android}exported": "true",
+            "{http://schemas.android.com/apk/res/android}name": "com.coolux.source.activity.AuthorizationActivity"
+          },
+          "actions": [
+            "android.auth.Authorization"
+          ]
+        },
+        {
+          "type": "activity",
+          "name": "com.coolux.source.activity.DustproofActivity",
+          "attributes": {
+            "{http://schemas.android.com/apk/res/android}exported": "true",
+            "{http://schemas.android.com/apk/res/android}name": "com.coolux.source.activity.DustproofActivity"
+          },
+          "actions": []
+        },
+        {
+          "type": "receiver",
+          "name": "com.coolux.source.service.BootupReceiver",
+          "attributes": {
+            "{http://schemas.android.com/apk/res/android}exported": "true",
+            "{http://schemas.android.com/apk/res/android}name": "com.coolux.source.service.BootupReceiver"
+          },
+          "actions": [
+            "android.intent.action.BOOT_COMPLETED"
+          ]
+        },
+        {
+          "type": "receiver",
+          "name": "com.coolux.source.service.ScreensaverReceiver",
+          "attributes": {
+            "{http://schemas.android.com/apk/res/android}exported": "true",
+            "{http://schemas.android.com/apk/res/android}name": "com.coolux.source.service.ScreensaverReceiver"
+          },
+          "actions": [
+            "com.action.screensaver"
+          ]
+        },
+        {
+          "type": "receiver",
+          "name": "com.coolux.source.service.BrightReceiver",
+          "attributes": {
+            "{http://schemas.android.com/apk/res/android}exported": "true",
+            "{http://schemas.android.com/apk/res/android}name": "com.coolux.source.service.BrightReceiver"
+          },
+          "actions": [
+            "com.action.brightReceiver"
+          ]
+        },
+        {
+          "type": "service",
+          "name": "com.coolux.source.service.TimeService",
+          "attributes": {
+            "{http://schemas.android.com/apk/res/android}enabled": "true",
+            "{http://schemas.android.com/apk/res/android}label": "TimeService",
+            "{http://schemas.android.com/apk/res/android}name": "com.coolux.source.service.TimeService"
+          },
+          "actions": []
+        },
+        {
+          "type": "activity",
+          "name": "com.coolux.source.activity.PoweronModeActivity",
+          "attributes": {
+            "{http://schemas.android.com/apk/res/android}exported": "true",
+            "{http://schemas.android.com/apk/res/android}name": "com.coolux.source.activity.PoweronModeActivity"
+          },
+          "actions": [
+            "android.settings.POWERMODE_SETTINGS"
+          ]
+        },
+        {
+          "type": "activity",
+          "name": "com.coolux.source.activity.ProjectModelActivity",
+          "attributes": {
+            "{http://schemas.android.com/apk/res/android}exported": "true",
+            "{http://schemas.android.com/apk/res/android}name": "com.coolux.source.activity.ProjectModelActivity"
+          },
+          "actions": [
+            "android.settings.PROJECTMODEL_SETTINGS"
+          ]
+        },
+        {
+          "type": "activity",
+          "name": "com.coolux.source.activity.KeystoneActivity",
+          "attributes": {
+            "{http://schemas.android.com/apk/res/android}exported": "true",
+            "{http://schemas.android.com/apk/res/android}name": "com.coolux.source.activity.KeystoneActivity"
+          },
+          "actions": [
+            "android.settings.KEYSTONE_SETTINGS"
+          ]
+        },
+        {
+          "type": "activity",
+          "name": "com.coolux.source.activity.AutomaticAdmissionActivity",
+          "attributes": {
+            "{http://schemas.android.com/apk/res/android}exported": "true",
+            "{http://schemas.android.com/apk/res/android}name": "com.coolux.source.activity.AutomaticAdmissionActivity"
+          },
+          "actions": [
+            "android.settings.Automatic_SETTINGS"
+          ]
+        },
+        {
+          "type": "activity",
+          "name": "com.coolux.source.activity.MyTestActivity",
+          "attributes": {
+            "{http://schemas.android.com/apk/res/android}exported": "true",
+            "{http://schemas.android.com/apk/res/android}name": "com.coolux.source.activity.MyTestActivity"
+          },
+          "actions": [
+            "android.settings.TEST_SOURCE"
+          ]
+        },
+        {
+          "type": "activity",
+          "name": "com.coolux.source.activity.testcast.TestCastActivity",
+          "attributes": {
+            "{http://schemas.android.com/apk/res/android}exported": "true",
+            "{http://schemas.android.com/apk/res/android}name": "com.coolux.source.activity.testcast.TestCastActivity"
+          },
+          "actions": [
+            "auto.coolux.test"
+          ]
+        },
+        {
+          "type": "activity",
+          "name": "com.coolux.source.activity.testcast.InterfaceTestActivity",
+          "attributes": {
+            "{http://schemas.android.com/apk/res/android}exported": "true",
+            "{http://schemas.android.com/apk/res/android}name": "com.coolux.source.activity.testcast.InterfaceTestActivity"
+          },
+          "actions": [
+            "android.settings.InterfaceTest"
+          ]
+        },
+        {
+          "type": "activity",
+          "name": "com.coolux.source.activity.testcast.StandbyActivity",
+          "attributes": {
+            "{http://schemas.android.com/apk/res/android}exported": "true",
+            "{http://schemas.android.com/apk/res/android}name": "com.coolux.source.activity.testcast.StandbyActivity"
+          },
+          "actions": [
+            "android.settings.standby"
+          ]
+        },
+        {
+          "type": "activity",
+          "name": "com.coolux.source.activity.testcast.DlpActivity",
+          "attributes": {
+            "{http://schemas.android.com/apk/res/android}exported": "true",
+            "{http://schemas.android.com/apk/res/android}name": "com.coolux.source.activity.testcast.DlpActivity"
+          },
+          "actions": [
+            "auto.coolux.Dlptest"
+          ]
+        },
+        {
+          "type": "activity",
+          "name": "com.coolux.source.activity.testcast.InterfaceActivity",
+          "attributes": {
+            "{http://schemas.android.com/apk/res/android}exported": "true",
+            "{http://schemas.android.com/apk/res/android}name": "com.coolux.source.activity.testcast.InterfaceActivity"
+          },
+          "actions": [
+            "auto.coolux.Interface"
+          ]
+        },
+        {
+          "type": "activity",
+          "name": "com.coolux.source.activity.testcast.BrightTestActivity",
+          "attributes": {
+            "{http://schemas.android.com/apk/res/android}exported": "true",
+            "{http://schemas.android.com/apk/res/android}name": "com.coolux.source.activity.testcast.BrightTestActivity"
+          },
+          "actions": [
+            "android.settings.BRIGHT_SETTINGS_TEST"
+          ]
+        },
+        {
+          "type": "activity",
+          "name": "com.coolux.source.activity.testcast.AudioVideoActivity",
+          "attributes": {
+            "{http://schemas.android.com/apk/res/android}exported": "true",
+            "{http://schemas.android.com/apk/res/android}name": "com.coolux.source.activity.testcast.AudioVideoActivity"
+          },
+          "actions": [
+            "auto.coolux.AudioVideo"
+          ]
+        },
+        {
+          "type": "activity",
+          "name": "com.coolux.source.activity.testcast.LeftRightVideoActivity",
+          "attributes": {
+            "{http://schemas.android.com/apk/res/android}exported": "true",
+            "{http://schemas.android.com/apk/res/android}name": "com.coolux.source.activity.testcast.LeftRightVideoActivity"
+          },
+          "actions": [
+            "auto.coolux.LeftRightVideo"
+          ]
+        },
+        {
+          "type": "activity",
+          "name": "com.coolux.source.activity.testcast.AgingModelActivity",
+          "attributes": {
+            "{http://schemas.android.com/apk/res/android}exported": "true",
+            "{http://schemas.android.com/apk/res/android}name": "com.coolux.source.activity.testcast.AgingModelActivity"
+          },
+          "actions": [
+            "android.settings.Aging.model"
+          ]
+        },
+        {
+          "type": "activity",
+          "name": "com.coolux.source.activity.testcast.AgingActivity",
+          "attributes": {
+            "{http://schemas.android.com/apk/res/android}exported": "true",
+            "{http://schemas.android.com/apk/res/android}name": "com.coolux.source.activity.testcast.AgingActivity"
+          },
+          "actions": [
+            "android.settings.Aging"
+          ]
+        },
+        {
+          "type": "activity",
+          "name": "com.coolux.source.activity.testcast.RebootNumActivity",
+          "attributes": {
+            "{http://schemas.android.com/apk/res/android}exported": "true",
+            "{http://schemas.android.com/apk/res/android}name": "com.coolux.source.activity.testcast.RebootNumActivity"
+          },
+          "actions": [
+            "android.settings.rebootNum"
+          ]
+        },
+        {
+          "type": "activity",
+          "name": "com.coolux.source.activity.testcast.PrintTestActivity",
+          "attributes": {
+            "{http://schemas.android.com/apk/res/android}exported": "true",
+            "{http://schemas.android.com/apk/res/android}name": "com.coolux.source.activity.testcast.PrintTestActivity"
+          },
+          "actions": [
+            "auto.coolux.PrintTest"
+          ]
+        },
+        {
+          "type": "activity",
+          "name": "com.coolux.source.activity.testcast.CustomBrightActivity",
+          "attributes": {
+            "{http://schemas.android.com/apk/res/android}exported": "true",
+            "{http://schemas.android.com/apk/res/android}name": "com.coolux.source.activity.testcast.CustomBrightActivity"
+          },
+          "actions": [
+            "android.settings.BRIGHT_Custom_SETTINGS"
+          ]
+        },
+        {
+          "type": "activity",
+          "name": "com.coolux.source.activity.testcast.OtherActivity",
+          "attributes": {
+            "{http://schemas.android.com/apk/res/android}exported": "true",
+            "{http://schemas.android.com/apk/res/android}name": "com.coolux.source.activity.testcast.OtherActivity"
+          },
+          "actions": [
+            "android.settings.otherTest"
+          ]
+        },
+        {
+          "type": "activity",
+          "name": "com.coolux.source.activity.testcast.ClearTimeActivity",
+          "attributes": {
+            "{http://schemas.android.com/apk/res/android}exported": "true",
+            "{http://schemas.android.com/apk/res/android}launchMode": "singleInstance",
+            "{http://schemas.android.com/apk/res/android}name": "com.coolux.source.activity.testcast.ClearTimeActivity"
+          },
+          "actions": [
+            "auto.coolux.cleartime"
+          ]
+        },
+        {
+          "type": "activity",
+          "name": "com.coolux.source.activity.testcast.SetTimeActivity",
+          "attributes": {
+            "{http://schemas.android.com/apk/res/android}exported": "true",
+            "{http://schemas.android.com/apk/res/android}launchMode": "singleInstance",
+            "{http://schemas.android.com/apk/res/android}name": "com.coolux.source.activity.testcast.SetTimeActivity"
+          },
+          "actions": [
+            "auto.coolux.settime"
+          ]
+        },
+        {
+          "type": "activity",
+          "name": "com.coolux.source.activity.testcast.WifiSNActivity",
+          "attributes": {
+            "{http://schemas.android.com/apk/res/android}exported": "true",
+            "{http://schemas.android.com/apk/res/android}name": "com.coolux.source.activity.testcast.WifiSNActivity"
+          },
+          "actions": [
+            "android.testcast.wifisn"
+          ]
+        },
+        {
+          "type": "activity",
+          "name": "com.coolux.source.activity.testcast.WiredSNActivity",
+          "attributes": {
+            "{http://schemas.android.com/apk/res/android}exported": "true",
+            "{http://schemas.android.com/apk/res/android}name": "com.coolux.source.activity.testcast.WiredSNActivity"
+          },
+          "actions": [
+            "android.testcast.macsn"
+          ]
+        },
+        {
+          "type": "provider",
+          "name": "androidx.startup.InitializationProvider",
+          "attributes": {
+            "{http://schemas.android.com/apk/res/android}authorities": "com.coolux.source.androidx-startup",
+            "{http://schemas.android.com/apk/res/android}exported": "false",
+            "{http://schemas.android.com/apk/res/android}name": "androidx.startup.InitializationProvider"
+          },
+          "actions": []
+        }
+      ],
+      "native_library_names": []
+    },
+    "mod-protection": {
+      "source": "_analysis/Protection-5.3-final.apk",
+      "sha256": "2fd21663e9db8f8f146b998dd3a340baea9b4ad89ecdf0a3017779b1b7691fca",
+      "size": 58503029,
+      "package": "com.coolux.source",
+      "signature": {
+        "verify_exit": 0,
+        "cert_and_schemes": [
+          "Verified using v1 scheme (JAR signing): false",
+          "Verified using v2 scheme (APK Signature Scheme v2): false",
+          "Verified using v3 scheme (APK Signature Scheme v3): true",
+          "Verified using v3.1 scheme (APK Signature Scheme v3.1): false",
+          "Verified using v4 scheme (APK Signature Scheme v4): false",
+          "Signer #1 certificate SHA-256 digest: c8a2e9bccf597c2fb6dc66bee293fc13f2fc47ec77bc6b2b0d52c11f51192ab8",
+          "Signer #1 public key SHA-256 digest: 3d3df7dc9bf26e02d4cd76256d41d45e41a4dedebe7feb95c40e3697681be8a7"
+        ],
+        "badging_exit": 0,
+        "package": "package: name='com.coolux.source' versionCode='42' versionName='5.3' platformBuildVersionName='15' platformBuildVersionCode='35' compileSdkVersion='35' compileSdkVersionCodename='15'",
+        "sdk": [
+          "sdkVersion:'28'",
+          "targetSdkVersion:'33'"
+        ],
+        "warnings": []
+      },
+      "application_attributes": {
+        "{http://schemas.android.com/apk/res/android}allowBackup": "true",
+        "{http://schemas.android.com/apk/res/android}appComponentFactory": "androidx.core.app.CoreComponentFactory",
+        "{http://schemas.android.com/apk/res/android}dataExtractionRules": "@xml/data_extraction_rules",
+        "{http://schemas.android.com/apk/res/android}extractNativeLibs": "false",
+        "{http://schemas.android.com/apk/res/android}fullBackupContent": "@xml/backup_rules",
+        "{http://schemas.android.com/apk/res/android}icon": "@mipmap/source_inco",
+        "{http://schemas.android.com/apk/res/android}label": "@string/app_name",
+        "{http://schemas.android.com/apk/res/android}networkSecurityConfig": "@xml/network_security_config",
+        "{http://schemas.android.com/apk/res/android}roundIcon": "@mipmap/source_inco",
+        "{http://schemas.android.com/apk/res/android}supportsRtl": "true",
+        "{http://schemas.android.com/apk/res/android}theme": "@android:style/Theme.Translucent.NoTitleBar.Fullscreen",
+        "{http://schemas.android.com/apk/res/android}usesCleartextTraffic": "true"
+      },
+      "components": [
+        {
+          "type": "activity",
+          "name": "com.coolux.source.activity.HighTemperatureActivity",
+          "attributes": {
+            "{http://schemas.android.com/apk/res/android}exported": "true",
+            "{http://schemas.android.com/apk/res/android}name": "com.coolux.source.activity.HighTemperatureActivity"
+          },
+          "actions": [
+            "android.high.temperature"
+          ]
+        },
+        {
+          "type": "activity",
+          "name": "com.coolux.source.activity.FanDetectionActivity",
+          "attributes": {
+            "{http://schemas.android.com/apk/res/android}exported": "true",
+            "{http://schemas.android.com/apk/res/android}name": "com.coolux.source.activity.FanDetectionActivity"
+          },
+          "actions": [
+            "android.fan.detection"
+          ]
+        },
+        {
+          "type": "activity",
+          "name": "com.coolux.source.activity.DustproofActivity",
+          "attributes": {
+            "{http://schemas.android.com/apk/res/android}exported": "true",
+            "{http://schemas.android.com/apk/res/android}name": "com.coolux.source.activity.DustproofActivity"
+          },
+          "actions": []
+        },
+        {
+          "type": "receiver",
+          "name": "com.coolux.source.service.BootupReceiver",
+          "attributes": {
+            "{http://schemas.android.com/apk/res/android}exported": "true",
+            "{http://schemas.android.com/apk/res/android}name": "com.coolux.source.service.BootupReceiver"
+          },
+          "actions": [
+            "android.intent.action.BOOT_COMPLETED"
+          ]
+        },
+        {
+          "type": "receiver",
+          "name": "com.coolux.source.service.BrightReceiver",
+          "attributes": {
+            "{http://schemas.android.com/apk/res/android}exported": "true",
+            "{http://schemas.android.com/apk/res/android}name": "com.coolux.source.service.BrightReceiver"
+          },
+          "actions": [
+            "com.action.brightReceiver"
+          ]
+        },
+        {
+          "type": "service",
+          "name": "com.coolux.source.service.TimeService",
+          "attributes": {
+            "{http://schemas.android.com/apk/res/android}enabled": "true",
+            "{http://schemas.android.com/apk/res/android}label": "TimeService",
+            "{http://schemas.android.com/apk/res/android}name": "com.coolux.source.service.TimeService"
+          },
+          "actions": []
+        },
+        {
+          "type": "provider",
+          "name": "androidx.startup.InitializationProvider",
+          "attributes": {
+            "{http://schemas.android.com/apk/res/android}authorities": "com.coolux.source.androidx-startup",
+            "{http://schemas.android.com/apk/res/android}exported": "false",
+            "{http://schemas.android.com/apk/res/android}name": "androidx.startup.InitializationProvider"
+          },
+          "actions": []
+        }
+      ],
+      "native_library_names": []
+    },
+    "stock-trdservice": {
+      "source": "FlixTone_D11_Audit/apk/com.trd.service/trdservice.apk",
+      "sha256": "2874343392c2fb91d11bc4deb3f583ffb3ba39153872013e93416bd42d20d137",
+      "size": 1970514,
+      "package": "com.trd.service",
+      "signature": {
+        "verify_exit": 0,
+        "cert_and_schemes": [
+          "Verified using v1 scheme (JAR signing): false",
+          "Verified using v2 scheme (APK Signature Scheme v2): false",
+          "Verified using v3 scheme (APK Signature Scheme v3): true",
+          "Verified using v3.1 scheme (APK Signature Scheme v3.1): false",
+          "Verified using v4 scheme (APK Signature Scheme v4): false",
+          "Signer #1 certificate SHA-256 digest: c8a2e9bccf597c2fb6dc66bee293fc13f2fc47ec77bc6b2b0d52c11f51192ab8",
+          "Signer #1 public key SHA-256 digest: 3d3df7dc9bf26e02d4cd76256d41d45e41a4dedebe7feb95c40e3697681be8a7"
+        ],
+        "badging_exit": 0,
+        "package": "package: name='com.trd.service' versionCode='33' versionName='13' platformBuildVersionName='13' platformBuildVersionCode='33' compileSdkVersion='33' compileSdkVersionCodename='13'",
+        "sdk": [
+          "sdkVersion:'33'",
+          "targetSdkVersion:'33'"
+        ],
+        "warnings": []
+      },
+      "application_attributes": {
+        "{http://schemas.android.com/apk/res/android}allowBackup": "false",
+        "{http://schemas.android.com/apk/res/android}appComponentFactory": "androidx.core.app.CoreComponentFactory",
+        "{http://schemas.android.com/apk/res/android}directBootAware": "true",
+        "{http://schemas.android.com/apk/res/android}extractNativeLibs": "false",
+        "{http://schemas.android.com/apk/res/android}icon": "@mipmap/ic_launcher",
+        "{http://schemas.android.com/apk/res/android}label": "@string/app_name",
+        "{http://schemas.android.com/apk/res/android}name": "com.trd.service.TrdApp",
+        "{http://schemas.android.com/apk/res/android}persistent": "true",
+        "{http://schemas.android.com/apk/res/android}supportsRtl": "true",
+        "{http://schemas.android.com/apk/res/android}usesNonSdkApi": "true"
+      },
+      "components": [
+        {
+          "type": "activity",
+          "name": "com.trd.service.MainActivity",
+          "attributes": {
+            "{http://schemas.android.com/apk/res/android}banner": "@drawable/app_icon_your_company",
+            "{http://schemas.android.com/apk/res/android}exported": "true",
+            "{http://schemas.android.com/apk/res/android}icon": "@drawable/app_icon_your_company",
+            "{http://schemas.android.com/apk/res/android}label": "@string/app_name",
+            "{http://schemas.android.com/apk/res/android}logo": "@drawable/app_icon_your_company",
+            "{http://schemas.android.com/apk/res/android}name": "com.trd.service.MainActivity",
+            "{http://schemas.android.com/apk/res/android}screenOrientation": "landscape"
+          },
+          "actions": [
+            "android.intent.action.MAIN"
+          ]
+        },
+        {
+          "type": "service",
+          "name": "com.trd.service.TrdService",
+          "attributes": {
+            "{http://schemas.android.com/apk/res/android}exported": "true",
+            "{http://schemas.android.com/apk/res/android}name": "com.trd.service.TrdService"
+          },
+          "actions": [
+            "com.trd.service.service"
+          ]
+        },
+        {
+          "type": "receiver",
+          "name": "com.trd.service.system.shutdown.PreShutdownReceiver",
+          "attributes": {
+            "{http://schemas.android.com/apk/res/android}enabled": "true",
+            "{http://schemas.android.com/apk/res/android}exported": "true",
+            "{http://schemas.android.com/apk/res/android}name": "com.trd.service.system.shutdown.PreShutdownReceiver"
+          },
+          "actions": [
+            "com.android.server.power.ACTION_PRE_SHUTDOWN"
+          ]
+        },
+        {
+          "type": "provider",
+          "name": "androidx.startup.InitializationProvider",
+          "attributes": {
+            "{http://schemas.android.com/apk/res/android}authorities": "androidx.constraintlayout.widget.androidx-startup",
+            "{http://schemas.android.com/apk/res/android}exported": "false",
+            "{http://schemas.android.com/apk/res/android}name": "androidx.startup.InitializationProvider"
+          },
+          "actions": []
+        }
+      ],
+      "native_library_names": []
+    },
+    "mod-trdservice": {
+      "source": "_analysis/trdservice-focus-4k-signed.apk",
+      "sha256": "6614e4f70b051dcf068d688bfac932e1f09769710db50f94d15cb6117cdd77b8",
+      "size": 2440677,
+      "package": "com.trd.service",
+      "signature": {
+        "verify_exit": 0,
+        "cert_and_schemes": [
+          "Verified using v1 scheme (JAR signing): false",
+          "Verified using v2 scheme (APK Signature Scheme v2): false",
+          "Verified using v3 scheme (APK Signature Scheme v3): true",
+          "Verified using v3.1 scheme (APK Signature Scheme v3.1): false",
+          "Verified using v4 scheme (APK Signature Scheme v4): false",
+          "Signer #1 certificate SHA-256 digest: c8a2e9bccf597c2fb6dc66bee293fc13f2fc47ec77bc6b2b0d52c11f51192ab8",
+          "Signer #1 public key SHA-256 digest: 3d3df7dc9bf26e02d4cd76256d41d45e41a4dedebe7feb95c40e3697681be8a7"
+        ],
+        "badging_exit": 0,
+        "package": "package: name='com.trd.service' versionCode='34' versionName='14' platformBuildVersionName='13' platformBuildVersionCode='33' compileSdkVersion='33' compileSdkVersionCodename='13'",
+        "sdk": [
+          "sdkVersion:'33'",
+          "targetSdkVersion:'33'"
+        ],
+        "warnings": []
+      },
+      "application_attributes": {
+        "{http://schemas.android.com/apk/res/android}allowBackup": "false",
+        "{http://schemas.android.com/apk/res/android}appComponentFactory": "androidx.core.app.CoreComponentFactory",
+        "{http://schemas.android.com/apk/res/android}directBootAware": "true",
+        "{http://schemas.android.com/apk/res/android}extractNativeLibs": "false",
+        "{http://schemas.android.com/apk/res/android}icon": "@mipmap/ic_launcher",
+        "{http://schemas.android.com/apk/res/android}label": "@string/app_name",
+        "{http://schemas.android.com/apk/res/android}name": "com.trd.service.TrdApp",
+        "{http://schemas.android.com/apk/res/android}persistent": "true",
+        "{http://schemas.android.com/apk/res/android}supportsRtl": "true",
+        "{http://schemas.android.com/apk/res/android}usesNonSdkApi": "true"
+      },
+      "components": [
+        {
+          "type": "activity",
+          "name": "com.trd.service.MainActivity",
+          "attributes": {
+            "{http://schemas.android.com/apk/res/android}banner": "@drawable/app_icon_your_company",
+            "{http://schemas.android.com/apk/res/android}exported": "true",
+            "{http://schemas.android.com/apk/res/android}icon": "@drawable/app_icon_your_company",
+            "{http://schemas.android.com/apk/res/android}label": "@string/app_name",
+            "{http://schemas.android.com/apk/res/android}logo": "@drawable/app_icon_your_company",
+            "{http://schemas.android.com/apk/res/android}name": "com.trd.service.MainActivity",
+            "{http://schemas.android.com/apk/res/android}screenOrientation": "landscape"
+          },
+          "actions": [
+            "android.intent.action.MAIN"
+          ]
+        },
+        {
+          "type": "service",
+          "name": "com.trd.service.TrdService",
+          "attributes": {
+            "{http://schemas.android.com/apk/res/android}exported": "true",
+            "{http://schemas.android.com/apk/res/android}name": "com.trd.service.TrdService"
+          },
+          "actions": [
+            "com.trd.service.service"
+          ]
+        },
+        {
+          "type": "receiver",
+          "name": "com.trd.service.system.shutdown.PreShutdownReceiver",
+          "attributes": {
+            "{http://schemas.android.com/apk/res/android}enabled": "true",
+            "{http://schemas.android.com/apk/res/android}exported": "true",
+            "{http://schemas.android.com/apk/res/android}name": "com.trd.service.system.shutdown.PreShutdownReceiver"
+          },
+          "actions": [
+            "com.android.server.power.ACTION_PRE_SHUTDOWN"
+          ]
+        },
+        {
+          "type": "provider",
+          "name": "androidx.startup.InitializationProvider",
+          "attributes": {
+            "{http://schemas.android.com/apk/res/android}authorities": "androidx.constraintlayout.widget.androidx-startup",
+            "{http://schemas.android.com/apk/res/android}exported": "false",
+            "{http://schemas.android.com/apk/res/android}name": "androidx.startup.InitializationProvider"
+          },
+          "actions": []
+        }
+      ],
+      "native_library_names": []
+    },
+    "stock-rui": {
+      "source": "FlixTone_D11_Audit/apk/com.hysd.screen/RuiAutoFocus.apk",
+      "sha256": "356e10dd4d3be77998301d0296d7442656f4afac832e6dc6f0554763e9d7d8f4",
+      "size": 20907351,
+      "package": "com.hysd.screen",
+      "signature": {
+        "verify_exit": 0,
+        "cert_and_schemes": [
+          "Verified using v1 scheme (JAR signing): true",
+          "Verified using v2 scheme (APK Signature Scheme v2): true",
+          "Verified using v3 scheme (APK Signature Scheme v3): true",
+          "Verified using v3.1 scheme (APK Signature Scheme v3.1): false",
+          "Verified using v4 scheme (APK Signature Scheme v4): false",
+          "Signer #1 certificate SHA-256 digest: c8a2e9bccf597c2fb6dc66bee293fc13f2fc47ec77bc6b2b0d52c11f51192ab8",
+          "Signer #1 public key SHA-256 digest: 3d3df7dc9bf26e02d4cd76256d41d45e41a4dedebe7feb95c40e3697681be8a7"
+        ],
+        "badging_exit": 0,
+        "package": "package: name='com.hysd.screen' versionCode='4' versionName='4.2' platformBuildVersionName='9' platformBuildVersionCode='28' compileSdkVersion='28' compileSdkVersionCodename='9'",
+        "sdk": [
+          "sdkVersion:'23'",
+          "targetSdkVersion:'28'"
+        ],
+        "warnings": []
+      },
+      "application_attributes": {
+        "{http://schemas.android.com/apk/res/android}debuggable": "true",
+        "{http://schemas.android.com/apk/res/android}icon": "@drawable/logo",
+        "{http://schemas.android.com/apk/res/android}label": "@string/app_name",
+        "{http://schemas.android.com/apk/res/android}networkSecurityConfig": "@xml/network_security_config",
+        "{http://schemas.android.com/apk/res/android}theme": "@android:style/Theme.NoTitleBar.Fullscreen"
+      },
+      "components": [
+        {
+          "type": "service",
+          "name": "com.hysd.client.VAF2S",
+          "attributes": {
+            "{http://schemas.android.com/apk/res/android}enabled": "true",
+            "{http://schemas.android.com/apk/res/android}exported": "true",
+            "{http://schemas.android.com/apk/res/android}name": "com.hysd.client.VAF2S"
+          },
+          "actions": []
+        },
+        {
+          "type": "activity",
+          "name": "com.hysd.xymscreen.MainActivity",
+          "attributes": {
+            "{http://schemas.android.com/apk/res/android}enabled": "true",
+            "{http://schemas.android.com/apk/res/android}exported": "true",
+            "{http://schemas.android.com/apk/res/android}name": "com.hysd.xymscreen.MainActivity"
+          },
+          "actions": [
+            "android.intent.action.MAIN"
+          ]
+        }
+      ],
+      "native_library_names": [
+        "lib/armeabi-v7a/libalgorithm.so",
+        "lib/armeabi-v7a/libfocusvahysd.so",
+        "lib/armeabi-v7a/libruicameraapi_jni.so"
+      ]
+    },
+    "stock-keystone": {
+      "source": "FlixTone_D11_Audit/apk/com.rjpj.tcorrection/KeystoneCorrection.apk",
+      "sha256": "cb7482bae7427d7ec0abef6a54cdc4c2757de09a5abf3d7b407783bb1da90522",
+      "size": 2301421,
+      "package": "com.rjpj.tcorrection",
+      "signature": {
+        "verify_exit": 0,
+        "cert_and_schemes": [
+          "Verified using v1 scheme (JAR signing): false",
+          "Verified using v2 scheme (APK Signature Scheme v2): false",
+          "Verified using v3 scheme (APK Signature Scheme v3): true",
+          "Verified using v3.1 scheme (APK Signature Scheme v3.1): false",
+          "Verified using v4 scheme (APK Signature Scheme v4): false",
+          "Signer #1 certificate SHA-256 digest: c8a2e9bccf597c2fb6dc66bee293fc13f2fc47ec77bc6b2b0d52c11f51192ab8",
+          "Signer #1 public key SHA-256 digest: 3d3df7dc9bf26e02d4cd76256d41d45e41a4dedebe7feb95c40e3697681be8a7"
+        ],
+        "badging_exit": 0,
+        "package": "package: name='com.rjpj.tcorrection' versionCode='33' versionName='13' platformBuildVersionName='13' platformBuildVersionCode='33' compileSdkVersion='33' compileSdkVersionCodename='13'",
+        "sdk": [
+          "sdkVersion:'33'",
+          "targetSdkVersion:'33'"
+        ],
+        "warnings": []
+      },
+      "application_attributes": {
+        "{http://schemas.android.com/apk/res/android}allowBackup": "true",
+        "{http://schemas.android.com/apk/res/android}appComponentFactory": "androidx.core.app.CoreComponentFactory",
+        "{http://schemas.android.com/apk/res/android}extractNativeLibs": "false",
+        "{http://schemas.android.com/apk/res/android}icon": "@mipmap/ic_launcher",
+        "{http://schemas.android.com/apk/res/android}label": "@string/app_name",
+        "{http://schemas.android.com/apk/res/android}supportsRtl": "true",
+        "{http://schemas.android.com/apk/res/android}theme": "@android:style/Theme.Translucent.NoTitleBar",
+        "{http://schemas.android.com/apk/res/android}usesNonSdkApi": "true"
+      },
+      "components": [
+        {
+          "type": "activity",
+          "name": "com.rjpj.tcorrection.FourCornerActivity",
+          "attributes": {
+            "{http://schemas.android.com/apk/res/android}excludeFromRecents": "true",
+            "{http://schemas.android.com/apk/res/android}exported": "true",
+            "{http://schemas.android.com/apk/res/android}launchMode": "singleTask",
+            "{http://schemas.android.com/apk/res/android}name": "com.rjpj.tcorrection.FourCornerActivity"
+          },
+          "actions": [
+            "rjpj.action.keystone.FOUR_CORNER"
+          ]
+        },
+        {
+          "type": "activity",
+          "name": "com.rjpj.tcorrection.DigitalZoomActivity",
+          "attributes": {
+            "{http://schemas.android.com/apk/res/android}excludeFromRecents": "true",
+            "{http://schemas.android.com/apk/res/android}exported": "true",
+            "{http://schemas.android.com/apk/res/android}launchMode": "singleTask",
+            "{http://schemas.android.com/apk/res/android}name": "com.rjpj.tcorrection.DigitalZoomActivity"
+          },
+          "actions": [
+            "rjpj.action.keystone.DIGITAL_ZOOM"
+          ]
+        },
+        {
+          "type": "activity",
+          "name": "com.rjpj.tcorrection.HVKeystoneActivity",
+          "attributes": {
+            "{http://schemas.android.com/apk/res/android}excludeFromRecents": "true",
+            "{http://schemas.android.com/apk/res/android}exported": "true",
+            "{http://schemas.android.com/apk/res/android}launchMode": "singleTask",
+            "{http://schemas.android.com/apk/res/android}name": "com.rjpj.tcorrection.HVKeystoneActivity"
+          },
+          "actions": [
+            "rjpj.action.keystone.HV"
+          ]
+        },
+        {
+          "type": "activity",
+          "name": "com.rjpj.tcorrection.MainActivity",
+          "attributes": {
+            "{http://schemas.android.com/apk/res/android}exported": "true",
+            "{http://schemas.android.com/apk/res/android}name": "com.rjpj.tcorrection.MainActivity"
+          },
+          "actions": []
+        },
+        {
+          "type": "receiver",
+          "name": "com.rjpj.tcorrection.TCorrectionBroadcastReceiver",
+          "attributes": {
+            "{http://schemas.android.com/apk/res/android}exported": "true",
+            "{http://schemas.android.com/apk/res/android}name": "com.rjpj.tcorrection.TCorrectionBroadcastReceiver"
+          },
+          "actions": []
+        },
+        {
+          "type": "provider",
+          "name": "androidx.startup.InitializationProvider",
+          "attributes": {
+            "{http://schemas.android.com/apk/res/android}authorities": "androidx.constraintlayout.widget.androidx-startup",
+            "{http://schemas.android.com/apk/res/android}exported": "false",
+            "{http://schemas.android.com/apk/res/android}name": "androidx.startup.InitializationProvider"
+          },
+          "actions": []
+        }
+      ],
+      "native_library_names": []
+    }
+  },
+  "dependencies": {
+    "com.my.settings": {
+      "file": "KuSettings.apk",
+      "sha256": "47379f434a353e24764812db05d88dcf00cbb77bb16ceda4901ab5417e9eb032"
+    },
+    "com.trd.framework": {
+      "file": "trdmiddle.apk",
+      "sha256": "d51088086756a96ad184ec31189c2b8babe7ba3b605b55375fd9e07c4f58bfa4"
+    }
+  },
+  "stock_image_comparison": [
+    {
+      "name": "stock-kusource",
+      "image_path": "/system/app/KuSourceRJ/KuSourceRJ.apk",
+      "stock_sha256": "15bf7b9fe31844bace197989ae393af7c3e4ca5a9c3c2019a4f662f0a9d881cc",
+      "supplied_sha256": "15bf7b9fe31844bace197989ae393af7c3e4ca5a9c3c2019a4f662f0a9d881cc",
+      "identical": true
+    },
+    {
+      "name": "stock-trdservice",
+      "image_path": "/system/app/trdservice/trdservice.apk",
+      "stock_sha256": "2874343392c2fb91d11bc4deb3f583ffb3ba39153872013e93416bd42d20d137",
+      "supplied_sha256": "2874343392c2fb91d11bc4deb3f583ffb3ba39153872013e93416bd42d20d137",
+      "identical": true
+    },
+    {
+      "name": "stock-rui",
+      "image_path": "/system/app/RuiAutoFocus/RuiAutoFocus.apk",
+      "stock_sha256": "356e10dd4d3be77998301d0296d7442656f4afac832e6dc6f0554763e9d7d8f4",
+      "supplied_sha256": "356e10dd4d3be77998301d0296d7442656f4afac832e6dc6f0554763e9d7d8f4",
+      "identical": true
+    },
+    {
+      "name": "stock-keystone",
+      "image_path": "/system/priv-app/KeystoneCorrection/KeystoneCorrection.apk",
+      "stock_sha256": "cb7482bae7427d7ec0abef6a54cdc4c2757de09a5abf3d7b407783bb1da90522",
+      "supplied_sha256": "cb7482bae7427d7ec0abef6a54cdc4c2757de09a5abf3d7b407783bb1da90522",
+      "identical": true
+    }
+  ],
+  "normalized_code": {
+    "mod-protection": {
+      "original": "stock-kusource",
+      "modified": "mod-protection",
+      "original_classes": 6556,
+      "modified_classes": 6450,
+      "removed": [
+        "smali/com/coolux/source/MainActivity$1.smali",
+        "smali/com/coolux/source/MainActivity$2.smali",
+        "smali/com/coolux/source/MainActivity.smali",
+        "smali/com/coolux/source/activity/AllAppAutoActivity$1.smali",
+        "smali/com/coolux/source/activity/AllAppAutoActivity$2.smali",
+        "smali/com/coolux/source/activity/AllAppAutoActivity.smali",
+        "smali/com/coolux/source/activity/AuthorizationActivity$1.smali",
+        "smali/com/coolux/source/activity/AuthorizationActivity.smali",
+        "smali/com/coolux/source/activity/AutomaticAdmissionActivity$1.smali",
+        "smali/com/coolux/source/activity/AutomaticAdmissionActivity.smali",
+        "smali/com/coolux/source/activity/BootSoureActivity$1.smali",
+        "smali/com/coolux/source/activity/BootSoureActivity$2.smali",
+        "smali/com/coolux/source/activity/BootSoureActivity.smali",
+        "smali/com/coolux/source/activity/BootSoureActivityOld$1.smali",
+        "smali/com/coolux/source/activity/BootSoureActivityOld$2.smali",
+        "smali/com/coolux/source/activity/BootSoureActivityOld.smali",
+        "smali/com/coolux/source/activity/BrightActivity$1.smali",
+        "smali/com/coolux/source/activity/BrightActivity$2.smali",
+        "smali/com/coolux/source/activity/BrightActivity.smali",
+        "smali/com/coolux/source/activity/KeystoneActivity$1.smali",
+        "smali/com/coolux/source/activity/KeystoneActivity$2.smali",
+        "smali/com/coolux/source/activity/KeystoneActivity.smali",
+        "smali/com/coolux/source/activity/MyTestActivity.smali",
+        "smali/com/coolux/source/activity/PoweronModeActivity$1.smali",
+        "smali/com/coolux/source/activity/PoweronModeActivity.smali",
+        "smali/com/coolux/source/activity/ProjectModelActivity$1.smali",
+        "smali/com/coolux/source/activity/ProjectModelActivity.smali",
+        "smali/com/coolux/source/activity/RestoreActivity$1.smali",
+        "smali/com/coolux/source/activity/RestoreActivity$2.smali",
+        "smali/com/coolux/source/activity/RestoreActivity$3.smali",
+        "smali/com/coolux/source/activity/RestoreActivity$4.smali",
+        "smali/com/coolux/source/activity/RestoreActivity$5.smali",
+        "smali/com/coolux/source/activity/RestoreActivity.smali",
+        "smali/com/coolux/source/activity/VoiceActivity$1.smali",
+        "smali/com/coolux/source/activity/VoiceActivity.smali",
+        "smali/com/coolux/source/activity/testcast/AgingActivity$1.smali",
+        "smali/com/coolux/source/activity/testcast/AgingActivity$2.smali",
+        "smali/com/coolux/source/activity/testcast/AgingActivity$3.smali",
+        "smali/com/coolux/source/activity/testcast/AgingActivity$4.smali",
+        "smali/com/coolux/source/activity/testcast/AgingActivity$5.smali",
+        "smali/com/coolux/source/activity/testcast/AgingActivity$6.smali",
+        "smali/com/coolux/source/activity/testcast/AgingActivity.smali",
+        "smali/com/coolux/source/activity/testcast/AgingModelActivity$1.smali",
+        "smali/com/coolux/source/activity/testcast/AgingModelActivity.smali",
+        "smali/com/coolux/source/activity/testcast/AudioVideoActivity$1.smali",
+        "smali/com/coolux/source/activity/testcast/AudioVideoActivity$2.smali",
+        "smali/com/coolux/source/activity/testcast/AudioVideoActivity$3.smali",
+        "smali/com/coolux/source/activity/testcast/AudioVideoActivity$4.smali",
+        "smali/com/coolux/source/activity/testcast/AudioVideoActivity$5.smali",
+        "smali/com/coolux/source/activity/testcast/AudioVideoActivity.smali",
+        "smali/com/coolux/source/activity/testcast/BrightTestActivity$1.smali",
+        "smali/com/coolux/source/activity/testcast/BrightTestActivity.smali",
+        "smali/com/coolux/source/activity/testcast/ClearTimeActivity$1.smali",
+        "smali/com/coolux/source/activity/testcast/ClearTimeActivity$2.smali",
+        "smali/com/coolux/source/activity/testcast/ClearTimeActivity.smali",
+        "smali/com/coolux/source/activity/testcast/CustomBrightActivity$1.smali",
+        "smali/com/coolux/source/activity/testcast/CustomBrightActivity$2.smali",
+        "smali/com/coolux/source/activity/testcast/CustomBrightActivity$3.smali",
+        "smali/com/coolux/source/activity/testcast/CustomBrightActivity$4.smali",
+        "smali/com/coolux/source/activity/testcast/CustomBrightActivity$5.smali",
+        "smali/com/coolux/source/activity/testcast/CustomBrightActivity$6.smali",
+        "smali/com/coolux/source/activity/testcast/CustomBrightActivity.smali",
+        "smali/com/coolux/source/activity/testcast/DlpActivity.smali",
+        "smali/com/coolux/source/activity/testcast/InterfaceActivity$1.smali",
+        "smali/com/coolux/source/activity/testcast/InterfaceActivity$2.smali",
+        "smali/com/coolux/source/activity/testcast/InterfaceActivity$3.smali",
+        "smali/com/coolux/source/activity/testcast/InterfaceActivity.smali",
+        "smali/com/coolux/source/activity/testcast/InterfaceTestActivity$1.smali",
+        "smali/com/coolux/source/activity/testcast/InterfaceTestActivity$2.smali",
+        "smali/com/coolux/source/activity/testcast/InterfaceTestActivity$3.smali",
+        "smali/com/coolux/source/activity/testcast/InterfaceTestActivity$4.smali",
+        "smali/com/coolux/source/activity/testcast/InterfaceTestActivity$5.smali",
+        "smali/com/coolux/source/activity/testcast/InterfaceTestActivity$6.smali",
+        "smali/com/coolux/source/activity/testcast/InterfaceTestActivity$7.smali",
+        "smali/com/coolux/source/activity/testcast/InterfaceTestActivity.smali",
+        "smali/com/coolux/source/activity/testcast/LeftRightVideoActivity$1.smali",
+        "smali/com/coolux/source/activity/testcast/LeftRightVideoActivity$2.smali",
+        "smali/com/coolux/source/activity/testcast/LeftRightVideoActivity$3.smali",
+        "smali/com/coolux/source/activity/testcast/LeftRightVideoActivity$4.smali",
+        "smali/com/coolux/source/activity/testcast/LeftRightVideoActivity.smali",
+        "smali/com/coolux/source/activity/testcast/OtherActivity$1.smali",
+        "smali/com/coolux/source/activity/testcast/OtherActivity$2.smali",
+        "smali/com/coolux/source/activity/testcast/OtherActivity.smali",
+        "smali/com/coolux/source/activity/testcast/PrintTestActivity$1.smali",
+        "smali/com/coolux/source/activity/testcast/PrintTestActivity.smali",
+        "smali/com/coolux/source/activity/testcast/RebootNumActivity$1.smali",
+        "smali/com/coolux/source/activity/testcast/RebootNumActivity.smali",
+        "smali/com/coolux/source/activity/testcast/SetTimeActivity$1.smali",
+        "smali/com/coolux/source/activity/testcast/SetTimeActivity.smali",
+        "smali/com/coolux/source/activity/testcast/StandbyActivity$1.smali",
+        "smali/com/coolux/source/activity/testcast/StandbyActivity.smali",
+        "smali/com/coolux/source/activity/testcast/TestCastActivity$1.smali",
+        "smali/com/coolux/source/activity/testcast/TestCastActivity$2.smali",
+        "smali/com/coolux/source/activity/testcast/TestCastActivity.smali",
+        "smali/com/coolux/source/activity/testcast/WifiSNActivity.smali",
+        "smali/com/coolux/source/activity/testcast/WiredSNActivity.smali",
+        "smali/com/coolux/source/adapter/AllAppAutoAdapter$1.smali",
+        "smali/com/coolux/source/adapter/AllAppAutoAdapter$ViewHolder.smali",
+        "smali/com/coolux/source/adapter/AllAppAutoAdapter.smali",
+        "smali/com/coolux/source/ilogic/UtilsLogic.smali",
+        "smali/com/coolux/source/ilogic/UtilsLogicImpl$1.smali",
+        "smali/com/coolux/source/ilogic/UtilsLogicImpl$2.smali",
+        "smali/com/coolux/source/ilogic/UtilsLogicImpl.smali",
+        "smali/com/coolux/source/service/ScreensaverReceiver.smali",
+        "smali/com/coolux/source/service/TimeService$13.smali",
+        "smali/com/coolux/source/utils/VoiceUtils.smali"
+      ],
+      "added": [],
+      "changed_classes": [
+        {
+          "file": "smali/androidx/appcompat/widget/VectorEnabledTintResources.smali",
+          "code_changed": true
+        },
+        {
+          "file": "smali/androidx/constraintlayout/core/ArrayRow.smali",
+          "code_changed": true
+        },
+        {
+          "file": "smali/androidx/constraintlayout/core/Pools.smali",
+          "code_changed": true
+        },
+        {
+          "file": "smali/androidx/constraintlayout/core/motion/utils/Schlick.smali",
+          "code_changed": true
+        },
+        {
+          "file": "smali/androidx/constraintlayout/core/motion/utils/StepCurve.smali",
+          "code_changed": true
+        },
+        {
+          "file": "smali/androidx/constraintlayout/core/parser/CLParser.smali",
+          "code_changed": true
+        },
+        {
+          "file": "smali/androidx/constraintlayout/core/widgets/Chain.smali",
+          "code_changed": true
+        },
+        {
+          "file": "smali/androidx/constraintlayout/core/widgets/analyzer/Grouping.smali",
+          "code_changed": true
+        },
+        {
+          "file": "smali/androidx/constraintlayout/core/widgets/analyzer/WidgetGroup.smali",
+          "code_changed": true
+        },
+        {
+          "file": "smali/androidx/core/graphics/TypefaceCompatApi21Impl.smali",
+          "code_changed": true
+        },
+        {
+          "file": "smali/androidx/core/view/KeyEventDispatcher.smali",
+          "code_changed": true
+        },
+        {
+          "file": "smali/androidx/core/view/WindowInsetsCompat$BuilderImpl20.smali",
+          "code_changed": true
+        },
+        {
+          "file": "smali/androidx/core/view/WindowInsetsCompat$Impl20.smali",
+          "code_changed": true
+        },
+        {
+          "file": "smali/androidx/recyclerview/widget/DefaultItemAnimator.smali",
+          "code_changed": true
+        },
+        {
+          "file": "smali/androidx/recyclerview/widget/ViewInfoStore.smali",
+          "code_changed": true
+        },
+        {
+          "file": "smali/androidx/viewpager/widget/ViewPager.smali",
+          "code_changed": true
+        },
+        {
+          "file": "smali/com/coolux/source/service/BootupReceiver.smali",
+          "code_changed": true
+        },
+        {
+          "file": "smali/com/coolux/source/service/TimeService.smali",
+          "code_changed": true
+        },
+        {
+          "file": "smali/com/coolux/source/utils/IntentUtils.smali",
+          "code_changed": true
+        }
+      ],
+      "changed_methods": [
+        {
+          "file": "smali/com/coolux/source/service/BootupReceiver.smali",
+          "method": "private agingTest(Landroid/content/Context;)V",
+          "state": "removed"
+        },
+        {
+          "file": "smali/com/coolux/source/service/BootupReceiver.smali",
+          "method": "private rebootStart(Landroid/content/Context;)V",
+          "state": "removed"
+        },
+        {
+          "file": "smali/com/coolux/source/service/BootupReceiver.smali",
+          "method": "public onReceive(Landroid/content/Context;Landroid/content/Intent;)V",
+          "state": "changed"
+        },
+        {
+          "file": "smali/com/coolux/source/service/TimeService.smali",
+          "method": "private defaultData(Landroid/content/Context;)V",
+          "state": "changed"
+        },
+        {
+          "file": "smali/com/coolux/source/service/TimeService.smali",
+          "method": "private myHttp(Landroid/content/Context;)V",
+          "state": "removed"
+        },
+        {
+          "file": "smali/com/coolux/source/utils/IntentUtils.smali",
+          "method": "public agingTest(Landroid/content/Context;)V",
+          "state": "removed"
+        },
+        {
+          "file": "smali/com/coolux/source/utils/IntentUtils.smali",
+          "method": "public authorizationIntent(Landroid/content/Context;)V",
+          "state": "removed"
+        },
+        {
+          "file": "smali/com/coolux/source/utils/IntentUtils.smali",
+          "method": "public autoApp(Landroid/app/Activity;I)V",
+          "state": "removed"
+        },
+        {
+          "file": "smali/com/coolux/source/utils/IntentUtils.smali",
+          "method": "public automaticAdmissionIntent(Landroid/content/Context;)V",
+          "state": "removed"
+        },
+        {
+          "file": "smali/com/coolux/source/utils/IntentUtils.smali",
+          "method": "public startAgingIntent(Landroid/content/Context;)V",
+          "state": "removed"
+        }
+      ]
+    },
+    "mod-trdservice": {
+      "original": "stock-trdservice",
+      "modified": "mod-trdservice",
+      "original_classes": 967,
+      "modified_classes": 967,
+      "removed": [],
+      "added": [],
+      "changed_classes": [
+        {
+          "file": "smali/androidx/appcompat/widget/VectorEnabledTintResources.smali",
+          "code_changed": true
+        },
+        {
+          "file": "smali/androidx/fragment/app/FragmentManager.smali",
+          "code_changed": true
+        },
+        {
+          "file": "smali/androidx/loader/app/LoaderManagerImpl.smali",
+          "code_changed": true
+        },
+        {
+          "file": "smali/com/mediatek/twoworlds/factory/common/FApiDebugLog.smali",
+          "code_changed": true
+        },
+        {
+          "file": "smali/com/trd/service/ui/RJFocusDialog.smali",
+          "code_changed": true
+        }
+      ],
+      "changed_methods": [
+        {
+          "file": "smali/com/trd/service/ui/RJFocusDialog.smali",
+          "method": "protected onCreate(Landroid/os/Bundle;)V",
+          "state": "changed"
+        }
+      ]
+    }
+  },
+  "integrity": {
+    "removed_classes": 106,
+    "removed_methods": [
+      [
+        "Lcom/coolux/source/service/BootupReceiver;",
+        "agingTest(Landroid/content/Context;)V"
+      ],
+      [
+        "Lcom/coolux/source/service/BootupReceiver;",
+        "rebootStart(Landroid/content/Context;)V"
+      ],
+      [
+        "Lcom/coolux/source/service/TimeService;",
+        "myHttp(Landroid/content/Context;)V"
+      ],
+      [
+        "Lcom/coolux/source/utils/IntentUtils;",
+        "agingTest(Landroid/content/Context;)V"
+      ],
+      [
+        "Lcom/coolux/source/utils/IntentUtils;",
+        "authorizationIntent(Landroid/content/Context;)V"
+      ],
+      [
+        "Lcom/coolux/source/utils/IntentUtils;",
+        "autoApp(Landroid/app/Activity;I)V"
+      ],
+      [
+        "Lcom/coolux/source/utils/IntentUtils;",
+        "automaticAdmissionIntent(Landroid/content/Context;)V"
+      ],
+      [
+        "Lcom/coolux/source/utils/IntentUtils;",
+        "startAgingIntent(Landroid/content/Context;)V"
+      ]
+    ],
+    "dangling_types": [],
+    "dangling_methods": [],
+    "string_candidates": [],
+    "critical_methods": [
+      {
+        "owner": "Lcom/coolux/source/activity/DustproofActivity;",
+        "original_methods": 7,
+        "modified_methods": 7,
+        "unchanged": 7,
+        "changed": [],
+        "removed": []
+      },
+      {
+        "owner": "Lcom/coolux/source/activity/FanDetectionActivity;",
+        "original_methods": 12,
+        "modified_methods": 12,
+        "unchanged": 12,
+        "changed": [],
+        "removed": []
+      },
+      {
+        "owner": "Lcom/coolux/source/activity/HighTemperatureActivity;",
+        "original_methods": 10,
+        "modified_methods": 10,
+        "unchanged": 10,
+        "changed": [],
+        "removed": []
+      },
+      {
+        "owner": "Lcom/coolux/source/service/BootupReceiver;",
+        "original_methods": 6,
+        "modified_methods": 4,
+        "unchanged": 3,
+        "changed": [
+          "onReceive(Landroid/content/Context;Landroid/content/Intent;)V"
+        ],
+        "removed": [
+          "agingTest(Landroid/content/Context;)V",
+          "rebootStart(Landroid/content/Context;)V"
+        ]
+      },
+      {
+        "owner": "Lcom/coolux/source/service/BrightReceiver;",
+        "original_methods": 2,
+        "modified_methods": 2,
+        "unchanged": 2,
+        "changed": [],
+        "removed": []
+      },
+      {
+        "owner": "Lcom/coolux/source/service/TimeService$10;",
+        "original_methods": 2,
+        "modified_methods": 2,
+        "unchanged": 2,
+        "changed": [],
+        "removed": []
+      },
+      {
+        "owner": "Lcom/coolux/source/service/TimeService$11;",
+        "original_methods": 2,
+        "modified_methods": 2,
+        "unchanged": 2,
+        "changed": [],
+        "removed": []
+      },
+      {
+        "owner": "Lcom/coolux/source/service/TimeService$12;",
+        "original_methods": 2,
+        "modified_methods": 2,
+        "unchanged": 2,
+        "changed": [],
+        "removed": []
+      },
+      {
+        "owner": "Lcom/coolux/source/service/TimeService$1;",
+        "original_methods": 2,
+        "modified_methods": 2,
+        "unchanged": 2,
+        "changed": [],
+        "removed": []
+      },
+      {
+        "owner": "Lcom/coolux/source/service/TimeService$2;",
+        "original_methods": 2,
+        "modified_methods": 2,
+        "unchanged": 2,
+        "changed": [],
+        "removed": []
+      },
+      {
+        "owner": "Lcom/coolux/source/service/TimeService$3;",
+        "original_methods": 2,
+        "modified_methods": 2,
+        "unchanged": 2,
+        "changed": [],
+        "removed": []
+      },
+      {
+        "owner": "Lcom/coolux/source/service/TimeService$4;",
+        "original_methods": 2,
+        "modified_methods": 2,
+        "unchanged": 2,
+        "changed": [],
+        "removed": []
+      },
+      {
+        "owner": "Lcom/coolux/source/service/TimeService$5;",
+        "original_methods": 2,
+        "modified_methods": 2,
+        "unchanged": 2,
+        "changed": [],
+        "removed": []
+      },
+      {
+        "owner": "Lcom/coolux/source/service/TimeService$6;",
+        "original_methods": 2,
+        "modified_methods": 2,
+        "unchanged": 2,
+        "changed": [],
+        "removed": []
+      },
+      {
+        "owner": "Lcom/coolux/source/service/TimeService$7;",
+        "original_methods": 2,
+        "modified_methods": 2,
+        "unchanged": 2,
+        "changed": [],
+        "removed": []
+      },
+      {
+        "owner": "Lcom/coolux/source/service/TimeService$8;",
+        "original_methods": 2,
+        "modified_methods": 2,
+        "unchanged": 2,
+        "changed": [],
+        "removed": []
+      },
+      {
+        "owner": "Lcom/coolux/source/service/TimeService$9;",
+        "original_methods": 2,
+        "modified_methods": 2,
+        "unchanged": 2,
+        "changed": [],
+        "removed": []
+      },
+      {
+        "owner": "Lcom/coolux/source/service/TimeService;",
+        "original_methods": 65,
+        "modified_methods": 64,
+        "unchanged": 63,
+        "changed": [
+          "defaultData(Landroid/content/Context;)V"
+        ],
+        "removed": [
+          "myHttp(Landroid/content/Context;)V"
+        ]
+      },
+      {
+        "owner": "Lcom/coolux/source/utils/ImageUtils;",
+        "original_methods": 64,
+        "modified_methods": 64,
+        "unchanged": 64,
+        "changed": [],
+        "removed": []
+      },
+      {
+        "owner": "Lcom/coolux/source/utils/UtilsTools;",
+        "original_methods": 22,
+        "modified_methods": 22,
+        "unchanged": 22,
+        "changed": [],
+        "removed": []
+      }
+    ]
+  },
+  "resource_ids": {
+    "mod-protection": {
+      "stock_count": 5260,
+      "mod_count": 5260,
+      "changed_ids": [],
+      "missing": [],
+      "added": []
+    },
+    "mod-trdservice": {
+      "stock_count": 2658,
+      "mod_count": 2658,
+      "changed_ids": [],
+      "missing": [],
+      "added": []
+    }
+  },
+  "final_checks": {
+    "mod-protection": {
+      "classes_before": 6556,
+      "classes_after": 6450,
+      "removed_class_count": 106,
+      "added_class_count": 0,
+      "retained_class_methods": {
+        "unchanged": 49752,
+        "changed": 2,
+        "removed": 8,
+        "added": 0
+      },
+      "permissions_identical": true,
+      "retained_manifest_component_differences": [],
+      "app_attributes_changed": {
+        "{http://schemas.android.com/apk/res/android}persistent": {
+          "before": "true",
+          "after": null
+        }
+      },
+      "resource_changed": [
+        "('values', 'attr', '', 'alphabeticModifiers')",
+        "('values', 'attr', '', 'animateCircleAngleTo')",
+        "('values', 'attr', '', 'animationMode')",
+        "('values', 'attr', '', 'arcMode')",
+        "('values', 'attr', '', 'autoTransition')",
+        "('values', 'attr', '', 'backgroundTintMode')",
+        "('values', 'attr', '', 'badgeGravity')",
+        "('values', 'attr', '', 'barrierDirection')",
+        "('values', 'attr', '', 'behavior_saveFlags')",
+        "('values', 'attr', '', 'boxBackgroundMode')",
+        "('values', 'attr', '', 'buttonGravity')",
+        "('values', 'attr', '', 'buttonIconTintMode')",
+        "('values', 'attr', '', 'buttonTintMode')",
+        "('values', 'attr', '', 'carousel_emptyViewsBehavior')",
+        "('values', 'attr', '', 'carousel_touchUpMode')",
+        "('values', 'attr', '', 'checkMarkTintMode')",
+        "('values', 'attr', '', 'checkedIconGravity')",
+        "('values', 'attr', '', 'checkedState')",
+        "('values', 'attr', '', 'clickAction')",
+        "('values', 'attr', '', 'collapsedTitleGravity')",
+        "('values', 'attr', '', 'constraintRotate')",
+        "('values', 'attr', '', 'cornerFamily')",
+        "('values', 'attr', '', 'cornerFamilyBottomLeft')",
+        "('values', 'attr', '', 'cornerFamilyBottomRight')",
+        "('values', 'attr', '', 'cornerFamilyTopLeft')",
+        "('values', 'attr', '', 'cornerFamilyTopRight')",
+        "('values', 'attr', '', 'curveFit')",
+        "('values', 'attr', '', 'displayOptions')",
+        "('values', 'attr', '', 'dragDirection')",
+        "('values', 'attr', '', 'drawPath')",
+        "('values', 'attr', '', 'drawableTintMode')",
+        "('values', 'attr', '', 'endIconMode')",
+        "('values', 'attr', '', 'endIconScaleType')",
+        "('values', 'attr', '', 'endIconTintMode')",
+        "('values', 'attr', '', 'errorIconTintMode')",
+        "('values', 'attr', '', 'expandedTitleGravity')",
+        "('values', 'attr', '', 'extendStrategy')",
+        "('values', 'attr', '', 'fabAnchorMode')",
+        "('values', 'attr', '', 'fabSize')",
+        "('values', 'attr', '', 'flow_firstHorizontalStyle')",
+        "('values', 'attr', '', 'flow_firstVerticalStyle')",
+        "('values', 'attr', '', 'flow_horizontalAlign')",
+        "('values', 'attr', '', 'flow_horizontalStyle')",
+        "('values', 'attr', '', 'flow_lastHorizontalStyle')",
+        "('values', 'attr', '', 'flow_lastVerticalStyle')",
+        "('values', 'attr', '', 'flow_verticalAlign')",
+        "('values', 'attr', '', 'flow_verticalStyle')",
+        "('values', 'attr', '', 'flow_wrapMode')",
+        "('values', 'attr', '', 'fontProviderFetchStrategy')",
+        "('values', 'attr', '', 'fontStyle')",
+        "('values', 'attr', '', 'hideAnimationBehavior')",
+        "('values', 'attr', '', 'iconGravity')",
+        "('values', 'attr', '', 'iconTintMode')",
+        "('values', 'attr', '', 'indicatorDirectionLinear')",
+        "('values', 'attr', '', 'keyPositionType')",
+        "('values', 'attr', '', 'labelBehavior')",
+        "('values', 'attr', '', 'labelVisibilityMode')",
+        "('values', 'attr', '', 'layoutDuringTransition')",
+        "('values', 'attr', '', 'layout_anchorGravity')",
+        "('values', 'attr', '', 'layout_collapseMode')",
+        "('values', 'attr', '', 'layout_constraintHeight')",
+        "('values', 'attr', '', 'layout_constraintHeight_default')",
+        "('values', 'attr', '', 'layout_constraintHorizontal_chainStyle')",
+        "('values', 'attr', '', 'layout_constraintVertical_chainStyle')",
+        "('values', 'attr', '', 'layout_constraintWidth')",
+        "('values', 'attr', '', 'layout_constraintWidth_default')",
+        "('values', 'attr', '', 'layout_dodgeInsetEdges')",
+        "('values', 'attr', '', 'layout_insetEdge')",
+        "('values', 'attr', '', 'layout_optimizationLevel')",
+        "('values', 'attr', '', 'layout_scrollEffect')",
+        "('values', 'attr', '', 'layout_scrollFlags')",
+        "('values', 'attr', '', 'layout_wrapBehaviorInParent')",
+        "('values', 'attr', '', 'logoScaleType')",
+        "('values', 'attr', '', 'menuGravity')",
+        "('values', 'attr', '', 'motionDebug')",
+        "('values', 'attr', '', 'motionEffect_move')",
+        "('values', 'attr', '', 'motionInterpolator')",
+        "('values', 'attr', '', 'motionPath')",
+        "('values', 'attr', '', 'navigationMode')",
+        "('values', 'attr', '', 'nestedScrollFlags')",
+        "('values', 'attr', '', 'numericModifiers')",
+        "('values', 'attr', '', 'onStateTransition')",
+        "('values', 'attr', '', 'onTouchUp')",
+        "('values', 'attr', '', 'passwordToggleTintMode')",
+        "('values', 'attr', '', 'pathMotionArc')",
+        "('values', 'attr', '', 'placeholder_emptyVisibility')",
+        "('values', 'attr', '', 'quantizeMotionInterpolator')",
+        "('values', 'attr', '', 'shapeCornerFamily')",
+        "('values', 'attr', '', 'showAnimationBehavior')",
+        "('values', 'attr', '', 'showAsAction')",
+        "('values', 'attr', '', 'showDividers')",
+        "('values', 'attr', '', 'springBoundary')",
+        "('values', 'attr', '', 'startIconScaleType')",
+        "('values', 'attr', '', 'startIconTintMode')",
+        "('values', 'attr', '', 'tabGravity')",
+        "('values', 'attr', '', 'tabIconTintMode')",
+        "('values', 'attr', '', 'tabIndicatorAnimationMode')",
+        "('values', 'attr', '', 'tabIndicatorGravity')",
+        "('values', 'attr', '', 'tabMode')",
+        "('values', 'attr', '', 'telltales_velocityMode')",
+        "('values', 'attr', '', 'textureEffect')",
+        "('values', 'attr', '', 'thumbIconTintMode')",
+        "('values', 'attr', '', 'thumbTintMode')",
+        "('values', 'attr', '', 'tickMarkTintMode')",
+        "('values', 'attr', '', 'tintMode')",
+        "('values', 'attr', '', 'titleCollapseMode')",
+        "('values', 'attr', '', 'titleTextEllipsize')",
+        "('values', 'attr', '', 'touchAnchorSide')",
+        "('values', 'attr', '', 'trackDecorationTintMode')",
+        "('values', 'attr', '', 'trackTintMode')",
+        "('values', 'attr', '', 'transitionEasing')",
+        "('values', 'attr', '', 'transitionFlags')",
+        "('values', 'attr', '', 'viewTransitionMode')",
+        "('values', 'attr', '', 'visibilityMode')",
+        "('values', 'attr', '', 'waveShape')",
+        "('values', 'attr', '', 'waveVariesBy')",
+        "('values', 'string', '', 'app_name')",
+        "('values-af', 'string', '', 'app_name')",
+        "('values-ar', 'string', '', 'app_name')",
+        "('values-de', 'string', '', 'app_name')",
+        "('values-es', 'string', '', 'app_name')",
+        "('values-fr', 'string', '', 'app_name')",
+        "('values-in', 'string', '', 'app_name')",
+        "('values-it', 'string', '', 'app_name')",
+        "('values-ja', 'string', '', 'app_name')",
+        "('values-ko', 'string', '', 'app_name')",
+        "('values-nl', 'string', '', 'app_name')",
+        "('values-pl', 'string', '', 'app_name')",
+        "('values-pt', 'string', '', 'app_name')",
+        "('values-ru', 'string', '', 'app_name')",
+        "('values-th', 'string', '', 'app_name')",
+        "('values-uk', 'string', '', 'app_name')",
+        "('values-vi', 'string', '', 'app_name')",
+        "('values-zh-rCN', 'string', '', 'app_name')",
+        "('values-zh-rTW', 'string', '', 'app_name')",
+        "drawable-hdpi/source_inco.png",
+        "drawable/source_inco.png",
+        "layout/activity_keystone.xml",
+        "mipmap-hdpi/source_inco.png",
+        "mipmap-mdpi/source_inco.png",
+        "mipmap-xhdpi/source_inco.png",
+        "mipmap-xxhdpi/source_inco.png",
+        "mipmap-xxxhdpi/source_inco.png"
+      ],
+      "resource_missing": [],
+      "resource_added": [
+        "('values-ru', 'string', '', 'dusproof_title')",
+        "('values-ru', 'string', '', 'dusproof_title1')",
+        "('values-ru', 'string', '', 'dusproof_title2_public')",
+        "('values-ru', 'string', '', 'dusproof_title3')",
+        "('values-ru', 'string', '', 'fan_detection_error')",
+        "('values-ru', 'string', '', 'fan_detection_error2')",
+        "('values-ru', 'string', '', 'fan_detection_error3')",
+        "('values-ru', 'string', '', 'fan_detection_error4')",
+        "('values-ru', 'string', '', 'temperature_error')",
+        "('values-ru', 'string', '', 'temperature_shutdown0')",
+        "('values-ru', 'string', '', 'temperature_shutdown1')",
+        "('values-ru', 'string', '', 'temperature_shutdown2')"
+      ]
+    },
+    "mod-trdservice": {
+      "classes_before": 967,
+      "classes_after": 967,
+      "removed_class_count": 0,
+      "added_class_count": 0,
+      "retained_class_methods": {
+        "unchanged": 6259,
+        "changed": 1,
+        "removed": 0,
+        "added": 0
+      },
+      "permissions_identical": true,
+      "retained_manifest_component_differences": [],
+      "app_attributes_changed": {},
+      "resource_changed": [
+        "drawable/rj_focus_bg2.png",
+        "drawable/rj_focus_in_out.png",
+        "layout/rj_focus_dialog.xml"
+      ],
+      "resource_missing": [],
+      "resource_added": []
+    }
+  },
+  "route_survey": {
+    "other_stock_apks_scanned": 10,
+    "scope": "Supplied audit APK collection, not every APK/native client in the full firmware",
+    "known_oem_intent_methods": [
+      "com.my.utils.IntentUtils.brightIntent",
+      "com.my.utils.IntentUtils.voiceIntent",
+      "com.my.utils.IntentUtils.restoreIntent",
+      "com.my.utils.IntentUtils.bootSoure",
+      "com.my.utils.IntentUtils.poweron",
+      "com.my.utils.IntentUtils.projectModel",
+      "com.my.utils.IntentUtils.keystoneIntent",
+      "com.my.utils.IntentUtils.startTest"
+    ],
+    "watchdog": "com.my.service.MySetTimeService.TIME_TICK -> IntentUtils.startSourceService -> startSourceTimeService -> com.coolux.source.service.TimeService",
+    "mod_8054_brightness": "OemProjectionPanel BrightActivity reference is in the non-8054 branch; 8054 uses its own control/BrightReceiver",
+    "caution": "String presence alone is not a live caller; current device reachability untested"
+  },
+  "focus": {
+    "window_fraction": 0.8800490196078146,
+    "old_fraction": [
+      0.46,
+      0.75
+    ],
+    "bg2_pixels": [
+      1254,
+      1254
+    ],
+    "rotating_pixels": [
+      2160,
+      2160
+    ],
+    "native_4k_one_to_one": null,
+    "native_4k_note": "Not established: logical Display and ImageView scaling must be measured",
+    "two_full_argb8888_bitmaps_bytes": 24952464
+  },
+  "runtime_required": [
+    "Protection lifecycle / recovery with retained OEM watchdog",
+    "Necessary external legacy UI and Source-key routing",
+    "Focus view size, bitmap density, rotation, memory and motor stop",
+    "Active tcorrection hardware branch; do not infer from class names",
+    "Final firmware boot, dependencies and recovery"
+  ]
+}

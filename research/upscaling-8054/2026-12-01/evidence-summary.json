@@ -1,0 +1,141 @@
+{
+  "date": "2026-12-01",
+  "level": "STATIC_CONFIRMED",
+  "device_actions": false,
+  "android_port_built": false,
+  "native_files": [
+    {
+      "file": "upscale-20261201/libmtkapp-october.so",
+      "sha256": "858a9bbac1ff0be8793cb20d16129f446ffa9640ca667e5d68afe1c63cb95e6c",
+      "provenance": "October auxiliary Linux partition",
+      "functions": [
+        {
+          "name": "a_feature_is_app_super_resolution_support",
+          "address": "0x457720",
+          "size": 64
+        }
+      ]
+    },
+    {
+      "file": "extra-selected/linux_rootfs_a/lib/libmediatek_tv_services.so",
+      "sha256": "e3e50f6982638f539c3e86d757ddadce1c96fba98f7070ae2434ec762de70d48",
+      "provenance": "October auxiliary Linux partition",
+      "functions": [
+        {
+          "name": "x_scc_vid_set_super_resolution",
+          "address": "0x5ad888",
+          "size": 352
+        },
+        {
+          "name": "c_scc_vid_set_super_resolution",
+          "address": "0x58ce1c",
+          "size": 4
+        }
+      ]
+    },
+    {
+      "file": "extra-selected/linux_rootfs_a/lib/libmediatek_tv_rpchandler.so",
+      "sha256": "dda52999b348913daefd8df7ab06e80b541df3590c44cb0f797c9ff141137b4d",
+      "provenance": "October auxiliary Linux partition",
+      "functions": [
+        {
+          "name": "_hndlr_x_scc_vid_set_super_resolution",
+          "address": "0x4c798",
+          "size": 56
+        }
+      ]
+    },
+    {
+      "file": "selected/vendor_a/lib/modules/dtv_driver.ko",
+      "sha256": "406406bdb6f8791676d2c0dff6c0139b1c4788d09590a3e1b00e919a909d954a",
+      "provenance": "September exact-8054 vendor",
+      "functions": [
+        {
+          "name": "_MTGVDO_SetArgRemapping",
+          "address": "0xb8028",
+          "size": 1008
+        },
+        {
+          "name": "_MTGVDO_SetSuperResolutionLevel",
+          "address": "0xbc33c",
+          "size": 288
+        }
+      ]
+    },
+    {
+      "file": "selected/vendor_a/lib/modules/mik.ko",
+      "sha256": "2d647518829c5f0706d995793c22d1a88043323ef64f3a775ef7256e32a9fd00",
+      "provenance": "September exact-8054 vendor",
+      "functions": [
+        {
+          "name": "_MI_DISP_SetSuperResolution",
+          "address": "0x1994d4",
+          "size": 428
+        }
+      ]
+    }
+  ],
+  "display_files": [
+    {
+      "file": "/lib/libimgdisp.so",
+      "sha256": "86e8017adab22dc01dbb7f1233b422af294fa7400c728d7935fcb262728ef1ee",
+      "size": 32908
+    },
+    {
+      "file": "/lib/libmmdisp.so",
+      "sha256": "491b89b1ecd23f27b96fb340231e3ff49a80b817d2c1e35a1f2d4afe97d34b85",
+      "size": 44760
+    },
+    {
+      "file": "/lib/hw/hwcomposer.mt5873.so",
+      "sha256": "25ee861eb282be7732318ea94fe06db2c5f15b8eb6d6ffd1b8438b86f9b55cc8",
+      "size": 438112
+    },
+    {
+      "file": "/lib/mstar.hardware.imgdisp@1.0.so",
+      "sha256": "3ae127a59b7faaf0d9383837347fc1fabaece00b76302dce406d037f130ace57",
+      "size": 83640
+    },
+    {
+      "file": "/lib/mstar.hardware.imgdisp@1.0-impl.so",
+      "sha256": "add17163163940b81fdc75d3aee7995bfb8fca8b4475aed6cce497fb66194c27",
+      "size": 12896
+    },
+    {
+      "file": "/lib/mstar.hardware.mmdisp@1.0.so",
+      "sha256": "0f9e3a8395ba9b63c1f8126549f5ce2feb7ee2f6c61c013d522117165a30c81f",
+      "size": 118800
+    },
+    {
+      "file": "/lib/mstar.hardware.mmdisp@1.0-impl.so",
+      "sha256": "a7e9489cb7a38a1d07fb401ec2cd5cbef52c52b4740b41eb6164135d4c268d63",
+      "size": 19524
+    }
+  ],
+  "capture_stub": {
+    "file": "libmmdisp.so",
+    "symbol": "MS_HIDL_Video_Capture",
+    "address": "0x6dbc",
+    "bytes": "4ff0ff307047",
+    "instructions": [
+      "mov.w r0,#-1",
+      "bx lr"
+    ]
+  },
+  "sharpview": {
+    "commit": "e5e7b56755d123c076ce1c6eb0605721f0027c48",
+    "license": "MIT",
+    "selected_node_tests": {
+      "passed": 32,
+      "failed": 0,
+      "scope": "geometry/layout/perf ONLY"
+    }
+  },
+  "unknowns": [
+    "Current installed Linux backend identity and SR gate/range",
+    "SCC-to-kernel dispatch completeness",
+    "Safe common source-frame acquisition AND reinsertion",
+    "GLES shader compilation/performance on G52",
+    "HDR/DRM and multi-player path coverage"
+  ]
+}

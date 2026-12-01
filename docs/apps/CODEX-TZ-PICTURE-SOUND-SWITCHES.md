@@ -208,6 +208,95 @@ g_fusion_picture__film_mode        — плёночный режим (fusion-п�
 
 ---
 
+## 2C. Скрытые функции через MtkTvConfig (проверено 2026-12-01)
+
+### Что найдено
+
+Класс `com.mediatek.twoworlds.tv.MtkTvConfig` **физически лежит внутри APK**
+`/system_ext/priv-app/TvServices/TvServices.apk` (и `com.trd.framework.apk`), а не в `framework.jar`.
+
+API (проверено рефлексией на живом устройстве):
+```java
+MtkTvConfig cfg = MtkTvConfig.getInstance();          // static
+int r = cfg.setConfigValue(String cfgId, int value);   // cfgId — СТРОКА
+int v = cfg.getConfigValue(String cfgId);
+int min = cfg.getMinMaxConfigValue(String cfgId);
+int en = cfg.isConfigEnabled(String cfgId);
+```
+
+Константы `com.mediatek.twoworlds.tv.common.MtkTvConfigType` — **строки** (2446 полей), например:
+```
+CFG_VIDEO_VID_DEBLOCKING        = "g_video__vid_deblocking"
+CFG_VIDEO_DE_CONTOUR            = "g_video__vid_de_contour"
+CFG_VIDEO_VID_DI_EDGE           = "g_video__vid_di_edge"
+CFG_VIDEO_VID_DI_MA             = "g_video__vid_di_ma"
+CFG_VIDEO_VID_GAMUT_MAPPING_MODE = "g_video__vid_gamut_mapping_mode"
+CFG_VIDEO_VID_XVYCC             = "g_video__vid_xvycc"
+CFG_VIDEO_VIBRANT_COLOR         = "g_video__vid_vibrant_color"
+```
+
+### Коды результата `setConfigValue`
+
+| Код | Константа | Значение |
+|---|---|---|
+| 0 | `CFGR_OK` | успех |
+| -1 | `CFGR_CANT_INIT` | **не удалось инициализироваться** (наш случай в app_process) |
+| -2 | `CFGR_NOT_INIT` | не инициализирован |
+| -3 | `CFGR_INV_ARG` | неверный аргумент |
+| -4 | `CFGR_NOT_SUPPORT` | не поддерживается |
+| -5 | `CFGR_REC_NOT_FOUND` | запись не найдена |
+
+### Проверка в app_process дала `CFGR_CANT_INIT`
+
+```
+cfg CFG_VIDEO_VID_DEBLOCKING = g_video__vid_deblocking
+getInstance() -> MtkTvConfig@...
+setConfigValue("g_video__vid_deblocking", 1) -> -1   (CFGR_CANT_INIT)
+getConfigValue("g_video__vid_deblocking") -> 1       (локально записалось)
+```
+
+**Причина:** RPC-клиент к TV-сервису (`dtvComRpcInit`, библиотека
+`libcom_mediatek_twoworlds_tv_jni.so`) не поднимается в процессе, запущенном
+через `app_process` — нет Android-контекста/сервисной инициализации.
+
+### Что это значит для реализации
+
+**`setConfigValue` работает только из процесса с инициализированным TV-контекстом.**
+Наш APK `TvSettingsPlus` (uid system, запускается как обычное приложение) — подходящий кандидат.
+
+**План реализации в моде:**
+1. Загрузить dex из `TvServices.apk` через `DexClassLoader`
+   (путь: `/system_ext/priv-app/TvServices/TvServices.apk`)
+2. Вызвать `MtkTvConfig.getInstance().setConfigValue(cfgId, value)` рефлексией
+3. На первом вызове проверить код результата: `0` = работает, иначе — показать «недоступно»
+4. Если `CANT_INIT` — попробовать предварительно инициализировать через
+   `TVNativeWrapper` / `MtkTvConfigBase`
+
+### Функции-кандидаты (без ключа Settings.Global, но с рабочим config ID)
+
+| Функция | Config ID | Что даёт |
+|---|---|---|
+| **Deblocking** | `g_video__vid_deblocking` | устранение блочности — главный артефакт YouTube 1080p |
+| **MPEG Art Reduction** | `g_fusion_picture__mpeg_art_reduction` | устранение MPEG-артефактов |
+| De-Contour | `g_video__vid_de_contour` | (уже есть `tv_picture_video_de_counter`) |
+| DI Edge | `g_video__vid_di_edge` | деинтерлейсинг: кромки |
+| DI MA | `g_video__vid_di_ma` | деинтерлейсинг: motion adaptive |
+| Gamut Mapping | `g_video__vid_gamut_mapping_mode` | маппинг охвата |
+| xvYCC | `g_video__vid_xvycc` | расширенный цветовой охват |
+| Vibrant Color | `g_video__vid_vibrant_color` | насыщенный цвет |
+| Dynamic Range Expansion | `g_video__vid_dynamic_range_expansion` | расширение диапазона |
+
+### Требование к Codex
+
+Добавить в мод **экспериментальную группу «Скрытые функции»** с этими переключателями,
+но **обязательно с проверкой кода результата** и понятным статусом:
+- ✅ «работает» — если `setConfigValue` вернул `0`
+- ⚠️ «недоступно» — если `CANT_INIT`/`NOT_SUPPORT`
+
+Не добавлять, пока не подтверждено, что вызов из APK возвращает `0`.
+
+---
+
 ## 3. Куда разместить в меню
 
 ### Страница «Изображение»

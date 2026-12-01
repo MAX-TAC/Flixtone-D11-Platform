@@ -1,6 +1,6 @@
 {
   "checks": 31,
-  "links": 15,
+  "links": 21,
   "device_access_by_this_verifier": false,
   "authorized_device_evidence_included": true,
   "settings_writes": 0,

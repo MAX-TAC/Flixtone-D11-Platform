@@ -8,6 +8,8 @@
 
 Фабрика `C2MtkFactory.createInterface` проверяет поддержку до создания интерфейса. Запись `C2MtkComponentStore: emplace` относится к внутренней регистрации кандидата; она не доказывает попадание в возвращённые `Traits`. Хеши четырёх исследованных клиентских/vendor-библиотек на устройстве совпали с original8054; статический разбор относится к установленным файлам.
 
+Продолжение, раздел7: дополнительно совпали6хешей, применённая таблица VCU разрешает DVHE/DVAV и подтверждена штатным codec_capability. Прослежен путь запроса профилей до драйвера; выявлен механизм сохранения нулевого результата после начального отказа. Его фактическое срабатывание пока не доказано. Исправленная native-проба собрана/проверена, владелец отложил запуск до окончания фильма.
+
 Два предложенных изменения XML — удаление optional tunneling и добавление выдуманных performance-значений — не обоснованы исходниками Android13 и не устраняют уже отсутствующие HAL Traits. HIDL1.1 сам по себе не требует замены на AIDL для DV. Следующий предмет исследования — vendor factory/capability/init; framework builder нужен далее, если DV появится в HAL, но останется невидим Android.
 
 **Для MtkTvConfig причина «нет Android Context → dtvComRpcInit не сработал» не подтверждена.** Реальная проверенная цепочка этой прошивки — Java → JNI → HIDL `IMtkTvApiConfig/default`. Конструктор не принимает Context. В APK Settings2.40 уже есть собственные определения нужного SDK; создавать второй DexClassLoader первым шагом не нужно. Результат записи из APK ещё не измерялся.
@@ -182,3 +184,65 @@ Helper **скомпилирован Java8**, но не встроен в нов�
 Прямой список vendor уже получен штатным `lshal debug`; повторять собственный HwParcel-probe не требуется. **Обычный lshal без debug** подтверждает только регистрацию служб. Следующий шаг на компьютере — проследить источники и момент заполнения DV capability в Wrapper_MsVdec_CheckSupported, затем сопоставить с уже имеющимися visit/init/`id not supported` логами. Создание интерфейса/декодера, получение новых стартовых логов через перезапуск или APK-side getter/setter — отдельные согласованные проверки после просмотра фильма. Не возобновлять по кругу тесты плееров до устранения отсутствующего DV-MIME.
 
 Риски конкретны: ложное объявление DV без создания/configure/правильного цвета; изменение secure/tunnel-контракта; ABI/linker namespace при чужом SDK; кэш из другого сеанса; блокировка/сбой native probe; потеря исходного PQ-контекста при setter. Никаких изменений ключей, AVB, калибровок, PWM/I2C, thermal-служб и аппаратных переключений этим отчётом не предписывается.
+
+## 7. Продолжение: запрос профилей прослежен до драйвера
+
+### Подтверждённая цепочка exact8054
+
+```text
+InitC2Environment0x4a4d4
+ → Wrapper_OMX_Init0xa63b4: MI_SYS_Init; MI_VIDEO_Init
+ → MsVdecGetHWCaps0x77724
+ → Wrapper_MsVdec_GetCodecCapability0xa7b04
+ → Wrapper_MsVdec_GetDolbyVisionSupportProfile0xa685c
+ → libmi3.so mi_video_GetDolbyVisionInfo0x5cbb8
+ → ioctl_wrapper0x37d78: MI-envelope16bytes + payload20bytes
+ → /dev/mik!video, command0xc01415ab
+ → mik.ko _MI_DEV_VIDEO_DoIoctl0x326ac / branch0x33750
+ → mi_video_GetDolbyVisionInfo0x1ed194
+ → MI_VDEC_GetDolbyVisionInfo0x22a860
+ → _MI_VDEC_GetDolbyVisionTable0x21e760
+ → _MI_VDEC_QueryCodecMaxLevels0x22bbe0
+ → STI_OPEN / VIDIOC_ENUM_FRAMEINTERVALS0xc034564b
+ → mtk-vcodec-dec.ko vidioc_enum_frameintervals0x56e0
+ → vdec_if_get_param / mtk-vcu-vdec.ko vdec_rm_get_caps_framerate0x2ec34
+ → get_cap_group0x2e908 / vdec_cap_get_group_index0x29770
+ → таблица VCU из Device Tree
+```
+
+Вызовы ARM32 проверены по PLT, ARM64 kernel-module — по RELA, а не случайным DEX/ELF-строкам. Шесть дополнительных live SHA совпали с original: libmi3.so, mik.ko, mtk-vcodec-dec.ko, mtk-vcu-vdec.ko, mtk-vcu.ko и mtk-sti_wrapper.ko. Суммарно совпали10исследованных live native-файлов; kdrv_xc в эти10не включён.
+
+### Что фактически разрешает конфигурация платы
+
+Применённый `/sys/firmware/devicetree/base/vcu/vdec_cap_table` прочитан обычным od:47байт, точное совпадение с overlay97 original8054. `ro.boot.dtbo_idx` включает97. Битовый формат восстановлен из `init_vdec_capability0x29328`; версия0/type1,7групп,16codec-ID, карта начинается с bit308. Штатный файл `/sys/bus/platform/devices/1c570000.vcu/mtk_dbg/codec_capability` прочитан **после проверки его show-handler0x30a0**: только get_group/config/scnprintf, без register writes/reset. Его значения совпали с декодированием47байт.
+
+| Format | IPI codec ID | Capability codec ID | Применённая группа |
+|---|---:|---:|---:|
+| DVHE |18|0|0|
+| DVAV |19|1|6|
+| AV10 |22|14|0|
+
+Группы0/6 действительны; признак «нет поддержки» в `vdec_cap_get_group_index` — nibble15, показанный sysfs как255. **Таблица платы не запрещает DVHE/DVAV.** В массиве video_formats есть DVHE/DVAV; ветка `vdec_wrap_check_key` для IPI18/19 переводит их в codec20, который в проверенной `_VDEC_CheckKey` возвращает1 без отдельной hash/efuse-пробы. Это не разрешение обходить ключи: никакие ключи не читались/не менялись, и весь лицензированный DV-тракт этой веткой не проверяется.
+
+Наличие таблицы и RPU-функций **не доказывает аппаратное DV-воспроизведение**: ещё не получен текущий MI profile-mask, не создан DV-interface и не проверен выходной цветовой тракт. [Декодер сохранённой таблицы](../../tools/decode_8054_vdec_capability.py) не записывает её на устройство. [Дополнительные доказательства](../../research/dv-hidden-8054/2026-12-01/driver-evidence.json).
+
+### Два места, где начальный отказ может сохраниться
+
+1. В `Wrapper_MsVdec_GetCodecCapability` общий MI_VIDEO_GetCaps может завершиться успешно, а отдельный запрос DV — неудачно. При DV-отказе ветвь0xa7b60→0xa7bfc всё равно возвращает общий success1, не выставляя DV-флаги в BSS0x118308…0x118313. Успешная строка MsVdecGetHWCaps поэтому не доказывает успешный DV-запрос. В `Wrapper_OMX_Init` результат MI_VIDEO_Init также не проверяется перед возвратом1.
+2. В mik `_gVdecDolbyVisionMappingTable` начинается с sentinel14. `_MI_VDEC_GetDolbyVisionTable` вычисляет её только пока первый элемент14; неудачный запрос уровней способен дать0, после чего первый элемент становится0 и последующие getter используют пустой кэш. Это подтверждённая особенность обработки ошибок; **что именно случилось на этом устройстве при boot, ещё не установлено**.
+
+Гипотеза начального отказа имеет конкретное основание в init: original `/vendor/etc/init/init.insmod.rc:37–41` запускает MI/VCU/codec-модули через exec_background, а C2 service относится к class hal. Отсутствие явного readiness-барьера допускает гонку, но само по себе её не доказывает. В имеющемся кольце logcat нужных startup-сообщений уже нет; прочитанный dmesg также не дал строки, устанавливающей этот отказ. Перезагрузка/перезапуск для получения стартовых логов не выполнялись.
+
+### Отдельная неопределённость выходного DV
+
+В original init.insmod.rc упомянут kdrv_dolby_vision.ko, но такого файла в полном сохранённом vendor-listing нет. Это требует отдельного выяснения, а не объявления всего DV-тракта отсутствующим: возможны другая реализация/загрузка.
+
+В сохранённом kdrv_xc.ko `KHal_XC_SupportDolbyHDR0x8f9ec` возвращает1 без аппаратной проверки. Wrapper `KDrv_XC_DV_Wrapper_GetDolbyCapabilityInfo0x7f3f8` требует зарегистрированный callback и возвращает false, если его нет. Эти функции дополнительно показывают, почему одного API-ответа «поддерживается» недостаточно. Неустановленное состояние callback не объявляется причиной C2 DV0: это отдельный вопрос вывода изображения.
+
+### Подготовленная проверка, ожидающая разрешения
+
+В [описании инструмента](../../tools/diagnostics/DV-PROFILE-READONLY.md) зафиксированы ABI, единственный getter, риски, результаты и варианты продолжения. Исправленная сборка **95b26e6 / CI46741912471 / artifact15538406783** прошла5mock-сценариев с ASan/UBSan и Android NDK ARM32/ARM64; ZIPSHA980b3e9821fa422ebe3989c8108c6e1bf69ec5cbff967d9c64e236763de4bb07 проверен после скачивания, ELF/внутренние SHA подтверждены.
+
+Первый исходник c417230 ошибочно передавал payload напрямую; дальнейшая проверка ioctl_wrapper выявила обязательную16-байтную envelope. Исправление95b26e6 включает отдельную проверку внешнего ABI. **Первый артефакт46741535561 не использовать. Ни первая, ни исправленная native-проба на проекторе не запускались.**
+
+Владелец ответил «Пока не запускать — фильм идёт». Это отложенный аппаратный шаг, не разрешение по истечении времени. Пока идёт просмотр, продолжается только локальная работа; результат MI profile-mask остаётся NOT_RUN.

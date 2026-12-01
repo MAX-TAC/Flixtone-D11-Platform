@@ -1,0 +1,808 @@
+{
+  "status": "STATIC_CONFIRMED_WITH_AUTHORIZED_DEVICE_FILE_READS",
+  "capability_table": {
+    "property": "/sys/firmware/devicetree/base/vcu/vdec_cap_table",
+    "bytes": 47,
+    "hex": "0bc00004009740097400975011840097700948ffff0ffff0ffff0ffff0ffff0ffff0ffff0ffff060261513554550f0",
+    "sha256": "dbdce94e4ed1b3fa551640e1553f61a875e76ef7de7f77271d16d7f019babe5f",
+    "matches_original_overlay": 97,
+    "live_boot_overlays": "97,199,34,84,125,79,138,131,46,164,114,146,153,117,192,122,119",
+    "decoded": {
+      "version": 0,
+      "kind": 1,
+      "group_count": 7,
+      "codec_count": 16,
+      "group_types": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "single": [
+        {
+          "max_resolution_code": 4,
+          "performance_time_01ms": 151
+        },
+        {
+          "max_resolution_code": 4,
+          "performance_time_01ms": 151
+        },
+        {
+          "max_resolution_code": 4,
+          "performance_time_01ms": 151
+        },
+        {
+          "max_resolution_code": 5,
+          "performance_time_01ms": 280
+        },
+        {
+          "max_resolution_code": 4,
+          "performance_time_01ms": 151
+        },
+        {
+          "max_resolution_code": 7,
+          "performance_time_01ms": 148
+        },
+        {
+          "max_resolution_code": 8,
+          "performance_time_01ms": 65535
+        }
+      ],
+      "multi": [
+        {
+          "max_resolution_code": 0,
+          "performance_time_01ms": 65535
+        },
+        {
+          "max_resolution_code": 0,
+          "performance_time_01ms": 65535
+        },
+        {
+          "max_resolution_code": 0,
+          "performance_time_01ms": 65535
+        },
+        {
+          "max_resolution_code": 0,
+          "performance_time_01ms": 65535
+        },
+        {
+          "max_resolution_code": 0,
+          "performance_time_01ms": 65535
+        },
+        {
+          "max_resolution_code": 0,
+          "performance_time_01ms": 65535
+        },
+        {
+          "max_resolution_code": 0,
+          "performance_time_01ms": 65535
+        }
+      ],
+      "codec_group_map_bit_offset": 308,
+      "codec_group_map": [
+        0,
+        6,
+        0,
+        2,
+        6,
+        1,
+        5,
+        1,
+        3,
+        5,
+        5,
+        4,
+        5,
+        5,
+        0,
+        15
+      ],
+      "consumed_bits": 372
+    },
+    "decoded_matches_live_codec_capability": true,
+    "format_capability_routes": [
+      {
+        "ipi_codec_id": 18,
+        "format": "DVHE",
+        "cap_codec_id": 0,
+        "group": 0
+      },
+      {
+        "ipi_codec_id": 19,
+        "format": "DVAV",
+        "cap_codec_id": 1,
+        "group": 6
+      },
+      {
+        "ipi_codec_id": 22,
+        "format": "AV10",
+        "cap_codec_id": 14,
+        "group": 0
+      }
+    ],
+    "live_driver_hashes": [
+      {
+        "path": "/vendor/lib/libmi3.so",
+        "sha256": "7f3f5205bfd2461af088b2a4f31e367fd8af28a208b4cccc96a5cd061e01eac2",
+        "matches_original": true
+      },
+      {
+        "path": "/vendor/lib/modules/mik.ko",
+        "sha256": "2d647518829c5f0706d995793c22d1a88043323ef64f3a775ef7256e32a9fd00",
+        "matches_original": true
+      },
+      {
+        "path": "/vendor/lib/modules/mtk-vcodec-dec.ko",
+        "sha256": "a08dc6a08df98f08a516d174f48ce84cad6de1c1c24390276df4fc3617f682ad",
+        "matches_original": true
+      },
+      {
+        "path": "/vendor/lib/modules/mtk-vcu-vdec.ko",
+        "sha256": "13f393e572f68e51750a294e4b060edf5850f86472bfd15a272c8e7e7e8d33d7",
+        "matches_original": true
+      },
+      {
+        "path": "/vendor/lib/modules/mtk-vcu.ko",
+        "sha256": "290c40f39315f65161a333e6ffe49ff8038b8808fee53e7c5fbe13bc70dc1b3b",
+        "matches_original": true
+      },
+      {
+        "path": "/vendor/lib/modules/mtk-sti_wrapper.ko",
+        "sha256": "bf26aa00d65f17037c90fd517b7e073c7c31446635dd22992f82359e6b930ee8",
+        "matches_original": true
+      }
+    ],
+    "not_proven": [
+      "runtime MI DV-profile mask",
+      "DV interface creation",
+      "DV decode/start/color",
+      "hardware licensing state"
+    ],
+    "device_settings_writes": 0,
+    "probe_executed": false
+  },
+  "diagnostic_build": {
+    "run": 46741912471,
+    "job": 142981076841,
+    "artifact": 15538406783,
+    "source_commit": "95b26e679bcde45531ea9d3c9aa460f9dbf36cbf",
+    "zip_sha256": "980b3e9821fa422ebe3989c8108c6e1bf69ec5cbff967d9c64e236763de4bb07",
+    "binaries": [
+      {
+        "name": "dv-profile-readonly-arm32",
+        "bytes": 5428,
+        "sha256": "6dbefa707db2c2d20f260e61bdc6624ee58c08b2e5b2b2e2d1edf1defac70b0e",
+        "bits": 32,
+        "machine": 40,
+        "needed": [
+          "libdl.so",
+          "libc.so"
+        ]
+      },
+      {
+        "name": "dv-profile-readonly-arm64",
+        "bytes": 7016,
+        "sha256": "070b52110052dee8772d3ec4d237f09d36f48f55e0287fb412e2392f94ad7a5d",
+        "bits": 64,
+        "machine": 183,
+        "needed": [
+          "libdl.so",
+          "libc.so"
+        ]
+      }
+    ],
+    "device_execution": "NOT_RUN",
+    "status": "BUILT_UNTESTED"
+  },
+  "owner_device_probe_decision": "DEFERRED_BY_OWNER_WHILE_MOVIE_IS_PLAYING",
+  "settings_writes": 0,
+  "native_probe_device_execution": "NOT_RUN",
+  "cache_failure_mechanism": "Initial capability failure can remain cached; occurrence on this boot NOT_PROVEN",
+  "output_pipeline": "Separate kdrv_dolby_vision.ko absent from recorded vendor listing; actual callback registration NOT_YET_ESTABLISHED",
+  "kernel_functions": [
+    {
+      "file": "mik.ko",
+      "name": "_MI_DEV_VIDEO_DoIoctl",
+      "address": "0x326ac",
+      "size": 7756,
+      "calls": [
+        {
+          "at": "0x3375c",
+          "target": "mi_video_GetDolbyVisionInfo",
+          "addend": 0
+        }
+      ]
+    },
+    {
+      "file": "mik.ko",
+      "name": "_MI_VDEC_GetDolbyVisionTable",
+      "address": "0x21e760",
+      "size": 660,
+      "calls": [
+        {
+          "at": "0x21e7a0",
+          "target": ".text",
+          "addend": 2276320
+        },
+        {
+          "at": "0x21e7ac",
+          "target": ".text",
+          "addend": 2276320
+        },
+        {
+          "at": "0x21e7c8",
+          "target": ".text",
+          "addend": 2276320
+        },
+        {
+          "at": "0x21e7ec",
+          "target": "MI_OS_ObtainMutex",
+          "addend": 0
+        },
+        {
+          "at": "0x21e8d8",
+          "target": "MI_OS_ReleaseMutex",
+          "addend": 0
+        },
+        {
+          "at": "0x21e8e4",
+          "target": "MI_OS_ObtainMutex",
+          "addend": 0
+        },
+        {
+          "at": "0x21e984",
+          "target": "MI_OS_ReleaseMutex",
+          "addend": 0
+        }
+      ]
+    },
+    {
+      "file": "mik.ko",
+      "name": "_MI_VDEC_QueryCodecMaxLevels",
+      "address": "0x22bbe0",
+      "size": 612,
+      "calls": [
+        {
+          "at": "0x22bc18",
+          "target": ".text",
+          "addend": 2294748
+        },
+        {
+          "at": "0x22bc34",
+          "target": ".text",
+          "addend": 2294748
+        },
+        {
+          "at": "0x22bcac",
+          "target": "STI_IOCTL",
+          "addend": 0
+        },
+        {
+          "at": "0x22bd90",
+          "target": "STI_CLOSE",
+          "addend": 0
+        }
+      ]
+    },
+    {
+      "file": "mik.ko",
+      "name": "mi_video_GetDolbyVisionInfo",
+      "address": "0x1ed194",
+      "size": 448,
+      "calls": [
+        {
+          "at": "0x1ed1ec",
+          "target": "MI_VDEC_GetDolbyVisionInfo",
+          "addend": 0
+        }
+      ]
+    },
+    {
+      "file": "mik.ko",
+      "name": "MI_VDEC_GetDolbyVisionInfo",
+      "address": "0x22a860",
+      "size": 228,
+      "calls": [
+        {
+          "at": "0x22a874",
+          "target": ".text",
+          "addend": 2221920
+        }
+      ]
+    },
+    {
+      "file": "mtk-vcodec-dec.ko",
+      "name": "vidioc_enum_frameintervals",
+      "address": "0x56e0",
+      "size": 396,
+      "calls": [
+        {
+          "at": "0x57a4",
+          "target": "vdec_if_get_param",
+          "addend": 0
+        }
+      ]
+    },
+    {
+      "file": "mtk-vcu-vdec.ko",
+      "name": "vcu_vdec_preset",
+      "address": "0x8f8",
+      "size": 584,
+      "calls": [
+        {
+          "at": "0xa00",
+          "target": "init_vdec_capability",
+          "addend": 0
+        },
+        {
+          "at": "0xa10",
+          "target": "vdec_tee_register_interface",
+          "addend": 0
+        },
+        {
+          "at": "0xadc",
+          "target": "__warn_printk",
+          "addend": 0
+        }
+      ]
+    },
+    {
+      "file": "mtk-vcu-vdec.ko",
+      "name": "codec_capability_show",
+      "address": "0x30a0",
+      "size": 952,
+      "calls": [
+        {
+          "at": "0x3108",
+          "target": "vdec_cap_get_group_index",
+          "addend": 0
+        },
+        {
+          "at": "0x3114",
+          "target": "vdec_cap_get_group_index",
+          "addend": 0
+        },
+        {
+          "at": "0x3120",
+          "target": "vdec_cap_get_group_index",
+          "addend": 0
+        },
+        {
+          "at": "0x312c",
+          "target": "vdec_cap_get_group_index",
+          "addend": 0
+        },
+        {
+          "at": "0x3138",
+          "target": "vdec_cap_get_group_index",
+          "addend": 0
+        },
+        {
+          "at": "0x3144",
+          "target": "vdec_cap_get_group_index",
+          "addend": 0
+        },
+        {
+          "at": "0x3150",
+          "target": "vdec_cap_get_group_index",
+          "addend": 0
+        },
+        {
+          "at": "0x315c",
+          "target": "vdec_cap_get_group_index",
+          "addend": 0
+        },
+        {
+          "at": "0x3168",
+          "target": "vdec_cap_get_group_index",
+          "addend": 0
+        },
+        {
+          "at": "0x3174",
+          "target": "vdec_cap_get_group_index",
+          "addend": 0
+        },
+        {
+          "at": "0x3180",
+          "target": "vdec_cap_get_group_index",
+          "addend": 0
+        },
+        {
+          "at": "0x318c",
+          "target": "vdec_cap_get_group_index",
+          "addend": 0
+        },
+        {
+          "at": "0x3198",
+          "target": "vdec_cap_get_group_index",
+          "addend": 0
+        },
+        {
+          "at": "0x31a4",
+          "target": "vdec_cap_get_group_index",
+          "addend": 0
+        },
+        {
+          "at": "0x31b0",
+          "target": "vdec_cap_get_group_index",
+          "addend": 0
+        },
+        {
+          "at": "0x31bc",
+          "target": "vdec_cap_get_group_index",
+          "addend": 0
+        },
+        {
+          "at": "0x31f0",
+          "target": "vdec_cap_get_group_config",
+          "addend": 0
+        },
+        {
+          "at": "0x3414",
+          "target": "scnprintf",
+          "addend": 0
+        }
+      ]
+    },
+    {
+      "file": "mtk-vcu-vdec.ko",
+      "name": "get_cap_group",
+      "address": "0x2e908",
+      "size": 476,
+      "calls": [
+        {
+          "at": "0x2e948",
+          "target": "vdec_cap_get_group_index",
+          "addend": 0
+        }
+      ]
+    },
+    {
+      "file": "mtk-vcu-vdec.ko",
+      "name": "vdec_cap_get_group_index",
+      "address": "0x29770",
+      "size": 48,
+      "calls": []
+    },
+    {
+      "file": "mtk-vcu-vdec.ko",
+      "name": "init_vdec_capability",
+      "address": "0x29328",
+      "size": 1096,
+      "calls": []
+    },
+    {
+      "file": "mtk-vcu-vdec.ko",
+      "name": "vdec_wrap_check_key",
+      "address": "0xfde4",
+      "size": 320,
+      "calls": [
+        {
+          "at": "0xfe7c",
+          "target": "_VDEC_IPICheckKey",
+          "addend": 0
+        },
+        {
+          "at": "0xfee8",
+          "target": "_VDEC_CheckKey",
+          "addend": 0
+        }
+      ]
+    },
+    {
+      "file": "mtk-vcu-vdec.ko",
+      "name": "vdec_rm_get_caps_framerate",
+      "address": "0x2ec34",
+      "size": 536,
+      "calls": [
+        {
+          "at": "0x2ec88",
+          "target": ".text",
+          "addend": 190728
+        },
+        {
+          "at": "0x2ecb4",
+          "target": ".text",
+          "addend": 192076
+        }
+      ]
+    },
+    {
+      "file": "mtk-vcu-vdec.ko",
+      "name": "def_vdec_dv_disable",
+      "address": "0x6d64",
+      "size": 8,
+      "calls": []
+    },
+    {
+      "file": "mtk-vcu-vdec.ko",
+      "name": "_VDEC_CheckKey",
+      "address": "0x16898",
+      "size": 1116,
+      "calls": []
+    },
+    {
+      "file": "mtk-vcu.ko",
+      "name": "mtk_vcu_probe",
+      "address": "0xe74",
+      "size": 1688,
+      "calls": [
+        {
+          "at": "0xeb8",
+          "target": "devm_kmalloc",
+          "addend": 0
+        },
+        {
+          "at": "0xf10",
+          "target": "_dev_info",
+          "addend": 0
+        },
+        {
+          "at": "0xf48",
+          "target": "of_parse_phandle",
+          "addend": 0
+        },
+        {
+          "at": "0xf64",
+          "target": "of_property_read_variable_u32_array",
+          "addend": 0
+        },
+        {
+          "at": "0xfb0",
+          "target": "of_parse_phandle",
+          "addend": 0
+        },
+        {
+          "at": "0xfcc",
+          "target": "of_property_read_variable_u32_array",
+          "addend": 0
+        },
+        {
+          "at": "0x1018",
+          "target": "of_parse_phandle",
+          "addend": 0
+        },
+        {
+          "at": "0x1034",
+          "target": "of_property_read_variable_u32_array",
+          "addend": 0
+        },
+        {
+          "at": "0x1080",
+          "target": "of_parse_phandle",
+          "addend": 0
+        },
+        {
+          "at": "0x109c",
+          "target": "of_property_read_variable_u32_array",
+          "addend": 0
+        },
+        {
+          "at": "0x1110",
+          "target": "of_property_count_elems_of_size",
+          "addend": 0
+        },
+        {
+          "at": "0x1130",
+          "target": "_dev_info",
+          "addend": 0
+        },
+        {
+          "at": "0x1150",
+          "target": "_dev_info",
+          "addend": 0
+        },
+        {
+          "at": "0x1160",
+          "target": "devm_kmalloc",
+          "addend": 0
+        },
+        {
+          "at": "0x118c",
+          "target": "of_property_read_variable_u8_array",
+          "addend": 0
+        },
+        {
+          "at": "0x11a8",
+          "target": "_dev_err",
+          "addend": 0
+        },
+        {
+          "at": "0x11c8",
+          "target": "of_property_read_variable_u32_array",
+          "addend": 0
+        },
+        {
+          "at": "0x11f8",
+          "target": "of_property_read_variable_u32_array",
+          "addend": 0
+        },
+        {
+          "at": "0x1228",
+          "target": "of_property_read_variable_u32_array",
+          "addend": 0
+        },
+        {
+          "at": "0x1258",
+          "target": "of_property_read_variable_u32_array",
+          "addend": 0
+        },
+        {
+          "at": "0x1270",
+          "target": "_dev_err",
+          "addend": 0
+        },
+        {
+          "at": "0x12dc",
+          "target": "platform_get_resource",
+          "addend": 0
+        },
+        {
+          "at": "0x12f0",
+          "target": "devm_ioremap_resource",
+          "addend": 0
+        },
+        {
+          "at": "0x1330",
+          "target": "_dev_info",
+          "addend": 0
+        },
+        {
+          "at": "0x1354",
+          "target": "_dev_info",
+          "addend": 0
+        },
+        {
+          "at": "0x1368",
+          "target": "_dev_err",
+          "addend": 0
+        },
+        {
+          "at": "0x1390",
+          "target": "_dev_info",
+          "addend": 0
+        },
+        {
+          "at": "0x13b0",
+          "target": "of_property_read_variable_u32_array",
+          "addend": 0
+        },
+        {
+          "at": "0x13d8",
+          "target": "_dev_err",
+          "addend": 0
+        },
+        {
+          "at": "0x1404",
+          "target": "platform_get_irq",
+          "addend": 0
+        },
+        {
+          "at": "0x1430",
+          "target": "of_property_read_string_helper",
+          "addend": 0
+        },
+        {
+          "at": "0x1450",
+          "target": "_dev_info",
+          "addend": 0
+        },
+        {
+          "at": "0x1488",
+          "target": "_dev_info",
+          "addend": 0
+        },
+        {
+          "at": "0x149c",
+          "target": "_dev_info",
+          "addend": 0
+        },
+        {
+          "at": "0x14a8",
+          "target": ".text",
+          "addend": 5756
+        },
+        {
+          "at": "0x14c4",
+          "target": "of_property_read_variable_u32_array",
+          "addend": 0
+        }
+      ]
+    },
+    {
+      "file": "kdrv_xc.ko",
+      "name": "KHal_XC_SupportDolbyHDR",
+      "address": "0x8f9ec",
+      "size": 48,
+      "calls": []
+    },
+    {
+      "file": "kdrv_xc.ko",
+      "name": "KDrv_XC_DV_Wrapper_GetDolbyCapabilityInfo",
+      "address": "0x7f3f8",
+      "size": 364,
+      "calls": [
+        {
+          "at": "0x7f490",
+          "target": "__cfi_slowpath_diag",
+          "addend": 0
+        }
+      ]
+    }
+  ],
+  "mi3_functions": [
+    {
+      "name": "mi_video_GetDolbyVisionInfo",
+      "address": "0x5cbb8",
+      "size": 120,
+      "calls": [
+        {
+          "at": "0x5cbf4",
+          "op": "blx",
+          "args": "#0x606a0",
+          "target": "ioctl_wrapper@plt"
+        },
+        {
+          "at": "0x5cc1e",
+          "op": "blx",
+          "args": "#0x5ff30",
+          "target": "__stack_chk_fail@plt"
+        }
+      ]
+    },
+    {
+      "name": "MI_VIDEO_GetCaps",
+      "address": "0x5a6e8",
+      "size": 124,
+      "calls": [
+        {
+          "at": "0x5a70c",
+          "op": "blx",
+          "args": "#0x5fca0",
+          "target": "__open_2@plt"
+        },
+        {
+          "at": "0x5a726",
+          "op": "blx",
+          "args": "#0x606a0",
+          "target": "ioctl_wrapper@plt"
+        },
+        {
+          "at": "0x5a750",
+          "op": "blx",
+          "args": "#0x5ff30",
+          "target": "__stack_chk_fail@plt"
+        }
+      ]
+    },
+    {
+      "name": "ioctl_wrapper",
+      "address": "0x37d78",
+      "size": 100,
+      "calls": [
+        {
+          "at": "0x37d9c",
+          "op": "blx",
+          "args": "#0x60130",
+          "target": "ioctl@plt"
+        },
+        {
+          "at": "0x37dcc",
+          "op": "blx",
+          "args": "#0x5ff30",
+          "target": "__stack_chk_fail@plt"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "checks": 19,
+    "result": "PASS",
+    "host_mock_scenarios": 5,
+    "asan_ubsan": "PASS_IN_CI",
+    "android_ndk_arm32_arm64": "PASS_IN_CI"
+  }
+}

@@ -16,7 +16,14 @@ static int probe_open(const char *path,int flags) {
 static int probe_ioctl(int fd,unsigned long request,void *data) {
     calls++;
     assert(fd==17 && request==0xc01415abUL);
-    uint32_t *p=data;
+    /* Check the outer MI envelope independently of the production definition. */
+    uint16_t size;
+    uint64_t address;
+    memcpy(&size,data,2);
+    memcpy(&address,(char *)data+8,8);
+    assert(size==20 && address!=0);
+    for(int i=2;i<8;i++)assert(((unsigned char *)data)[i]==0);
+    uint32_t *p=(uint32_t *)(uintptr_t)address;
     for(int i=0;i<5;i++)assert(p[i]==0);
     if(mode==2){errno=ENOTTY;return -1;}
     if(mode==3)return 4; /* Backend not-initialized, not a zero mask success. */

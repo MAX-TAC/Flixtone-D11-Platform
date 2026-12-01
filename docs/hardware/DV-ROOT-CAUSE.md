@@ -1,0 +1,173 @@
+# Dolby Vision на 8054: корневая причина найдена
+
+Дата: 2026-12-02
+Устройство: FlixTone D11, 8054, MTK mt5896/mt9660/mt5873, Android 13, ядро 5.15.189
+
+---
+
+## Результат
+
+**Прошивка собрана БЕЗ модуля ядра Dolby Vision.**
+
+В `/vendor/etc/init/init.insmod.rc` (строка 40) модуль указан в списке загрузки:
+
+```
+i2c-mt5896.ko i2c-gpio.ko i2c-dev.ko mdrv-system.ko kdrv_xc.ko xcker.ko
+kdrv_alg.ko kdrv_dolby_vision.ko mtk_xcalg3pty.ko mdrv_ldm.ko kdrv_ldm_sys.ko
+mt5896_mailbox_mexico.ko ...
+```
+
+Но файла `kdrv_dolby_vision.ko` **нет**:
+- `/vendor/lib/modules/` — отсутствует (есть `kdrv_alg`, `kdrv_hdrvivid`, `kdrv_ldm_sys`, `kdrv_mfc_sys`, `kdrv_platform`, `kdrv_tch_vision`, `kdrv_xc`)
+- `lsmod` — не загружен
+- `super.img` (2 225 078 272 байт) — **0 вхождений строки `kdrv_dolby_vision`**
+- остальные разделы прошивки — 0 вхождений
+
+---
+
+## Доказательства
+
+### 1. Прямое чтение драйвера (инструмент Codex `dv-profile-readonly`)
+
+Артефакт CI `15538406783`, коммит `95b26e6`, SHA256 проверен.
+
+```
+su 0 /data/local/tmp/dvprobe
+{"opened":true,"ioctl_rc":0,"errno":0,"supported_profiles":0,
+ "requested_profile":0,"supported_level":0,"reserved":0}
+```
+
+**`ioctl_rc = 0`** (запрос успешен), **`supported_profiles = 0`** (драйвер не сообщает ни одного DV-профиля).
+
+По методике Codex: `rc0 + supported_profiles 0` = текущий getter драйвера не сообщает DV-профили.
+Это **не** устаревший кэш C2 (тогда была бы ненулевая маска при HAL DV=0).
+
+### 2. Отсутствие модуля
+
+```
+init.insmod.rc: kdrv_dolby_vision.ko   ← указан
+/vendor/lib/modules/:                  ← файла нет
+lsmod:                                 ← не загружен
+super.img: 0 вхождений "kdrv_dolby_vision"
+```
+
+### 3. Что за 12 вхождений `dolby_vision` в super.img
+
+| Смещение | Контекст | Что это |
+|---|---|---|
+| 896 541 930 | `kdrv_xc... xcker... kdrv_alg... dolby_vision... xcalg3pty... ldm... ldm_sys... mailbox_mexico` | строка `init.insmod.rc` |
+| 1 273 737 240 | `hdr_enabled_formats`, `hdr`, `_dolby_vision`, `hdr10`, `hplus`, `hlg` | UI-список форматов HDR |
+| 1 246 425 118 | `two_pane_dial`, `_dolby_vision`, `txn_buf`, `txtLoadListener` | ресурсы UI |
+| 1 291 400 894 | `res/drawable/partner_dolby_vision_horizontal.png` | логотип в APK |
+| остальные | служебные строки UI | ресурсы |
+
+**Ни одного `.ko` или бинарника драйвера.**
+
+### 4. Следствие в цепочке
+
+```
+нет kdrv_dolby_vision.ko
+  → драйвер mik не знает DV
+  → mi_video_GetDolbyVisionInfo возвращает supported_profiles=0
+  → MsVdecGetHWCaps не сообщает DV
+  → InitC2Environment не создаёт DV-компоненты как доступные
+  → MediaCodecList: ALL_CODECS 76 / REGULAR_CODECS 71, DV: 0
+  → createByCodecName("c2.mtk.dvhe.den.decoder") → NAME_NOT_FOUND
+  → Kodi: GetDolbyVisionCapabilities Display: false, MediaCodec: false
+  → при воспроизведении берётся c2.mtk.hevc.decoder
+  → Profile 5 (IPT) без DV-обработки → зелёно-фиолетовая картинка
+```
+
+---
+
+## Почему DV-кодеки есть в libcodec2.MTK.so, но не работают
+
+`libcodec2.MTK.so` — **общая библиотека** для нескольких моделей MTK. В ней скомпилированы
+DV-компоненты (`sMtkC2Decoder_DVHE_DEN/DER/DTR/STN/DTH/DTB/ST`, `dvav.*`, secure-варианты),
+потому что сборка общая.
+
+Но при инициализации HAL проверяет аппаратную поддержку через драйвер. Драйвер DV-профилей
+не сообщает (`supported_profiles=0`), поэтому компоненты **регистрируются в store, но не
+попадают в MediaCodecList** — framework их отбрасывает как неподдерживаемые.
+
+Это объясняет кажущееся противоречие: `C2MtkComponentStore: emplace: [0x205]c2.mtk.dvhe.der.decoder`
+есть, а `MediaCodecList` DV не отдаёт.
+
+---
+
+## Вывод
+
+| Вопрос | Ответ |
+|---|---|
+| Файлы DV корректны? | ✅ Да, Profile 5 с `dvhe` + `dvcC` |
+| Плееры виноваты? | ❌ Нет, проблема ниже |
+| DV-кодеки в библиотеке? | ✅ Да, скомпилированы |
+| DV-компоненты в HAL? | ✅ Регистрируются |
+| **Драйвер ядра DV?** | ❌ **Модуль отсутствует в прошивке** |
+| Можно ли включить настройкой? | ❌ Нет |
+| Можно ли включить правкой XML? | ❌ Нет — нет драйвера |
+| Что нужно? | **Модуль `kdrv_dolby_vision.ko`** |
+
+---
+
+## Что можно сделать
+
+### Вариант A: найти модуль
+
+Нужен `kdrv_dolby_vision.ko`, собранный под:
+- ядро **5.15.189**
+- чип **mt5896 / mt9660 / mt5873**
+- vermagic должен совпасть, иначе модуль не загрузится
+
+Источники: другая прошивка той же платформы (другая модель проектора/ТВ на mt5896),
+вендорский сервис, дампы других устройств.
+
+**Риск:** несовпадение vermagic/ABI → модуль не загрузится или крашнет ядро.
+Проверять только на образе прошивки, не на живом устройстве.
+
+### Вариант B: принять как есть
+
+Вендор вырезал DV из этой прошивки. Причины могут быть:
+- лицензионные (Dolby Vision требует выплат за устройство)
+- региональные ограничения
+- удешевление
+
+Тогда DV через Android-плееры невозможен, и остаются:
+- SDR/HDR10 контент (работает)
+- AISR/MEMC/STR (работают, слабо)
+- Скрытые функции через MtkTvConfig (Deblocking и др.) — отдельная задача
+
+### Вариант C: проверить, нет ли DV в других разделах
+
+Модуль может лежать не в `/vendor/lib/modules`, а в `tvservice`/`tvconfig`/`3rd_a`.
+Проверено: 0 вхождений `kdrv_dolby_vision` во всех разделах кроме super.img,
+а в super.img — 0. **Не лежит.**
+
+---
+
+## Что это значит для дальнейших планов
+
+1. **DV закрыт** — причина найдена, исправление требует модуля, которого нет.
+2. **Deblocking / MPEG Art Reduction** — остаются единственными доступными улучшателями,
+   но требуют вызова `MtkTvConfig` из приложения с TV-контекстом.
+3. **4K UI** — отдельная задача, требует пересборки прошивки.
+4. **STR/AISR/MEMC** — работают, эффект слабый, но это не изменится.
+
+---
+
+## Инструменты
+
+| Файл | Назначение |
+|---|---|
+| `tools/diagnostics/dv_profile_readonly.c` | Чтение DV-профилей из драйвера (Codex) |
+| `tools/diagnostics/collect-dv-readonly.ps1` | Скрипт сбора (Codex) |
+| `_diag/dvprobe/` | Собранный артефакт ARM32/ARM64 |
+
+Запуск:
+```
+adb push dv-profile-readonly-arm32 /data/local/tmp/dvprobe
+adb shell chmod 755 /data/local/tmp/dvprobe
+adb shell su 0 /data/local/tmp/dvprobe
+```
+
+**Требуется root** (`/dev/mik!video` — `crw-rw---- system:system`).

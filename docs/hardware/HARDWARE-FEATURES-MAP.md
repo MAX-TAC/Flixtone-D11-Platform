@@ -503,15 +503,62 @@ mystery.box:
 **Гипотеза «файл испорчен ремуксом» ОПРОВЕРГНУТА.** Файлы официальные, с `dvhe` sample entry
 и `dvcC` configuration box. Проблема **не в файлах**.
 
-### Значит причина — на стороне платформы/плееров
+### Значит причина — на стороне платформы
 
-Остаются две версии:
+**Финальная диагностика (2026-12-01, вечер) установила точную картину.**
 
-1. **MTK-платформа маппит `dvhe` → `video/hevc`.** Тогда `MediaExtractor` отдаёт
-   `video/hevc`, и плеер физически не может выбрать DV-декодер.
-2. **Плееры не запрашивают `video/dolby-vision`** и делают fallback на `video/hevc`.
+### 5G. Почему DV-декодеры недоступны приложениям — окончательный диагноз
 
-### Как различить (нужен включённый проектор)
+Проверено на устройстве с помощью собственной утилиты (`app_process` + dex, читает `MediaCodecList`).
+
+| Проверка | Результат |
+|---|---|
+| HAL регистрирует DV-компоненты | ✅ `C2MtkComponentStore: emplace: 0x201…0x21a` — 22 компонента |
+| `libcodec2.MTK.so` содержит DV | ✅ `sMtkC2Decoder_DVHE_DEN/DER/DTR/STN/DTH/DTB/ST` + secure |
+| `/vendor/etc/media_codecs.xml` | ✅ 22 DV-блока `type="video/dolby-vision"`, XML валиден (54 декодера) |
+| `MediaCodecList.ALL_CODECS` | ❌ 76 кодеков, **DV: 0** |
+| `MediaCodecList.REGULAR_CODECS` | ❌ 71 кодек, **DV: 0** |
+| `findDecoderForFormat("video/dolby-vision")` | ❌ `null` и в ALL, и в REGULAR |
+| `MediaCodec.createDecoderByType("video/dolby-vision")` | ❌ `IllegalArgumentException: NAME_NOT_FOUND (0xfffffffe)` |
+| `MediaCodec.createByCodecName("c2.mtk.dvhe.den.decoder")` | ❌ `NAME_NOT_FOUND` |
+| Kodi debug: `GetDolbyVisionCapabilities` | `Display: false, MediaCodec: false` |
+| OMX-путь с DV (`/vendor/tvconfig/config/MM/media_codecs.xml`) | ⚠️ 27 вхождений `OMX.MS.DOLBY_VISION.*`, но OMX-библиотек MStar в `/vendor/lib` нет (только AOSP `libstagefright_softomx`) |
+| OMX service | ✅ `android.hardware.media.omx@1.0-service` запущен, но пустой |
+
+### Вывод
+
+**`MediaCodecList` отбрасывает все DV-компоненты**, хотя:
+- HAL их регистрирует,
+- библиотека их содержит,
+- XML их описывает.
+
+**Ни один Android-плеер не может получить DV-декодер** — это не вина Vimu или Kodi, и не вина файлов.
+
+**Точная причина фильтрации не установлена.** Кандидаты:
+1. MTK-патч `MediaCodecList` / `Codec2InfoBuilder`, отбрасывающий DV при построении списка.
+2. Фильтрация по `<Feature name="tunneled-playback" />` (в DV-блоках он есть, в hevc — тоже, но hevc проходит).
+3. Требование записи в `media_codecs_performance.xml` (там DV нет вообще).
+
+### Что нужно для включения DV из Android (для сборки прошивки)
+
+| Вариант | Сложность | Суть |
+|---|---|---|
+| **1. Убрать `tunneled-playback` из DV-блоков** `/vendor/etc/media_codecs.xml` | средняя | Если фильтр по этой фиче — DV появится |
+| **2. Добавить DV в `media_codecs_performance.xml`** | низкая | Если фильтр по performance |
+| **3. Патч `MediaCodecList` в framework** | высокая | Гарантированный обход фильтра |
+| **4. Активировать OMX-путь** | высокая | Нужны OMX-библиотеки MStar, которых нет; только конфиг |
+
+**Приоритет для первой сборки:** вариант 1 + 2 (минимальные изменения, легко проверить).
+Все правки — в `/vendor`, который сейчас erofs ro, поэтому только пересборка раздела.
+
+**Проверка после сборки:** повторить тест `ListCodecs` — DV должен появиться в `ALL_CODECS`, затем запустить DV-файл в Kodi.
+
+### 5H. Ранее предложенные версии (устарели)
+
+1. ~~MTK-платформа маппит `dvhe` → `video/hevc`~~ — **опровергнуто**: MTK extractor знает `video/dolby-vision`, а проблема на уровне MediaCodecList, а не extractor.
+2. ~~Плееры не запрашивают DV~~ — **опровергнуто**: Kodi корректно проверяет `GetDolbyVisionCapabilities`, но получает `MediaCodec: false`, то есть декодера нет в списке.
+
+### Как различить (устарело — вопрос закрыт)
 
 ```bash
 # 1. Знает ли Android про MIME video/dolby-vision в extractor

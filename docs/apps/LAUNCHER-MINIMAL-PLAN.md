@@ -135,6 +135,65 @@ zxlauncher activities: MainActivity + weather search (All Apps нет)
 
 **Решение: оставить All Apps из tvOS** (модальное окно, убрать стекло).
 
+### 3.4A Где держать меню приложений — best practice
+
+**Ответ: внутри лаунчера**, как делают все Android TV лаунчеры.
+
+| Лаунчер | Где меню |
+|---|---|
+| Google TV Launcher | внутри лаунчера |
+| Android TV Home | внутри лаунчера |
+| AOSP Leanback | внутри лаунчера |
+
+**Отдельный сервис — исключение**, нужно только если меню используется несколькими независимыми приложениями.
+
+**Реализация для вызова из любого приложения:**
+
+```
+AllAppsActivity (android:exported="true")
+  ↑
+PowerService (Accessibility) перехватывает двойное MENU
+  ↑
+запускает: am start -n com.techgenius.tvoslauncher/.AllAppsActivity
+```
+
+**Итог:** меню живёт в лаунчере, но PowerService может вызвать его из любого приложения.
+Это стандартный подход.
+
+### 3.4B Картинки положений проектора — ПОЛУЧЕНЫ
+
+```
+proj_desktop_front.png:  512×384, RGBA, alpha=YES, 105 КБ
+proj_ceiling_front.png:  512×384, RGBA, alpha=YES, 119 КБ
+proj_desktop_rear.png:   512×384, RGBA, alpha=YES, 105 КБ
+proj_ceiling_rear.png:   512×384, RGBA, alpha=YES, 119 КБ
+```
+
+Стиль: чёрно-белый line art, прозрачный фон.
+**В UI класть на светлую подложку** (карточка `#FF2A2A2A` + светлая рамка), иначе чёрные линии
+плохо видны на тёмном фоне.
+
+Место: `Flixtone d11/Luancher/`
+
+### 3.4C Обои — ПОЛУЧЕНЫ
+
+```
+fon_gradient_fioletovyj_3840x2160.jpg   171 КБ
+gory_vershin_tuman_3840x2160.jpg        523 КБ
+grani_struktura_teni_3840x2160.jpg      413 КБ
+linii_polosy_poverhnost_3840x2160.jpg   362 КБ
+ostrov_skaly_reka_3840x2160.jpg         1.09 МБ
+ozero_derevia_gory_3840x2160.jpg        1.84 МБ
+```
+
+6 штук, 4K. Место: `Flixtone d11/Luancher/Обои/`
+Пока не финальный набор — владелец определится позже.
+
+### 3.4D Видео-обои — ОТМЕНЕНЫ
+
+Владелец решил: **только картинки 4K**, без видео.
+Причина: нагрузка на VDEC и нагрев.
+
 ### 3.5 Continue Watching — что это
 «Продолжить просмотр» — карточки фильмов из YouTube/Netflix/Lampa (TvContract + MediaSession).
 
@@ -146,7 +205,7 @@ zxlauncher activities: MainActivity + weather search (All Apps нет)
 **Решение: оставить** как страховку.
 
 ### 3.7 Выбор лаунчера по умолчанию
-**Новая функция.** Добавить в настройки лаунчера пункт «Лаунчер по умолчанию»:
+**Новая функция.** Добавить в настройки лаунчер пункт «Лаунчер по умолчанию»:
 - Показывает список установленных HOME-лаунчеров
 - Позволяет переключиться
 - Использовать `PackageManager` + `Intent.CATEGORY_HOME` + `cmd package set-home-activity`

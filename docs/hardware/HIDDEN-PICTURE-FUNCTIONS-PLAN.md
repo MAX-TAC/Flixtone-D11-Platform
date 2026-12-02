@@ -58,26 +58,40 @@ adb shell "su 0 ls /system_ext/framework/ | grep -i mtkdm"
 - `com.mediatek.tv.service` — 1 вхождение (константа)
 - `com.coolux.source` — **0 вхождений**
 
-**Вывод:** OEM-приложение (Protection/KuSource) deblocking не использует. Функция есть только
-в API `MtkTvConfig` как config ID, без UI.
+**Пояснение по «11 APK»:** строка `g_video__vid_deblocking` найдена в 11 APK
+(`com.android.tv.settings`, `com.trd.framework`, `com.mediatek.tv.service`,
+`mediatek.factorymenu.ui` и др.). **Но это не признак использования функции:**
+константа определена в классе-справочнике
+`Lcom/mediatek/twoworlds/tv/common/MtkTvConfigTypeBase;` (2446 полей), который
+попадает в dex каждого приложения, зависящего от MediaTek TV SDK.
 
-### 1.5 Дополнительная находка: MtkTvAipq — AI Picture Quality
+**Вывод:** deblocking **не используется ни в одном UI**. Доступен только через
+`MtkTvConfig.setConfigValue("g_video__vid_deblocking", N)`.
 
-В `com.mediatek.tv.service` найден класс:
+### 1.5 Уточнение по MtkTvAipq — НЕ новая функция
+
+В `com.mediatek.tv.service` есть классы:
 
 ```
 Lcom/mediatek/twoworlds/aipq/MtkTvAipq;
 Lcom/mediatek/twoworlds/aipq/MtkTvAipqBase;
 Lcom/mediatek/twoworlds/aipq/clientwrapper/MtkTvAipqProxy;
-Lcom/mediatek/twoworlds/aipq/clientwrapper/MtkTvAipqWrapper;
-Lcom/mediatek/twoworlds/aipq/common/MtkTvAipqTypes$EnumActivity;
-Lcom/mediatek/twoworlds/aipq/common/MtkTvAipqTypes$EnumInputSource;
-Lcom/mediatek/twoworlds/aipq/common/MtkTvAipqTypes$EnumDebugLevel;
 ```
 
-**Это отдельный AI PQ-модуль**, который мы раньше не исследовали. Возможно, именно он связан
-с пресетом `AI_PQ` из picture mode. Стоит изучить отдельно — вероятно, там реальная
-AI-обработка (в отличие от AISR).
+**НО это не отдельная AI-обработка.** Проверка документации показала:
+
+```
+research/apk-inventory/settings_keys_map.csv:
+"PICTURE_MODE_AI_PQ","autofocus;tvservice;tvsetsplus","3"
+"picture_mode_aipq","tvsetsplus","1"
+"picture_mode_aipq_ref_entries","tvsetsplus","16"
+```
+
+`MtkTvAipq` — это реализация **уже исследованного пресета** `AI_PQ` из `picture_mode`.
+Он не добавляет новой AI-обработки: при включении OEM-режима AI PQ читается только
+`g_video__vid_aisr` (см. `HARDWARE-FEATURES-MAP.md` раздел 5A–5B).
+
+**Тема AI закрыта ранее и повторно не открывается.** Никакой новой функции за `MtkTvAipq` нет.
 
 ---
 

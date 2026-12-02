@@ -12,7 +12,7 @@ final class HomeDashboard extends LinearLayout {
     private final TextView clock,date,name;
     HomeDashboard(Context c) {
         super(c);setOrientation(VERTICAL);setGravity(Gravity.CENTER);clock=Ui.text(c,"",96);date=Ui.text(c,"",20);name=Ui.text(c,"",20);
-        addView(clock);addView(date);addView(name);Ui.focusable(this);setBackgroundColor(0x001a1a1a);setOnClickListener(v->Ui.start(c,new android.content.Intent(c,SettingsActivity.class)));update();
+        addView(clock);addView(date);addView(name);Ui.focusable(this,0x001a1a1a);setOnClickListener(v->Ui.start(c,new android.content.Intent(c,SettingsActivity.class)));update();
     }
     void update() {
         Context c=getContext();int style=Model.prefs(c).getInt("clock_style",0);String pattern=android.text.format.DateFormat.is24HourFormat(c)?"HH:mm":"h:mm a";

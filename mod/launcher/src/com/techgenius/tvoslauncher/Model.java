@@ -33,7 +33,7 @@ final class Model {
     }
     static List<String> dock(Context c,List<App> apps) {
         List<String> ids=new ArrayList<>(); String saved=prefs(c).getString("dock",null);
-        if(saved==null) { for(App a:apps) { ids.add(a.pkg); if(ids.size()==8)break; } }
+        if(saved==null) { for(App a:apps) { ids.add(a.pkg); if(ids.size()==8)break; } if(!apps.isEmpty())prefs(c).edit().putString("dock",String.join(",",ids)).apply(); }
         else for(String id:saved.split(","))for(App a:apps)if(a.pkg.equals(id)){ids.add(id);break;}
         return ids;
     }

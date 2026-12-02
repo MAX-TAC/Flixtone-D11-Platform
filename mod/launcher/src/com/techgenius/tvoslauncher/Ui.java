@@ -36,11 +36,14 @@ final class Ui {
     static void pad(View v,int n) { int d=dp(v.getContext(),n); v.setPadding(d,d,d,d); }
     static GradientDrawable shape(Context c,int color,int stroke) { GradientDrawable d=new GradientDrawable(); d.setColor(color); d.setCornerRadius(dp(c,10)); if(stroke!=0)d.setStroke(dp(c,2),stroke); return d; }
     static void focusable(View v) {
+        focusable(v,CARD);
+    }
+    static void focusable(View v,int background) {
         v.setId(View.generateViewId()); v.setFocusable(true); v.setFocusableInTouchMode(true);
         StateListDrawable bg=new StateListDrawable();
         bg.addState(new int[]{android.R.attr.state_focused},shape(v.getContext(),FOCUS,Color.WHITE));
         bg.addState(new int[]{android.R.attr.state_selected},shape(v.getContext(),0xff24344e,ACCENT));
-        bg.addState(new int[]{},shape(v.getContext(),CARD,0)); v.setBackground(bg);
+        bg.addState(new int[]{},shape(v.getContext(),background,0)); v.setBackground(bg);
     }
     static Button button(Context c,String s,Runnable action) { Button b=new Button(c); b.setText(s); b.setTextSize(17); b.setTextColor(Color.WHITE); b.setAllCaps(false); b.setMinHeight(dp(c,46)); pad(b,10); focusable(b); b.setOnClickListener(v->action.run()); return b; }
     static void add(LinearLayout parent,View child) { LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2); p.bottomMargin=dp(parent.getContext(),8); parent.addView(child,p); }

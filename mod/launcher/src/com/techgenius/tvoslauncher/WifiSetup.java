@@ -22,7 +22,7 @@ import java.util.List;
     private final Activity activity;private final WifiManager wifi;private final Runnable changed;private boolean registered;
     private final BroadcastReceiver receiver=new BroadcastReceiver(){public void onReceive(Context c,Intent i){changed.run();}};
     WifiSetup(Activity a,Runnable onChanged){activity=a;wifi=(WifiManager)a.getApplicationContext().getSystemService(Context.WIFI_SERVICE);changed=onChanged;}
-    void start(){if(registered||wifi==null)return;IntentFilter f=new IntentFilter(WifiManager.SCAN_RESULTS_AVAILABLE_ACTION);f.addAction(WifiManager.NETWORK_STATE_CHANGED_ACTION);f.addAction(WifiManager.WIFI_STATE_CHANGED_ACTION);activity.registerReceiver(receiver,f,Context.RECEIVER_NOT_EXPORTED);registered=true;}
+    void start(){if(registered||wifi==null)return;IntentFilter f=new IntentFilter(WifiManager.SCAN_RESULTS_AVAILABLE_ACTION);f.addAction(WifiManager.NETWORK_STATE_CHANGED_ACTION);f.addAction(WifiManager.WIFI_STATE_CHANGED_ACTION);activity.registerReceiver(receiver,f,Context.RECEIVER_EXPORTED);registered=true;}
     void stop(){if(registered){activity.unregisterReceiver(receiver);registered=false;}}
     boolean permission(){return activity.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)==PackageManager.PERMISSION_GRANTED;}
     void scan(){

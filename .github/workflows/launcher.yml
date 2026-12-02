@@ -1,7 +1,7 @@
 name: Launcher 8054
 on:
   push:
-    branches: ['codex/launcher-minimal-8054', main]
+    branches: [main]
     paths: ['mod/launcher/**', '.github/workflows/launcher.yml']
   pull_request:
     paths: ['mod/launcher/**', '.github/workflows/launcher.yml']

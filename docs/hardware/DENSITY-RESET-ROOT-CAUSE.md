@@ -88,7 +88,24 @@ process com.android.toofifi → не запущен
 
 ---
 
-## Проверка после следующей перезагрузки
+## Проверка после перезагрузки — ПРОЙДЕНА
+
+Перезагрузка выполнена 2026-12-02, проверено через 109 секунд uptime:
+
+```
+wm density:                    Physical density: 320   ✅
+secure display_density_forced: 320                     ✅
+global display_density_forced: null                    ✅
+pm list packages -d:           com.android.toofifi      ✅
+процесс toofifi:               отсутствует             ✅
+checkAndResetDensity в логах:  НЕ вызывался            ✅
+```
+
+**Проблема решена окончательно.** Density не сбрасывается после перезагрузки.
+
+---
+
+## Проверка после следующей перезагрузки (если понадобится)
 
 ```bash
 adb shell "wm density"

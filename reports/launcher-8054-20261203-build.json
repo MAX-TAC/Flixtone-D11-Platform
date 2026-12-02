@@ -1,0 +1,11 @@
+{
+  "file": "flixtone-home-8054.apk",
+  "bytes": 4773387,
+  "sha256": "903331ac49ac0b264b48b17333370f985e76f3da59605645eb1f0aafdfab18bf",
+  "signer": "c8a2e9bccf597c2fb6dc66bee293fc13f2fc47ec77bc6b2b0d52c11f51192ab8",
+  "evidence": "BUILD_TESTED",
+  "device_tested": false,
+  "sdk": "android-33",
+  "target_sdk": 33,
+  "native_libraries": false
+}

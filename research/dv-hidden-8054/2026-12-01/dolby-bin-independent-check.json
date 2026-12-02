@@ -1,0 +1,11 @@
+{
+  "source": "original8054 super.img",
+  "path": "/vendor/firmware/DOLBY.bin",
+  "bytes": 18944,
+  "sha256": "906234f43b55adbf430323b314fa6a375bb12b6d4482dcf98440bdc5f4521717",
+  "first32_hex": "0101010101010101010101010101010101010101010101010101010101010101",
+  "initial_01_run": 703,
+  "non_01_byte_count": 16082,
+  "distinct_byte_count": 256,
+  "valid_dolby_configuration": "NOT_ESTABLISHED"
+}

@@ -1,0 +1,39 @@
+name: DV profile read-only diagnostic
+on:
+  workflow_dispatch:
+  push:
+    branches: [research/dv-hidden-8054-20261201]
+    paths:
+      - tools/diagnostics/dv_profile_readonly.c
+      - tools/diagnostics/test_dv_profile_readonly.c
+      - .github/workflows/dv-profile-readonly.yml
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test fixed read operation without any device
+        run: |
+          clang -std=c11 -D_GNU_SOURCE -Wall -Wextra -Werror -fsanitize=address,undefined tools/diagnostics/test_dv_profile_readonly.c -o /tmp/test-dv-profile
+          /tmp/test-dv-profile
+      - name: Build Android ARM32 and ARM64 diagnostics
+        run: |
+          set -euo pipefail
+          ndk_dir="${ANDROID_NDK_HOME:-${ANDROID_NDK_LATEST_HOME:-}}"
+          test -n "$ndk_dir"
+          toolchain="$ndk_dir/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          mkdir -p diagnostic
+          "$toolchain/armv7a-linux-androideabi23-clang" -std=c11 -D_GNU_SOURCE -Wall -Wextra -Werror -O2 -fPIE -pie -Wl,-z,relro,-z,now tools/diagnostics/dv_profile_readonly.c -o diagnostic/dv-profile-readonly-arm32
+          "$toolchain/aarch64-linux-android23-clang" -std=c11 -D_GNU_SOURCE -Wall -Wextra -Werror -O2 -fPIE -pie -Wl,-z,relro,-z,now tools/diagnostics/dv_profile_readonly.c -o diagnostic/dv-profile-readonly-arm64
+          "$toolchain/llvm-readelf" -h -l diagnostic/dv-profile-readonly-arm32 > diagnostic/elf-arm32.txt
+          "$toolchain/llvm-readelf" -h -l diagnostic/dv-profile-readonly-arm64 > diagnostic/elf-arm64.txt
+          git rev-parse HEAD > diagnostic/source-commit.txt
+          (cd diagnostic && sha256sum dv-profile-readonly-* > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dv-profile-readonly
+          path: diagnostic/
+          retention-days: 30

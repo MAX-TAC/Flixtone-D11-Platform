@@ -259,17 +259,92 @@ g_fusion_picture__film_mode          — плёночный режим (fusion-�
 | Скорость вентилятора | `getFanSpeed()` | ⬜ |
 | ToF (дальномер) | `getTofCtrl()` | ✅ есть на 8054, отсутствует на 8052 |
 
-### Про Light Sense (проверено 2026-12-01)
+### Про Light Sense (проверено 2026-12-01 и уточнено 2026-12-02)
 
 ```
 dumpsys sensorservice: только accelerometer, gyroscope, game_rotation, gravity, linear_acceleration
 mAmbientLightSensor = Sensor{type: , name: , ...}   ← пустой
 ```
 
-**Вывод:** `tv_picture_video_light_sense` принимает `return=0`, но **датчика нет** — эффекта не будет.
-Контрол в меню добавлять **не нужно**. Это же касается авто-подстройки яркости под освещение.
+**НО 2026-12-02 найдено IIO-устройство:**
+```
+/sys/bus/iio/devices/iio:device1
+  name       = mtk-als
+  compatible = mediatek,als
+  in_illuminance0_input = 0
+  in_illuminance0_raw   = 0
+  in_illuminance0_scale = 511
+```
 
-**Важно:** имена `getLedTem`/`getLcdTem` в коде KuSource **перепутаны вендором** — `getLedTem` читает LCD, `getLcdTem` читает LED.
+**Вывод: драйвер `mtk-als` есть, IIO-устройство зарегистрировано, но значения ВСЕГДА 0** —
+физического датчика освещённости нет (аналогично DV: драйвер/интерфейс есть, железа нет).
+
+`tv_picture_video_light_sense` принимает `return=0`, но применить нечего.
+**Контрол в меню добавлять не нужно.**
+
+### ToF — РАБОТАЕТ (проверено 2026-12-02)
+
+```
+ro.rjpj.support.toffunction = 1
+init.svc.vendor.tof-hal-1-0 = running (pid 588)
+/dev/stmvl53l1_ranging        (crw-rw-rw-, доступен без root)
+/sys/bus/i2c/drivers/stmvl53l1
+```
+
+**Датчик: ST VL53L1** (лазерный дальномер, I2C_2 @ 0x29).
+
+**ToF активно работает** — HAL постоянно получает данные:
+```
+tof_hal: Receive notify, type:0x10001, len:84
+tof_hal: Receive notify, type:0x20002, len:12
+tof_hal: Receive notify, type:0x70001, len=1028
+```
+(сообщения каждые ~1.5–3 секунды)
+
+### Автофункции сейчас ВЫКЛЮЧЕНЫ (проверено 2026-12-02)
+
+```
+ro.rjpj.autofocus.move          = 1   (заводское «вкл»)
+ro.rjpj.autofocus.poweron       = 1
+persist.rjpj.autofocus.move     = 0   ← фактически ВЫКЛ
+persist.rjpj.autofocus.poweron  = 0   ← фактически ВЫКЛ
+persist.rjpj.autokeystone.move  = 0   ← ВЫКЛ
+persist.rjpj.autokeystone.poweron = 0 ← ВЫКЛ
+persist.rjpj.keystone.auto.vertical = 0
+persist.rjpj.fourcorner.keystone_*  = 0 (8 значений, не настроены)
+```
+
+**Значит:** автофокус и авто-трапеция отключены настройками, хотя железо (ToF) поддерживает.
+Включение:
+```bash
+setprop persist.rjpj.autofocus.move 1
+setprop persist.rjpj.autofocus.poweron 1
+setprop persist.rjpj.autokeystone.move 1
+setprop persist.rjpj.autokeystone.poweron 1
+```
+(требует согласия владельца — возможно, отключено намеренно)
+
+### Температуры (проверено 2026-12-02)
+
+```
+thermal_zone0 = mtk-thermal  = 51 °C   (CPU)
+thermal_zone1 = apu-thermal  = не читается (Invalid argument)
+thermal_zone2 = gpu-thermal  = не читается (Invalid argument)
+cooling_device0 = cpufreq-cpu0, cur_state=0
+```
+
+**LED/LCD температуры в sysfs отсутствуют** — только через OEM SDK:
+`com.trd.sdk.TrdSystemManager.getTemperatureCtrl().getTemperatueLED()/LCD()`
+
+### Вентилятор
+
+```
+/sys/devices/platform/customer-fan/   — узел есть
+/sys/class/commondev_class/trd_pwm/   — PWM через TRD
+```
+Прямых файлов чтения скорости нет — только через TRD-сервис.
+
+### Важно: имена `getLedTem`/`getLcdTem` в коде KuSource **перепутаны вендором** — `getLedTem` читает LCD, `getLcdTem` читает LED.
 
 ---
 

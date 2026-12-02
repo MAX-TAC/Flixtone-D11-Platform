@@ -1,0 +1,17 @@
+tvOS Launcher
+Copyright 2026 techgenius
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Credits and acknowledgements:
+- Hume Launcher (https://github.com/petrobot-admin/hume-launcher)
+- Couch TV (https://github.com/Seagey/couch-tv)
+- CleanYourTV (https://github.com/Gathin23/cleanyourtv)
+
+The upstream Inter font files and Nayuki QR generator are omitted from this minimal build.
+
+FlixTone Home 8054 modifications, 2026:
+Minimal projector UI, four-step setup, static wallpaper management and
+system-permission adapters. Based on tvOS-Launcher commit
+14973fcb38f709ff99b7925e1c7df5f33fb8ce27, Apache License 2.0.
+

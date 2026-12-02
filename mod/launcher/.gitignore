@@ -1,0 +1,5 @@
+/build/
+*.keystore
+*.pk8
+*.pem
+local.properties

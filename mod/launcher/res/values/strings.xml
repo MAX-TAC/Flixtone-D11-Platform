@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">FlixTone Home</string>
+    <string name="power_service_desc">Remote button shortcuts and recently used apps. Double press MENU to switch apps.</string>
+</resources>

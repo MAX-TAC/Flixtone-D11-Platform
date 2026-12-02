@@ -1,0 +1,49 @@
+name: Launcher 8054
+on:
+  push:
+    branches: ['codex/launcher-minimal-8054', main]
+    paths: ['mod/launcher/**', '.github/workflows/launcher.yml']
+  pull_request:
+    paths: ['mod/launcher/**', '.github/workflows/launcher.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: launcher-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  compile:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Install Android SDK 33 and build tools
+        shell: pwsh
+        run: |
+          & "$env:ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager.bat" 'platforms;android-33' 'build-tools;36.0.0'
+          if ($LASTEXITCODE) { throw 'SDK installation failed' }
+      - name: Fetch matching public AOSP platform test key
+        shell: pwsh
+        run: |
+          $keyDir=Join-Path $env:RUNNER_TEMP 'aosp-platform-test-key'
+          New-Item -ItemType Directory -Force -Path $keyDir | Out-Null
+          $base='https://raw.githubusercontent.com/aosp-mirror/platform_build/045a3d6a3e359633a14853a5a5e1e4f2a11cbdae/target/product/security'
+          Invoke-WebRequest "$base/platform.pk8" -OutFile "$keyDir/platform.pk8"
+          Invoke-WebRequest "$base/platform.x509.pem" -OutFile "$keyDir/platform.x509.pem"
+      - name: Build and verify platform-signed APK
+        shell: pwsh
+        run: |
+          $keyDir=Join-Path $env:RUNNER_TEMP 'aosp-platform-test-key'
+          ./mod/launcher/build-local.ps1 -AndroidSdk $env:ANDROID_HOME -JavaHome $env:JAVA_HOME_21_X64 -PlatformKey "$keyDir/platform.pk8" -PlatformCertificate "$keyDir/platform.x509.pem"
+      - name: Input and placement policy tests
+        shell: pwsh
+        run: ./mod/launcher/test-local.ps1 -JavaHome $env:JAVA_HOME_21_X64
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: flixtone-home-8054
+          path: |
+            mod/launcher/build/flixtone-home-8054.apk
+            mod/launcher/build/build-report.json
+            mod/launcher/build/signature.txt
+          if-no-files-found: error
+          retention-days: 14

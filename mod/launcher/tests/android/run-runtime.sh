@@ -7,6 +7,11 @@ mkdir -p runtime-results
 adb shell wm size 1920x1080
 adb shell wm density 320
 adb shell input keyevent 82
+adb shell settings put global device_provisioned 1
+adb shell settings put secure user_setup_complete 1
+adb shell settings put secure tv_user_setup_complete 1
+adb shell wm size > runtime-results/display.txt
+adb shell wm density >> runtime-results/display.txt
 original_home=$(adb shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME | tr -d '\r' | grep '/' | tail -1)
 adb install -r candidate/flixtone-home-8054.apk
 adb install -r -t candidate/launcher-runtime-tests.apk
@@ -21,6 +26,9 @@ for scenario in setup home open; do
   for language in system en ru; do
     name="$scenario-$language"
     adb shell am force-stop com.techgenius.tvoslauncher
+    # Explicit first launch clears Android's stopped-package state, as installer Open does.
+    # An implicit HOME intent must not be used to unstop a force-stopped package.
+    adb shell am start -W -n com.techgenius.tvoslauncher/.MainActivity > "runtime-results/$name-prime.txt"
     adb logcat -c
     timeout 60 adb shell am instrument -w -e scenario "$scenario" -e locale "$language" dev.projectorsoft.launcher.runtime/.LauncherRuntimeTest > "runtime-results/$name.txt" 2>&1 || true
     cat "runtime-results/$name.txt"

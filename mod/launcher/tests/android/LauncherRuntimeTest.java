@@ -82,7 +82,7 @@ public final class LauncherRuntimeTest extends Instrumentation implements Applic
         long deadline=SystemClock.uptimeMillis()+12000;
         while(SystemClock.uptimeMillis()<deadline) {
             Activity a=resumed;
-            if(a!=null&&!a.isFinishing()&&a.getClass().getName().endsWith(suffix))return;
+            if(a!=null&&!a.isFinishing()&&a.getClass().getName().endsWith(suffix)&&a.hasWindowFocus())return;
             SystemClock.sleep(100);
         }
         throw new AssertionError("No resumed "+suffix+"; lifecycle="+lifecycle);
@@ -91,6 +91,7 @@ public final class LauncherRuntimeTest extends Instrumentation implements Applic
         runOnMainSync(()->{
             visible.clear();
             View root=resumed.getWindow().getDecorView();
+            android.util.Log.i("LauncherRuntimeTest","window="+root.getWidth()+"x"+root.getHeight()+" density="+resumed.getResources().getDisplayMetrics().densityDpi);
             if(root.getWidth()<1||root.getHeight()<1)return;
             collect(root);
         });

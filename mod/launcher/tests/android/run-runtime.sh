@@ -12,7 +12,7 @@ adb install -r -t candidate/launcher-runtime-tests.apk
 adb shell cmd package set-home-activity --user 0 com.techgenius.tvoslauncher/.MainActivity
 failed=0
 for scenario in setup home; do
-  for language in en ru; do
+  for language in system en ru; do
     name="$scenario-$language"
     adb shell am force-stop com.techgenius.tvoslauncher
     adb logcat -c
@@ -24,7 +24,7 @@ for scenario in setup home; do
     if ! grep -q 'passed=true' "runtime-results/$name.txt"; then failed=1; fi
   done
 done
-adb pull /sdcard/Android/data/dev.projectorsoft.launcher.runtime/files/screenshots runtime-results/ || true
+adb pull /sdcard/Android/data/com.techgenius.tvoslauncher/files/screenshots runtime-results/ || true
 adb shell cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p com.techgenius.tvoslauncher > runtime-results/launcher-resolution.txt
 cat runtime-results/launcher-resolution.txt
 if ! grep -q 'com.techgenius.tvoslauncher/' runtime-results/launcher-resolution.txt; then

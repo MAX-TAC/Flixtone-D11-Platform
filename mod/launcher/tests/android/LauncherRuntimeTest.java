@@ -21,6 +21,7 @@ import java.util.List;
 /** Separate instrumentation APK: never packaged into the launcher or run on a physical projector. */
 public final class LauncherRuntimeTest extends Instrumentation implements Application.ActivityLifecycleCallbacks {
     private Bundle args;
+    private String preview="";
     private volatile Activity resumed;
     private final List<String> visible = new ArrayList<>();
     private final List<String> lifecycle = new ArrayList<>();
@@ -29,19 +30,21 @@ public final class LauncherRuntimeTest extends Instrumentation implements Applic
         Bundle result=new Bundle();
         try {
             // The host script also checks ro.kernel.qemu before installing anything.
-            if (!android.os.Build.FINGERPRINT.contains("generic") && !android.os.Build.MODEL.contains("sdk"))
+            if (!android.os.Build.FINGERPRINT.contains("generic") && !android.os.Build.MODEL.toLowerCase(java.util.Locale.ROOT).contains("sdk") && !android.os.Build.HARDWARE.equals("ranchu"))
                 throw new AssertionError("Runtime fixture is emulator-only");
             String scenario=args.getString("scenario","setup");
             String language=args.getString("locale","en");
             Context target=getTargetContext();
-            target.getSharedPreferences("launcher",Context.MODE_PRIVATE).edit().clear()
-                    .putBoolean("setup_complete",scenario.equals("home"))
-                    .putString("locale",language).commit();
+            android.content.SharedPreferences.Editor prefs=target.getSharedPreferences("launcher",Context.MODE_PRIVATE).edit().clear()
+                    .putBoolean("setup_complete",scenario.equals("home"));
+            if(!language.equals("system"))prefs.putString("locale",language);
+            prefs.commit();
             Application app=(Application)target.getApplicationContext();
+            android.util.Log.i("LauncherRuntimeTest","systemLocales="+android.content.res.Resources.getSystem().getConfiguration().getLocales()+"; appLocales="+target.getResources().getConfiguration().getLocales());
             app.registerActivityLifecycleCallbacks(this);
             runOnMainSync(()->target.startActivity(new Intent(Intent.ACTION_MAIN)
-                    .setClassName(target.getPackageName(),target.getPackageName()+".MainActivity")
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK)));
+                    .addCategory(Intent.CATEGORY_HOME)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)));
             String expected=scenario.equals("setup")?".SetupActivity":".MainActivity";
             awaitActivity(expected);
             waitForIdleSync(); SystemClock.sleep(1200);
@@ -62,12 +65,14 @@ public final class LauncherRuntimeTest extends Instrumentation implements Applic
             }
             result.putBoolean("passed",true);
             result.putString("scenario",scenario+"-"+language);
+            result.putString("preview_png",preview);
             result.putString("visible_text",visible.toString());
             result.putString("lifecycle",lifecycle.toString());
             finish(Activity.RESULT_OK,result);
         } catch(Throwable failure) {
             result.putBoolean("passed",false);
             result.putString("failure",android.util.Log.getStackTraceString(failure));
+            result.putString("preview_png",preview);
             result.putString("visible_text",visible.toString());
             result.putString("lifecycle",lifecycle.toString());
             finish(Activity.RESULT_CANCELED,result);
@@ -86,11 +91,11 @@ public final class LauncherRuntimeTest extends Instrumentation implements Applic
         runOnMainSync(()->{
             visible.clear();
             View root=resumed.getWindow().getDecorView();
-            if(root.getWidth()<1||root.getHeight()<1)throw new AssertionError("Window has no layout");
+            if(root.getWidth()<1||root.getHeight()<1)return;
             collect(root);
-            boolean found=false;for(String s:visible)if(s.contains(expected))found=true;
-            if(!found)throw new AssertionError("Missing visible text: "+expected+"; found="+visible);
         });
+        boolean found=false;for(String s:visible)if(s.contains(expected))found=true;
+        if(!found)throw new AssertionError("Missing visible text: "+expected+"; found="+visible);
     }
     private void collect(View v) {
         if(!v.isShown())return;
@@ -103,8 +108,13 @@ public final class LauncherRuntimeTest extends Instrumentation implements Applic
         java.util.HashSet<Integer> colors=new java.util.HashSet<>();
         for(int y=0;y<screenshot.getHeight();y+=16)for(int x=0;x<screenshot.getWidth();x+=16)colors.add(screenshot.getPixel(x,y));
         if(colors.size()<8)throw new AssertionError("Blank or solid screenshot: "+colors.size()+" colors");
-        File dir=new File(getContext().getExternalFilesDir(null),"screenshots");dir.mkdirs();
-        try(FileOutputStream out=new FileOutputStream(new File(dir,name+".png"))){screenshot.compress(Bitmap.CompressFormat.PNG,100,out);}
+        Bitmap thumbnail=Bitmap.createScaledBitmap(screenshot,480,270,true);
+        java.io.ByteArrayOutputStream bytes=new java.io.ByteArrayOutputStream();
+        thumbnail.compress(Bitmap.CompressFormat.PNG,100,bytes);
+        preview=android.util.Base64.encodeToString(bytes.toByteArray(),android.util.Base64.NO_WRAP);
+        thumbnail.recycle();
+        File parent=getTargetContext().getExternalFilesDir(null);
+        if(parent!=null){File dir=new File(parent,"screenshots");dir.mkdirs();try(FileOutputStream out=new FileOutputStream(new File(dir,name+".png"))){screenshot.compress(Bitmap.CompressFormat.PNG,100,out);}}
         screenshot.recycle();
     }
     @Override public void onActivityResumed(Activity a){resumed=a;lifecycle.add("resumed:"+a.getClass().getSimpleName());}

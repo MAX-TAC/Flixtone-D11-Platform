@@ -1,4 +1,4 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.techgenius.tvoslauncher" android:versionCode="19" android:versionName="8054.0.1">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.techgenius.tvoslauncher" android:versionCode="20" android:versionName="8054.0.2">
     <uses-sdk android:minSdkVersion="33" android:targetSdkVersion="33" />
     <uses-feature android:name="android.software.leanback" android:required="false" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
@@ -28,6 +28,7 @@
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+                <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
         <activity android:name=".AllAppsActivity" android:exported="true" android:screenOrientation="landscape" />

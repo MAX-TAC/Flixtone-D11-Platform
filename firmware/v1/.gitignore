@@ -1,0 +1,6 @@
+*.img
+*.apk
+*.tar
+*.tar.*
+work/
+erofs-runtime/

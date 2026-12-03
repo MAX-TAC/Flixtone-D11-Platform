@@ -1,0 +1,152 @@
+{
+  "schema_version": 1,
+  "status": "CONTROL_STAGE_PASS_NOT_FLASHABLE",
+  "target_machine_id": "8054",
+  "base_version": "RUIOS.8054.1.0.0",
+  "source_super_sha256": "ac16996dddaa7c8f5e5429a0736f73d18a12df7dc6b58a4e89a475f5af0c5a02",
+  "lp_metadata_copies": [
+    {
+      "copy": "primary",
+      "slot": 0,
+      "offset": 12288,
+      "status": "valid",
+      "metadata_sha256": "0408c743c592ed07bbfb7b1d1480a8e5483906e15538f8d8bab44209d43b1c81"
+    },
+    {
+      "copy": "primary",
+      "slot": 1,
+      "offset": 77824,
+      "status": "valid",
+      "metadata_sha256": "0408c743c592ed07bbfb7b1d1480a8e5483906e15538f8d8bab44209d43b1c81"
+    },
+    {
+      "copy": "primary",
+      "slot": 2,
+      "offset": 143360,
+      "status": "valid",
+      "metadata_sha256": "0408c743c592ed07bbfb7b1d1480a8e5483906e15538f8d8bab44209d43b1c81"
+    },
+    {
+      "copy": "backup",
+      "slot": 0,
+      "offset": 208896,
+      "status": "valid",
+      "metadata_sha256": "0408c743c592ed07bbfb7b1d1480a8e5483906e15538f8d8bab44209d43b1c81"
+    },
+    {
+      "copy": "backup",
+      "slot": 1,
+      "offset": 274432,
+      "status": "valid",
+      "metadata_sha256": "0408c743c592ed07bbfb7b1d1480a8e5483906e15538f8d8bab44209d43b1c81"
+    },
+    {
+      "copy": "backup",
+      "slot": 2,
+      "offset": 339968,
+      "status": "valid",
+      "metadata_sha256": "0408c743c592ed07bbfb7b1d1480a8e5483906e15538f8d8bab44209d43b1c81"
+    }
+  ],
+  "lp_control_reassembly_byte_identical": true,
+  "original_erofs_partitions_checked": [
+    "system_a",
+    "vendor_a",
+    "product_a",
+    "system_ext_a"
+  ],
+  "rebuilt_partition": "system_ext_a",
+  "compared_entries": 138,
+  "semantic_metadata_and_content_match": true,
+  "semantic_differences": 0,
+  "repeated_erofs_build_byte_identical": true,
+  "rebuilt_filesystem_sha256": "8c47db473c60f109f23cd87163c69ea3bbbe097ebb59b58a353b9aebebc49b3e",
+  "rebuilt_filesystem_bytes": 85577728,
+  "original_images_modified": false,
+  "avb_changed": false,
+  "flashable_claimed": false,
+  "device_access_performed": false,
+  "steps": [
+    {
+      "step": "lp-inspect",
+      "exit_code": 0
+    },
+    {
+      "step": "lp-extract",
+      "exit_code": 0
+    },
+    {
+      "step": "lp-reassemble",
+      "exit_code": 0
+    },
+    {
+      "step": "system_a-fsck",
+      "exit_code": 0
+    },
+    {
+      "step": "vendor_a-fsck",
+      "exit_code": 0
+    },
+    {
+      "step": "product_a-fsck",
+      "exit_code": 0
+    },
+    {
+      "step": "system_ext_a-fsck",
+      "exit_code": 0
+    },
+    {
+      "step": "system-ext-decode",
+      "exit_code": 0
+    },
+    {
+      "step": "system-ext-export-pax",
+      "exit_code": 0
+    },
+    {
+      "step": "system-ext-mkfs-0",
+      "exit_code": 0
+    },
+    {
+      "step": "system-ext-mkfs-1",
+      "exit_code": 0
+    },
+    {
+      "step": "system-ext-rebuilt-decode",
+      "exit_code": 0
+    },
+    {
+      "step": "system-ext-compare",
+      "exit_code": 0
+    }
+  ],
+  "pending": [
+    "EROFS rebuild of system/vendor/product",
+    "final APK selection and changes",
+    "AVB signing/hashtree integration",
+    "hardware acceptance",
+    "recovery validation"
+  ],
+  "verified_date": "2026-12-03",
+  "validation_scope": "LP inspection/extraction/control reassembly; full checks of four stock EROFS; semantic and byte reproducibility of rebuilt system_ext only; no APK changes",
+  "python_version": "3.12.16",
+  "powershell_version": "7.5.4",
+  "lp_unit_tests": {
+    "passed": 8,
+    "failed": 0
+  },
+  "validated_sources": [
+    {
+      "file": "lp_image.py",
+      "sha256": "4b19dc3d7f038c91466bbe5a57d88ec4c9e544fa5360285c4c4604a8e0ecefb1"
+    },
+    {
+      "file": "erofs_tar.py",
+      "sha256": "c00057e9b4b9d08ab9ed51e2682c34ec6c81b62ee85642ef3117bfa35fd38728"
+    },
+    {
+      "file": "run-control.ps1",
+      "sha256": "861a4107fbbfb3763acac9d6cc9f3d0826dcef6d6452ee0b779f80b50ef640ca"
+    }
+  ]
+}

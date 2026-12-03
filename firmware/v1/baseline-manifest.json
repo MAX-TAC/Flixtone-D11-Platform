@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "verified_date": "2026-12-03",
+  "target_machine_id": "8054",
+  "base_version": "RUIOS.8054.1.0.0",
+  "base_version_evidence": "owner confirmation; no current device access",
+  "status": "BASELINE_AND_CONTROL_STAGE_PASSED_NOT_FLASHABLE",
+  "images": [
+    {
+      "file": "FlixTone_8054_Backup/super.img",
+      "bytes": 2225078272,
+      "sha256": "ac16996dddaa7c8f5e5429a0736f73d18a12df7dc6b58a4e89a475f5af0c5a02",
+      "matches_recorded_owner_baseline": true
+    },
+    {
+      "file": "FlixTone_8054_Backup/boot_a.img",
+      "bytes": 78643200,
+      "sha256": "f1fc341533babecc66ab697df3943464a658c9ae8a03a035f2bf5a30529f1c63",
+      "matches_d11_bk": true
+    },
+    {
+      "file": "FlixTone_8054_Backup/dtbo_a.img",
+      "bytes": 8388608,
+      "sha256": "7b6face54f66968c533041d9ce38971eb7f5064d1357e46fb223a3fbe3cffded",
+      "matches_d11_bk": true
+    },
+    {
+      "file": "FlixTone_8054_Backup/vbmeta_a.img",
+      "bytes": 1048576,
+      "sha256": "0131481e6ac5533de54c3cc6a052d149ba135d2195fd31242f18bbb2a893eb19",
+      "matches_d11_bk": true
+    },
+    {
+      "file": "FlixTone_8054_Backup/vbmeta_system_a.img",
+      "bytes": 1048576,
+      "sha256": "d8b2856abd6920fb9ca25b9b487365386ca0e746e379d1275b92cc9a15d23e39",
+      "matches_d11_bk": true
+    }
+  ],
+  "audited_apk_candidates": [
+    {
+      "file": "Protection-5.3-final.apk",
+      "bytes": 58503029,
+      "sha256": "2fd21663e9db8f8f146b998dd3a340baea9b4ad89ecdf0a3017779b1b7691fca",
+      "matches_prior_static_audit": true,
+      "selected_for_final_image": false
+    },
+    {
+      "file": "trdservice-focus-4k-signed.apk",
+      "bytes": 2440677,
+      "sha256": "6614e4f70b051dcf068d688bfac932e1f09769710db50f94d15cb6117cdd77b8",
+      "matches_prior_static_audit": true,
+      "selected_for_final_image": false
+    }
+  ],
+  "tooling": {
+    "erofs_utils": "v1.9.4-gf36cadb5; private runtime and PAX-based system_ext roundtrip/reproducibility validated",
+    "jdk21": "javac 21.0.13.1; execution verified",
+    "python": "Python 3.12.16 from accessible runtime; execution verified",
+    "android_sdk": "directory exists; contents inaccessible in current execution environment",
+    "wsl": "wsl --list --quiet returned E_ACCESSDENIED"
+  },
+  "not_completed": [
+    "EROFS rebuild of system/vendor/product",
+    "final APK selection and permissions/signature verification",
+    "modified firmware build",
+    "AVB integration",
+    "device acceptance",
+    "recovery validation"
+  ],
+  "device_access_performed": false,
+  "original_images_modified": false,
+  "control_report": "control-results-20261203.json"
+}

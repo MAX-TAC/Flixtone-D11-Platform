@@ -36,15 +36,15 @@ public final class LauncherRuntimeTest extends Instrumentation implements Applic
             String language=args.getString("locale","en");
             Context target=getTargetContext();
             android.content.SharedPreferences.Editor prefs=target.getSharedPreferences("launcher",Context.MODE_PRIVATE).edit().clear()
-                    .putBoolean("setup_complete",scenario.equals("home"));
+                    .putBoolean("setup_complete",!scenario.equals("setup"));
             if(!language.equals("system"))prefs.putString("locale",language);
             prefs.commit();
             Application app=(Application)target.getApplicationContext();
             android.util.Log.i("LauncherRuntimeTest","systemLocales="+android.content.res.Resources.getSystem().getConfiguration().getLocales()+"; appLocales="+target.getResources().getConfiguration().getLocales());
             app.registerActivityLifecycleCallbacks(this);
-            runOnMainSync(()->target.startActivity(new Intent(Intent.ACTION_MAIN)
-                    .addCategory(Intent.CATEGORY_HOME)
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)));
+            Intent entry=scenario.equals("open")?target.getPackageManager().getLaunchIntentForPackage(target.getPackageName()):new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME);
+            if(entry==null)throw new AssertionError("Installer has no standard launch intent");
+            runOnMainSync(()->target.startActivity(entry.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)));
             String expected=scenario.equals("setup")?".SetupActivity":".MainActivity";
             awaitActivity(expected);
             waitForIdleSync(); SystemClock.sleep(1200);

@@ -7,11 +7,17 @@ mkdir -p runtime-results
 adb shell wm size 1920x1080
 adb shell wm density 320
 adb shell input keyevent 82
+original_home=$(adb shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME | tr -d '\r' | grep '/' | tail -1)
 adb install -r candidate/flixtone-home-8054.apk
 adb install -r -t candidate/launcher-runtime-tests.apk
 adb shell cmd package set-home-activity --user 0 com.techgenius.tvoslauncher/.MainActivity
 failed=0
-for scenario in setup home; do
+for scenario in setup home open; do
+  if [[ "$scenario" == open && "$original_home" == */* ]]; then
+    adb shell cmd package set-home-activity --user 0 "$original_home"
+  else
+    adb shell cmd package set-home-activity --user 0 com.techgenius.tvoslauncher/.MainActivity
+  fi
   for language in system en ru; do
     name="$scenario-$language"
     adb shell am force-stop com.techgenius.tvoslauncher

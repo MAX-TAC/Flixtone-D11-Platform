@@ -3,7 +3,9 @@ param(
     [Parameter(Mandatory)][string]$SourceSuper,
     [Parameter(Mandatory)][string]$ErofsTools,
     [Parameter(Mandatory)][string]$WorkRoot,
-    [string]$PythonPath
+    [string]$PythonPath,
+    [ValidateSet('system_a','vendor_a','product_a','system_ext_a')]
+    [string[]]$Partitions=@('system_a','vendor_a','product_a','system_ext_a')
 )
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
@@ -39,7 +41,7 @@ foreach ($file in $pin.files) {
     }
 }
 $drive = [System.IO.DriveInfo]::new([System.IO.Path]::GetPathRoot($work))
-if ($drive.AvailableFreeSpace -lt (3 * $superBaseline.bytes + 1GB)) { throw 'Insufficient free space for this control run.' }
+if ($drive.AvailableFreeSpace -lt (6 * $superBaseline.bytes + 2GB)) { throw 'Insufficient free space for the complete control run.' }
 New-Item -ItemType Directory -Path $work -ErrorAction Stop | Out-Null
 $bin = Join-Path $work 'erofs-runtime\bin'
 $etc = Join-Path $work 'erofs-runtime\etc'
@@ -70,27 +72,34 @@ try {
     foreach ($name in @('system_a','vendor_a','product_a','system_ext_a')) {
         Invoke-ControlTool ($name+'-fsck') (Join-Path $bin 'fsck.erofs.exe') @('--extract',('/work/stock-logical/'+$name+'.img'))
     }
-    $plain = Join-Path $work 'system-ext-plain'
-    New-Item -ItemType Directory -Path $plain | Out-Null
-    Invoke-ControlTool 'system-ext-decode' (Join-Path $bin 'fsck.erofs.exe') @('--extract=/work/system-ext-plain','--no-preserve','/work/stock-logical/system_ext_a.img')
-    $originalInventory = Join-Path $work 'system-ext-original-inventory.json'
-    Invoke-ControlTool 'system-ext-export-pax' $PythonPath @($erofsScript,(Join-Path $logical 'system_ext_a.img'),'--dump',(Join-Path $bin 'dump.erofs.exe'),'--workroot',$work,'--data-root',$plain,'--tar',(Join-Path $work 'system-ext-metadata.pax.tar'),'--report',$originalInventory)
-    $original = Get-Content -LiteralPath $originalInventory -Raw -Encoding UTF8 | ConvertFrom-Json
-    $mkfsArguments = @('--quiet','--tar=f','-z','lz4hc','--mkfs-time','--preserve-mtime',('-T'+$original.build_time),('-U'+$original.uuid),'-Eforce-inode-extended')
-    $rebuiltNames = @('system-ext-control-NOT-FOR-FLASHING.img','system-ext-repro-NOT-FOR-FLASHING.img')
-    for ($i=0; $i -lt $rebuiltNames.Count; $i++) {
-        Invoke-ControlTool ('system-ext-mkfs-'+$i) (Join-Path $bin 'mkfs.erofs.exe') ($mkfsArguments+@(('/work/'+$rebuiltNames[$i]),'/work/system-ext-metadata.pax.tar'))
+    $partitionResults = @()
+    foreach ($partition in ($Partitions | Select-Object -Unique)) {
+        $plainName=$partition+'-plain'
+        $plain=Join-Path $work $plainName
+        New-Item -ItemType Directory -Path $plain | Out-Null
+        Invoke-ControlTool ($partition+'-decode') (Join-Path $bin 'fsck.erofs.exe') @(('--extract=/work/'+$plainName),'--no-preserve',('/work/stock-logical/'+$partition+'.img'))
+        $originalInventory=Join-Path $work ($partition+'-original-inventory.json')
+        $tarName=$partition+'-metadata.pax.tar'
+        Invoke-ControlTool ($partition+'-export-pax') $PythonPath @($erofsScript,(Join-Path $logical ($partition+'.img')),'--dump',(Join-Path $bin 'dump.erofs.exe'),'--workroot',$work,'--data-root',$plain,'--tar',(Join-Path $work $tarName),'--report',$originalInventory)
+        $original=Get-Content -LiteralPath $originalInventory -Raw -Encoding UTF8 | ConvertFrom-Json
+        $mkfsArguments=@('--quiet','--tar=f','-z','lz4hc','--mkfs-time','--preserve-mtime',('-T'+$original.build_time),('-U'+$original.uuid),'-Eforce-inode-extended')
+        $rebuiltNames=@(($partition+'-control-NOT-FOR-FLASHING.img'),($partition+'-repro-NOT-FOR-FLASHING.img'))
+        for($i=0;$i -lt $rebuiltNames.Count;$i++) {
+            Invoke-ControlTool ($partition+'-mkfs-'+$i) (Join-Path $bin 'mkfs.erofs.exe') ($mkfsArguments+@(('/work/'+$rebuiltNames[$i]),('/work/'+$tarName)))
+        }
+        $first=(Get-FileHash -LiteralPath (Join-Path $work $rebuiltNames[0]) -Algorithm SHA256).Hash.ToLowerInvariant()
+        $second=(Get-FileHash -LiteralPath (Join-Path $work $rebuiltNames[1]) -Algorithm SHA256).Hash.ToLowerInvariant()
+        if($first -ne $second){throw ('Repeated EROFS builds differ: '+$partition)}
+        $decodedName=$partition+'-rebuilt-plain'
+        $decoded=Join-Path $work $decodedName
+        New-Item -ItemType Directory -Path $decoded | Out-Null
+        Invoke-ControlTool ($partition+'-rebuilt-decode') (Join-Path $bin 'fsck.erofs.exe') @(('--extract=/work/'+$decodedName),'--no-preserve',('/work/'+$rebuiltNames[0]))
+        $comparisonPath=Join-Path $work ($partition+'-rebuilt-inventory.json')
+        Invoke-ControlTool ($partition+'-compare') $PythonPath @($erofsScript,(Join-Path $work $rebuiltNames[0]),'--dump',(Join-Path $bin 'dump.erofs.exe'),'--workroot',$work,'--data-root',$decoded,'--report',$comparisonPath,'--compare',$originalInventory)
+        $comparison=Get-Content -LiteralPath $comparisonPath -Raw -Encoding UTF8 | ConvertFrom-Json
+        if(-not $comparison.comparison.semantic_match){throw ('EROFS metadata/content mismatch: '+$partition)}
+        $partitionResults+=[ordered]@{partition=$partition;compared_entries=$original.entries.Count;semantic_differences=0;semantic_match=$true;repeated_build_byte_identical=$true;rebuilt_filesystem_sha256=$first;rebuilt_filesystem_bytes=(Get-Item -LiteralPath (Join-Path $work $rebuiltNames[0])).Length;incompatible_feature_bits=$comparison.incompat}
     }
-    $first = (Get-FileHash -LiteralPath (Join-Path $work $rebuiltNames[0]) -Algorithm SHA256).Hash.ToLowerInvariant()
-    $second = (Get-FileHash -LiteralPath (Join-Path $work $rebuiltNames[1]) -Algorithm SHA256).Hash.ToLowerInvariant()
-    if ($first -ne $second) { throw 'Repeated EROFS builds are not byte-identical.' }
-    $decoded = Join-Path $work 'system-ext-rebuilt-plain'
-    New-Item -ItemType Directory -Path $decoded | Out-Null
-    Invoke-ControlTool 'system-ext-rebuilt-decode' (Join-Path $bin 'fsck.erofs.exe') @('--extract=/work/system-ext-rebuilt-plain','--no-preserve',('/work/'+$rebuiltNames[0]))
-    $comparisonPath = Join-Path $work 'system-ext-rebuilt-inventory.json'
-    Invoke-ControlTool 'system-ext-compare' $PythonPath @($erofsScript,(Join-Path $work $rebuiltNames[0]),'--dump',(Join-Path $bin 'dump.erofs.exe'),'--workroot',$work,'--data-root',$decoded,'--report',$comparisonPath,'--compare',$originalInventory)
-    $comparison = Get-Content -LiteralPath $comparisonPath -Raw -Encoding UTF8 | ConvertFrom-Json
-    if (-not $comparison.comparison.semantic_match) { throw 'EROFS metadata/content mismatch.' }
     $finalSource = (Get-FileHash -LiteralPath $source -Algorithm SHA256).Hash.ToLowerInvariant()
     if ($finalSource -ne $superBaseline.sha256) { throw 'Original image changed during the run.' }
     $lp = Get-Content -LiteralPath (Join-Path $work 'stock-lp-inspection.json') -Raw -Encoding UTF8 | ConvertFrom-Json
@@ -99,13 +108,14 @@ try {
         base_version=$baseline.base_version; source_super_sha256=$finalSource;
         lp_metadata_copies=$lp.metadata_copies; lp_control_reassembly_byte_identical=$true;
         original_erofs_partitions_checked=@('system_a','vendor_a','product_a','system_ext_a');
-        rebuilt_partition='system_ext_a'; compared_entries=$original.entries.Count;
+        rebuilt_partitions=@($partitionResults.partition); partition_results=$partitionResults;
+        compared_entries=($partitionResults.compared_entries | Measure-Object -Sum).Sum;
         semantic_metadata_and_content_match=$true; semantic_differences=0;
-        repeated_erofs_build_byte_identical=$true; rebuilt_filesystem_sha256=$first;
-        rebuilt_filesystem_bytes=(Get-Item -LiteralPath (Join-Path $work $rebuiltNames[0])).Length;
+        repeated_erofs_build_byte_identical=$true;
         original_images_modified=$false; avb_changed=$false; flashable_claimed=$false;
         device_access_performed=$false; steps=$script:toolRuns;
-        pending=@('EROFS rebuild of system/vendor/product','final APK selection and changes','AVB signing/hashtree integration','hardware acceptance','recovery validation')
+        pending=@('final APK selection and changes','AVB signing/hashtree integration','hardware acceptance','recovery validation');
+        erofs_partitions_not_rebuilt=@(@('system_a','vendor_a','product_a','system_ext_a') | Where-Object {$_ -notin $partitionResults.partition})
     }
     [System.IO.File]::WriteAllText((Join-Path $work 'control-summary.json'),(($summary|ConvertTo-Json -Depth 9)+[Environment]::NewLine),[System.Text.UTF8Encoding]::new($false))
     Write-Output 'CONTROL_STAGE_PASS_NOT_FLASHABLE'

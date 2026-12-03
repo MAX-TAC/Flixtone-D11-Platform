@@ -4,7 +4,7 @@
   "target_machine_id": "8054",
   "base_version": "RUIOS.8054.1.0.0",
   "base_version_evidence": "owner confirmation; no current device access",
-  "status": "BASELINE_AND_CONTROL_STAGE_PASSED_NOT_FLASHABLE",
+  "status": "BASELINE_AND_ALL_EROFS_CONTROL_PASSED_NOT_FLASHABLE",
   "images": [
     {
       "file": "FlixTone_8054_Backup/super.img",
@@ -54,21 +54,22 @@
     }
   ],
   "tooling": {
-    "erofs_utils": "v1.9.4-gf36cadb5; private runtime and PAX-based system_ext roundtrip/reproducibility validated",
+    "erofs_utils": "v1.9.4-gf36cadb5; all four EROFS roundtrips and repeated byte reproducibility validated",
     "jdk21": "javac 21.0.13.1; execution verified",
     "python": "Python 3.12.16 from accessible runtime; execution verified",
     "android_sdk": "directory exists; contents inaccessible in current execution environment",
-    "wsl": "wsl --list --quiet returned E_ACCESSDENIED"
+    "wsl": "wsl --list --quiet returned E_ACCESSDENIED",
+    "avbtool": "avbtool 1.2.0 from pinned LineageOS source; original embedded-key signatures and four hashtrees verified"
   },
   "not_completed": [
-    "EROFS rebuild of system/vendor/product",
     "final APK selection and permissions/signature verification",
     "modified firmware build",
-    "AVB integration",
+    "new AVB signing/hashtree/FEC integration",
     "device acceptance",
     "recovery validation"
   ],
   "device_access_performed": false,
   "original_images_modified": false,
-  "control_report": "control-results-20261203.json"
+  "control_report": "control-results-20261203.json",
+  "original_avb_report": "stock-avb-checks-20261203.json"
 }

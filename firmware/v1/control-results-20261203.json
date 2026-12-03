@@ -55,13 +55,58 @@
     "product_a",
     "system_ext_a"
   ],
-  "rebuilt_partition": "system_ext_a",
-  "compared_entries": 138,
+  "rebuilt_partitions": [
+    "system_a",
+    "vendor_a",
+    "product_a",
+    "system_ext_a"
+  ],
+  "partition_results": [
+    {
+      "partition": "system_a",
+      "compared_entries": 3274,
+      "semantic_differences": 0,
+      "semantic_match": true,
+      "repeated_build_byte_identical": true,
+      "rebuilt_filesystem_sha256": "4137613e4a4773c1cb9b02d74ca7d776db638bb2eacf356189e47ab7f5327515",
+      "rebuilt_filesystem_bytes": 789938176,
+      "incompatible_feature_bits": 1
+    },
+    {
+      "partition": "vendor_a",
+      "compared_entries": 1686,
+      "semantic_differences": 0,
+      "semantic_match": true,
+      "repeated_build_byte_identical": true,
+      "rebuilt_filesystem_sha256": "9f1994da3910e68a14829fe14f522c53b29f666266049e4f69488fef1d0de163",
+      "rebuilt_filesystem_bytes": 185118720,
+      "incompatible_feature_bits": 1
+    },
+    {
+      "partition": "product_a",
+      "compared_entries": 94,
+      "semantic_differences": 0,
+      "semantic_match": true,
+      "repeated_build_byte_identical": true,
+      "rebuilt_filesystem_sha256": "805b553ffb4b0c27d102b3302738d5fa241e832659222baafaa08161f881ff60",
+      "rebuilt_filesystem_bytes": 75632640,
+      "incompatible_feature_bits": 1
+    },
+    {
+      "partition": "system_ext_a",
+      "compared_entries": 138,
+      "semantic_differences": 0,
+      "semantic_match": true,
+      "repeated_build_byte_identical": true,
+      "rebuilt_filesystem_sha256": "8c47db473c60f109f23cd87163c69ea3bbbe097ebb59b58a353b9aebebc49b3e",
+      "rebuilt_filesystem_bytes": 85577728,
+      "incompatible_feature_bits": 1
+    }
+  ],
+  "compared_entries": 5192.0,
   "semantic_metadata_and_content_match": true,
   "semantic_differences": 0,
   "repeated_erofs_build_byte_identical": true,
-  "rebuilt_filesystem_sha256": "8c47db473c60f109f23cd87163c69ea3bbbe097ebb59b58a353b9aebebc49b3e",
-  "rebuilt_filesystem_bytes": 85577728,
   "original_images_modified": false,
   "avb_changed": false,
   "flashable_claimed": false,
@@ -96,39 +141,111 @@
       "exit_code": 0
     },
     {
-      "step": "system-ext-decode",
+      "step": "system_a-decode",
       "exit_code": 0
     },
     {
-      "step": "system-ext-export-pax",
+      "step": "system_a-export-pax",
       "exit_code": 0
     },
     {
-      "step": "system-ext-mkfs-0",
+      "step": "system_a-mkfs-0",
       "exit_code": 0
     },
     {
-      "step": "system-ext-mkfs-1",
+      "step": "system_a-mkfs-1",
       "exit_code": 0
     },
     {
-      "step": "system-ext-rebuilt-decode",
+      "step": "system_a-rebuilt-decode",
       "exit_code": 0
     },
     {
-      "step": "system-ext-compare",
+      "step": "system_a-compare",
+      "exit_code": 0
+    },
+    {
+      "step": "vendor_a-decode",
+      "exit_code": 0
+    },
+    {
+      "step": "vendor_a-export-pax",
+      "exit_code": 0
+    },
+    {
+      "step": "vendor_a-mkfs-0",
+      "exit_code": 0
+    },
+    {
+      "step": "vendor_a-mkfs-1",
+      "exit_code": 0
+    },
+    {
+      "step": "vendor_a-rebuilt-decode",
+      "exit_code": 0
+    },
+    {
+      "step": "vendor_a-compare",
+      "exit_code": 0
+    },
+    {
+      "step": "product_a-decode",
+      "exit_code": 0
+    },
+    {
+      "step": "product_a-export-pax",
+      "exit_code": 0
+    },
+    {
+      "step": "product_a-mkfs-0",
+      "exit_code": 0
+    },
+    {
+      "step": "product_a-mkfs-1",
+      "exit_code": 0
+    },
+    {
+      "step": "product_a-rebuilt-decode",
+      "exit_code": 0
+    },
+    {
+      "step": "product_a-compare",
+      "exit_code": 0
+    },
+    {
+      "step": "system_ext_a-decode",
+      "exit_code": 0
+    },
+    {
+      "step": "system_ext_a-export-pax",
+      "exit_code": 0
+    },
+    {
+      "step": "system_ext_a-mkfs-0",
+      "exit_code": 0
+    },
+    {
+      "step": "system_ext_a-mkfs-1",
+      "exit_code": 0
+    },
+    {
+      "step": "system_ext_a-rebuilt-decode",
+      "exit_code": 0
+    },
+    {
+      "step": "system_ext_a-compare",
       "exit_code": 0
     }
   ],
   "pending": [
-    "EROFS rebuild of system/vendor/product",
     "final APK selection and changes",
     "AVB signing/hashtree integration",
     "hardware acceptance",
     "recovery validation"
   ],
+  "erofs_partitions_not_rebuilt": [],
   "verified_date": "2026-12-03",
-  "validation_scope": "LP inspection/extraction/control reassembly; full checks of four stock EROFS; semantic and byte reproducibility of rebuilt system_ext only; no APK changes",
+  "validation_scope": "LP inspection/extraction/control reassembly; full checks and semantic/byte reproducibility for all four EROFS; no APK changes",
   "python_version": "3.12.16",
   "powershell_version": "7.5.4",
   "lp_unit_tests": {
@@ -146,7 +263,12 @@
     },
     {
       "file": "run-control.ps1",
-      "sha256": "861a4107fbbfb3763acac9d6cc9f3d0826dcef6d6452ee0b779f80b50ef640ca"
+      "sha256": "7d1d3e11d135e538dfb0a5395322f83458758b058a83a7e52dddac6cdab0d95c"
+    },
+    {
+      "file": "verify_stock_avb.py",
+      "sha256": "2e8f43d2173547529d20b231459ff3fd4b3e7d8f181b779f129d28993e3bf3b0"
     }
-  ]
+  ],
+  "original_avb_report": "stock-avb-checks-20261203.json"
 }

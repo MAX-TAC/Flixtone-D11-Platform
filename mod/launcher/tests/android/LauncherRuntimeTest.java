@@ -42,6 +42,11 @@ public final class LauncherRuntimeTest extends Instrumentation implements Applic
             Application app=(Application)target.getApplicationContext();
             android.util.Log.i("LauncherRuntimeTest","systemLocales="+android.content.res.Resources.getSystem().getConfiguration().getLocales()+"; appLocales="+target.getResources().getConfiguration().getLocales());
             app.registerActivityLifecycleCallbacks(this);
+            // Connect before launching: screenshots and global remote keys use the same automation session.
+            getUiAutomation();
+            // am instrument force-stops its target. Open once inside the new process before
+            // testing implicit HOME, otherwise Android TV can exclude that stopped package.
+            if(!scenario.equals("open"))runOnMainSync(()->target.startActivity(new Intent().setClassName(target.getPackageName(),target.getPackageName()+".MainActivity").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)));
             Intent entry=scenario.equals("open")?target.getPackageManager().getLaunchIntentForPackage(target.getPackageName()):new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME);
             if(entry==null)throw new AssertionError("Installer has no standard launch intent");
             runOnMainSync(()->target.startActivity(entry.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)));
@@ -70,6 +75,7 @@ public final class LauncherRuntimeTest extends Instrumentation implements Applic
             result.putString("lifecycle",lifecycle.toString());
             finish(Activity.RESULT_OK,result);
         } catch(Throwable failure) {
+            try { saveScreenshot("failure-"+args.getString("scenario","unknown")+"-"+args.getString("locale","system")); } catch(Throwable ignored) {}
             result.putBoolean("passed",false);
             result.putString("failure",android.util.Log.getStackTraceString(failure));
             result.putString("preview_png",preview);
@@ -81,8 +87,10 @@ public final class LauncherRuntimeTest extends Instrumentation implements Applic
     private void awaitActivity(String suffix) {
         long deadline=SystemClock.uptimeMillis()+12000;
         while(SystemClock.uptimeMillis()<deadline) {
-            Activity a=resumed;
-            if(a!=null&&!a.isFinishing()&&a.getClass().getName().endsWith(suffix)&&a.hasWindowFocus())return;
+            boolean[] ready={false};
+            // View/window focus belongs to the UI thread; reading it from the test thread races dispatch.
+            runOnMainSync(()->{Activity a=resumed;ready[0]=a!=null&&!a.isFinishing()&&a.getClass().getName().endsWith(suffix)&&a.hasWindowFocus();});
+            if(ready[0]){waitForIdleSync();return;}
             SystemClock.sleep(100);
         }
         throw new AssertionError("No resumed "+suffix+"; lifecycle="+lifecycle);

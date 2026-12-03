@@ -29,6 +29,7 @@ for scenario in setup home open; do
     # Explicit first launch clears Android's stopped-package state, as installer Open does.
     # An implicit HOME intent must not be used to unstop a force-stopped package.
     adb shell am start -W -n com.techgenius.tvoslauncher/.MainActivity > "runtime-results/$name-prime.txt"
+    adb shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME > "runtime-results/$name-home-resolution.txt"
     adb logcat -c
     timeout 60 adb shell am instrument -w -e scenario "$scenario" -e locale "$language" dev.projectorsoft.launcher.runtime/.LauncherRuntimeTest > "runtime-results/$name.txt" 2>&1 || true
     cat "runtime-results/$name.txt"

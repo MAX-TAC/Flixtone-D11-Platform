@@ -14,8 +14,10 @@ import java.util.List;
 public final class MainActivity extends BaseActivity {
     private HomeDashboard dashboard;private WeatherView weather;private LinearLayout dock;private ImageView wallpaper;private boolean active;private long lastMenu;private String renderedLocale;
     private final Runnable tick=new Runnable(){public void run(){if(!active)return;dashboard.update();weather.update();Weather.refresh(MainActivity.this,()->{if(active)weather.update();});Ui.MAIN.postDelayed(this,60000-System.currentTimeMillis()%60000);}};
-    @Override public void onCreate(Bundle state) {super.onCreate(state);if(!Model.setup(this)){openSetup();return;}build();}
-    private void openSetup(){startActivity(new Intent(this,SetupActivity.class));finish();}
+    private final Runnable setupLaunch=()->{if(active&&!Model.setup(this))openSetup();};
+    @Override public void onCreate(Bundle state) {super.onCreate(state);build();}
+    // Keep a real, rendered HOME underneath setup instead of finishing an empty HOME window.
+    private void openSetup(){Ui.start(this,new Intent(this,SetupActivity.class));}
     private void build() {
         renderedLocale=I18n.locale(this).toLanguageTag();
         FrameLayout root=new FrameLayout(this);root.setBackgroundColor(Ui.BG);wallpaper=new ImageView(this);wallpaper.setScaleType(ImageView.ScaleType.CENTER_CROP);root.addView(wallpaper,new FrameLayout.LayoutParams(-1,-1));
@@ -27,9 +29,9 @@ public final class MainActivity extends BaseActivity {
         View all=Ui.button(this,t("Все приложения","All apps"),()->startActivity(new Intent(this,AllAppsActivity.class)));LinearLayout.LayoutParams ap=new LinearLayout.LayoutParams(Ui.dp(this,240),Ui.dp(this,48));ap.gravity=Gravity.CENTER;content.addView(all,ap);
         setContentView(root);
     }
-    @Override protected void onResume(){super.onResume();if(!Model.setup(this)){if(dashboard!=null)openSetup();return;}if(dashboard==null)return;if(!I18n.locale(this).toLanguageTag().equals(renderedLocale)){recreate();return;}active=true;Ui.MAIN.removeCallbacks(tick);tick.run();loadDock();WallpaperManager2.load(this,wallpaper);if(getIntent().getBooleanExtra("inputs",false)){getIntent().removeExtra("inputs");Inputs.show(this);}}
+    @Override protected void onResume(){super.onResume();if(dashboard==null)return;if(!I18n.locale(this).toLanguageTag().equals(renderedLocale)){recreate();return;}active=true;Ui.MAIN.removeCallbacks(tick);tick.run();loadDock();WallpaperManager2.load(this,wallpaper);if(getIntent().getBooleanExtra("inputs",false)){getIntent().removeExtra("inputs");Inputs.show(this);}Ui.MAIN.removeCallbacks(setupLaunch);if(!Model.setup(this))Ui.MAIN.postDelayed(setupLaunch,200);}
     @Override protected void onNewIntent(Intent i){super.onNewIntent(i);setIntent(i);if(i.getBooleanExtra("inputs",false)){i.removeExtra("inputs");Inputs.show(this);}}
-    @Override protected void onPause(){active=false;Ui.MAIN.removeCallbacks(tick);super.onPause();}
+    @Override protected void onPause(){active=false;Ui.MAIN.removeCallbacks(tick);Ui.MAIN.removeCallbacks(setupLaunch);super.onPause();}
     private void loadDock(){Ui.work(()->{List<Model.App> apps=Model.apps(this);List<String> ids=Model.dock(this,apps);Ui.MAIN.post(()->{if(!active||isDestroyed())return;dock.removeAllViews();for(String id:ids)for(Model.App a:apps)if(a.pkg.equals(id))dock.addView(appCard(a));if(dock.getChildCount()>0)dock.getChildAt(0).requestFocus();});});}
     private View appCard(Model.App app) {
         LinearLayout card=Ui.column(this);Ui.pad(card,8);card.setGravity(Gravity.CENTER);Ui.focusable(card);ImageView icon=new ImageView(this);icon.setImageDrawable(app.icon);card.addView(icon,new LinearLayout.LayoutParams(Ui.dp(this,58),Ui.dp(this,58)));

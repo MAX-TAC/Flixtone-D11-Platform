@@ -21,5 +21,7 @@ final class HomeDashboard extends LinearLayout {
         date.setText(new SimpleDateFormat("EEEE, d MMMM",I18n.locale(c)).format(new Date()));name.setText(Model.prefs(c).getString("profile_name",""));name.setVisibility(name.length()==0?GONE:VISIBLE);
         int avatar=Model.prefs(c).getInt("avatar",0);name.setCompoundDrawablesWithIntrinsicBounds(null,null,null,null);if(name.length()>0)name.setText(new String[]{"● ","◆ ","★ ","▲ "}[Math.floorMod(avatar,4)]+name.getText());
         setGravity(style==2?Gravity.CENTER_VERTICAL|Gravity.START:Gravity.CENTER);
+        int textGravity=style==2?Gravity.START:Gravity.CENTER;
+        clock.setGravity(textGravity);date.setGravity(textGravity);name.setGravity(textGravity);
     }
 }

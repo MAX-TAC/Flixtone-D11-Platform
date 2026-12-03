@@ -55,6 +55,14 @@ jobs:
           retention-days: 14
   runtime:
     needs: compile
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: google_apis
+            arch: x86_64
+          - target: android-tv
+            arch: x86
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -72,15 +80,15 @@ jobs:
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
         with:
           api-level: 33
-          target: google_apis
-          arch: x86_64
+          target: ${{ matrix.target }}
+          arch: ${{ matrix.arch }}
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: true
           script: bash mod/launcher/tests/android/run-runtime.sh
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: launcher-runtime-results
+          name: launcher-runtime-results-${{ matrix.target }}
           path: runtime-results/
           if-no-files-found: warn
           retention-days: 14

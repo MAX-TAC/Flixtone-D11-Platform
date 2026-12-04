@@ -79,7 +79,7 @@ public final class Stage1Runtime extends Instrumentation implements Application.
             getUiAutomation();
             Intent open=c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());
             if(open==null)throw new AssertionError("No installer Open entry");
-            onMain(()->c.startActivity(open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)));
+            onMain(()->c.startActivity(open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK)));
             Activity a=await(scenario.equals("welcome")?"SetupActivity":"MainActivity");
             if(scenario.startsWith("settings-")) {
                 String page=scenario.substring(9);page=page.equals("look")?"look":page.equals("advanced")?"advanced":page.equals("permissions")?"quick":page;

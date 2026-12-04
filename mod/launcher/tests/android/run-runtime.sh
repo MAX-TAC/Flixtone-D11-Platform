@@ -14,6 +14,8 @@ adb shell input keyevent 82
 adb shell settings put global device_provisioned 1
 adb shell settings put secure user_setup_complete 1
 adb shell settings put secure tv_user_setup_complete 1
+# AOSP's first-use immersive-mode lesson owns focus above an otherwise rendered app.
+adb shell settings put secure immersive_mode_confirmations confirmed
 adb shell wm size > runtime-results/display.txt
 adb shell wm density >> runtime-results/display.txt
 original_home=$(adb shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME | tr -d '\r' | grep '/' | tail -1)

@@ -1,0 +1,135 @@
+{
+  "source_commit": "1b8aa798981f5b2878294ca3bca953c67d1159b6",
+  "tested_merge_commit": "cf395aeb2a56fc0641175aa2c730172f250f3389",
+  "run_id": 47294218901,
+  "apk_sha256": "48e9f1006277c175db85779f6099997fc310d16b8915323103d3f21fec85d7a0",
+  "device_tested": false,
+  "platforms": [
+    {
+      "target": "android-tv",
+      "job_id": 144910274987,
+      "passed": 9,
+      "failed": 0,
+      "artifact_id": 15821867468,
+      "cases": [
+        {
+          "scenario": "setup-system",
+          "passed": true,
+          "visible_text": "[1 / 4 · How is the projector installed?, Desktop front, Ceiling front, Desktop rear, Ceiling rear, System projection screen, Next]",
+          "lifecycle": "[created:MainActivity, resumed:MainActivity, resumed:MainActivity, created:SetupActivity, resumed:SetupActivity]"
+        },
+        {
+          "scenario": "setup-en",
+          "passed": true,
+          "visible_text": "[1 / 4 · How is the projector installed?, Desktop front, Ceiling front, Desktop rear, Ceiling rear, System projection screen, Next]",
+          "lifecycle": "[created:MainActivity, resumed:MainActivity, resumed:MainActivity, created:SetupActivity, resumed:SetupActivity]"
+        },
+        {
+          "scenario": "setup-ru",
+          "passed": true,
+          "visible_text": "[1 / 4 · Как установлен проектор?, Настольный спереди, Потолочный спереди, Настольный сзади, Потолочный сзади, Штатный экран положения, Далее]",
+          "lifecycle": "[created:MainActivity, resumed:MainActivity, resumed:MainActivity, created:SetupActivity, resumed:SetupActivity]"
+        },
+        {
+          "scenario": "home-system",
+          "passed": true,
+          "visible_text": "[Inputs, Settings, 8:07 AM, Friday, 4 December, Android TV Remote Service, Play Games, Play Store, Settings, YouTube Music, All apps]",
+          "lifecycle": "[created:MainActivity, resumed:MainActivity, resumed:MainActivity, resumed:MainActivity, resumed:MainActivity, resumed:MainActivity, resumed:MainActivity, resumed:MainActivity, created:SettingsActivity, resumed:SettingsActivity, resumed:MainActivity]"
+        },
+        {
+          "scenario": "home-en",
+          "passed": true,
+          "visible_text": "[Inputs, Settings, 8:07 AM, Friday, 4 December, Android TV Remote Service, Play Games, Play Store, Settings, YouTube Music, All apps]",
+          "lifecycle": "[created:MainActivity, resumed:MainActivity, resumed:MainActivity, resumed:MainActivity, resumed:MainActivity, resumed:MainActivity, resumed:MainActivity, resumed:MainActivity, created:SettingsActivity, resumed:SettingsActivity, resumed:MainActivity]"
+        },
+        {
+          "scenario": "home-ru",
+          "passed": true,
+          "visible_text": "[Источники, Настройки, 08:07, пятница, 4 декабря, Android TV Remote Service, Play Games, Play Store, Settings, YouTube Music, Все приложения]",
+          "lifecycle": "[created:MainActivity, resumed:MainActivity, resumed:MainActivity, resumed:MainActivity, resumed:MainActivity, resumed:MainActivity, resumed:MainActivity, resumed:MainActivity, created:SettingsActivity, resumed:SettingsActivity, resumed:MainActivity]"
+        },
+        {
+          "scenario": "open-system",
+          "passed": true,
+          "visible_text": "[Inputs, Settings, 8:07 AM, Friday, 4 December, Android TV Remote Service, Play Games, Play Store, Settings, YouTube Music, All apps]",
+          "lifecycle": "[created:MainActivity, resumed:MainActivity]"
+        },
+        {
+          "scenario": "open-en",
+          "passed": true,
+          "visible_text": "[Inputs, Settings, 8:07 AM, Friday, 4 December, Android TV Remote Service, Play Games, Play Store, Settings, YouTube Music, All apps]",
+          "lifecycle": "[created:MainActivity, resumed:MainActivity]"
+        },
+        {
+          "scenario": "open-ru",
+          "passed": true,
+          "visible_text": "[Источники, Настройки, 08:07, пятница, 4 декабря, Android TV Remote Service, Play Games, Play Store, Settings, YouTube Music, Все приложения]",
+          "lifecycle": "[created:MainActivity, resumed:MainActivity]"
+        }
+      ]
+    },
+    {
+      "target": "google_apis",
+      "job_id": 144910275066,
+      "passed": 9,
+      "failed": 0,
+      "artifact_id": 15821556872,
+      "cases": [
+        {
+          "scenario": "setup-system",
+          "passed": true,
+          "visible_text": "[1 / 4 · How is the projector installed?, Desktop front, Ceiling front, Desktop rear, Ceiling rear, System projection screen, Next]",
+          "lifecycle": "[created:MainActivity, resumed:MainActivity, created:SetupActivity, resumed:SetupActivity]"
+        },
+        {
+          "scenario": "setup-en",
+          "passed": true,
+          "visible_text": "[1 / 4 · How is the projector installed?, Desktop front, Ceiling front, Desktop rear, Ceiling rear, System projection screen, Next]",
+          "lifecycle": "[created:MainActivity, resumed:MainActivity, created:SetupActivity, resumed:SetupActivity]"
+        },
+        {
+          "scenario": "setup-ru",
+          "passed": true,
+          "visible_text": "[1 / 4 · Как установлен проектор?, Настольный спереди, Потолочный спереди, Настольный сзади, Потолочный сзади, Штатный экран положения, Далее]",
+          "lifecycle": "[created:MainActivity, resumed:MainActivity, created:SetupActivity, resumed:SetupActivity]"
+        },
+        {
+          "scenario": "home-system",
+          "passed": true,
+          "visible_text": "[Inputs, Settings, 8:08 AM, Friday, 4 December, Calendar, Camera, Chrome, Clock, Contacts, Drive, Files, All apps]",
+          "lifecycle": "[created:MainActivity, resumed:MainActivity, created:MainActivity, resumed:MainActivity, resumed:MainActivity, resumed:MainActivity, resumed:MainActivity, resumed:MainActivity, created:SettingsActivity, resumed:SettingsActivity, resumed:MainActivity]"
+        },
+        {
+          "scenario": "home-en",
+          "passed": true,
+          "visible_text": "[Inputs, Settings, 8:08 AM, Friday, 4 December, Calendar, Camera, Chrome, Clock, Contacts, Drive, Files, All apps]",
+          "lifecycle": "[created:MainActivity, resumed:MainActivity, created:MainActivity, resumed:MainActivity, resumed:MainActivity, resumed:MainActivity, resumed:MainActivity, resumed:MainActivity, created:SettingsActivity, resumed:SettingsActivity, resumed:MainActivity]"
+        },
+        {
+          "scenario": "home-ru",
+          "passed": true,
+          "visible_text": "[Источники, Настройки, 08:08, пятница, 4 декабря, Calendar, Camera, Chrome, Clock, Contacts, Drive, Files, Все приложения]",
+          "lifecycle": "[created:MainActivity, resumed:MainActivity, created:MainActivity, resumed:MainActivity, resumed:MainActivity, resumed:MainActivity, resumed:MainActivity, resumed:MainActivity, created:SettingsActivity, resumed:SettingsActivity, resumed:MainActivity]"
+        },
+        {
+          "scenario": "open-system",
+          "passed": true,
+          "visible_text": "[Inputs, Settings, 8:08 AM, Friday, 4 December, Calendar, Camera, Chrome, Clock, Contacts, Drive, Files, All apps]",
+          "lifecycle": "[created:MainActivity, resumed:MainActivity]"
+        },
+        {
+          "scenario": "open-en",
+          "passed": true,
+          "visible_text": "[Inputs, Settings, 8:08 AM, Friday, 4 December, Calendar, Camera, Chrome, Clock, Contacts, Drive, Files, All apps]",
+          "lifecycle": "[created:MainActivity, resumed:MainActivity]"
+        },
+        {
+          "scenario": "open-ru",
+          "passed": true,
+          "visible_text": "[Источники, Настройки, 08:09, пятница, 4 декабря, Calendar, Camera, Chrome, Clock, Contacts, Drive, Files, Все приложения]",
+          "lifecycle": "[created:MainActivity, resumed:MainActivity]"
+        }
+      ]
+    }
+  ]
+}

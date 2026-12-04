@@ -1,0 +1,69 @@
+{
+  "source_commit": "7eaef1cf64c3142fc6bf85c6f6f098d32e7f4b38",
+  "tested_merge_commit": "72f89bb2d337b1b00c8e715087bafb73da37d3b8",
+  "run_id": 47293209844,
+  "tv_job_id": 144906720600,
+  "api_level": 33,
+  "abi": "x86",
+  "size": "1920x1080",
+  "density": 320,
+  "device_tested": false,
+  "tv_stock_home_disabled_in_fixture": true,
+  "tv_stock_home_restored_for_open": true,
+  "cases": [
+    {
+      "scenario": "setup-system",
+      "passed": true,
+      "visible_text": "[1 / 4 · How is the projector installed?, Desktop front, Ceiling front, Desktop rear, Ceiling rear, System projection screen, Next]",
+      "lifecycle": "[created:MainActivity, resumed:MainActivity, resumed:MainActivity, created:SetupActivity, resumed:SetupActivity]"
+    },
+    {
+      "scenario": "setup-en",
+      "passed": true,
+      "visible_text": "[1 / 4 · How is the projector installed?, Desktop front, Ceiling front, Desktop rear, Ceiling rear, System projection screen, Next]",
+      "lifecycle": "[created:MainActivity, resumed:MainActivity, resumed:MainActivity, created:SetupActivity, resumed:SetupActivity]"
+    },
+    {
+      "scenario": "setup-ru",
+      "passed": true,
+      "visible_text": "[1 / 4 · Как установлен проектор?, Настольный спереди, Потолочный спереди, Настольный сзади, Потолочный сзади, Штатный экран положения, Далее]",
+      "lifecycle": "[created:MainActivity, resumed:MainActivity, resumed:MainActivity, created:SetupActivity, resumed:SetupActivity]"
+    },
+    {
+      "scenario": "home-system",
+      "passed": true,
+      "visible_text": "[Inputs, Settings, 7:59 AM, Friday, 4 December, Android TV Remote Service, Play Games, Play Store, Settings, YouTube Music, All apps]",
+      "lifecycle": "[created:MainActivity, resumed:MainActivity, resumed:MainActivity, resumed:MainActivity, resumed:MainActivity, resumed:MainActivity, resumed:MainActivity, resumed:MainActivity, created:SettingsActivity, resumed:SettingsActivity, resumed:MainActivity]"
+    },
+    {
+      "scenario": "home-en",
+      "passed": true,
+      "visible_text": "[Inputs, Settings, 7:59 AM, Friday, 4 December, Android TV Remote Service, Play Games, Play Store, Settings, YouTube Music, All apps]",
+      "lifecycle": "[resumed:MainActivity, resumed:MainActivity, resumed:MainActivity, resumed:MainActivity, resumed:MainActivity, resumed:MainActivity, created:SettingsActivity, resumed:SettingsActivity, resumed:MainActivity]"
+    },
+    {
+      "scenario": "home-ru",
+      "passed": true,
+      "visible_text": "[Источники, Настройки, 07:59, пятница, 4 декабря, Android TV Remote Service, Play Games, Play Store, Settings, YouTube Music, Все приложения]",
+      "lifecycle": "[created:MainActivity, resumed:MainActivity, resumed:MainActivity, resumed:MainActivity, resumed:MainActivity, resumed:MainActivity, resumed:MainActivity, resumed:MainActivity, created:SettingsActivity, resumed:SettingsActivity, resumed:MainActivity]"
+    },
+    {
+      "scenario": "open-system",
+      "passed": true,
+      "visible_text": "[Inputs, Settings, 7:59 AM, Friday, 4 December, Android TV Remote Service, Play Games, Play Store, Settings, YouTube Music, All apps]",
+      "lifecycle": "[created:MainActivity, resumed:MainActivity]"
+    },
+    {
+      "scenario": "open-en",
+      "passed": true,
+      "visible_text": "[Inputs, Settings, 7:59 AM, Friday, 4 December, Android TV Remote Service, Play Games, Play Store, Settings, YouTube Music, All apps]",
+      "lifecycle": "[created:MainActivity, resumed:MainActivity]"
+    },
+    {
+      "scenario": "open-ru",
+      "passed": true,
+      "visible_text": "[Источники, Настройки, 07:59, пятница, 4 декабря, Android TV Remote Service, Play Games, Play Store, Settings, YouTube Music, Все приложения]",
+      "lifecycle": "[created:MainActivity, resumed:MainActivity]"
+    }
+  ]
+}

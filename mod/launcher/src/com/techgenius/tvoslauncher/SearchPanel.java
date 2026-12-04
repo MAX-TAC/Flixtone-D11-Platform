@@ -65,7 +65,7 @@ final class SearchPanel {
         int screenW();
         int screenH();
         float unit();
-        MainActivity.LiquidGlass.Backdrop glassSource();
+        MainActivity.MatteSurface.Backdrop glassSource();
         void addBackdrop(FrameLayout layer);
         Map<String, MainActivity.AppEntry> apps();
         List<Inputs.Input> inputs();
@@ -89,7 +89,7 @@ final class SearchPanel {
         @Override public int screenW() { return a.screenW; }
         @Override public int screenH() { return a.screenH; }
         @Override public float unit() { return a.unit; }
-        @Override public MainActivity.LiquidGlass.Backdrop glassSource() { return a.glassSource; }
+        @Override public MainActivity.MatteSurface.Backdrop glassSource() { return a.glassSource; }
         @Override public void addBackdrop(FrameLayout layer) { a.addBlurredBackdrop(layer, 0x55000000); }
         @Override public Map<String, MainActivity.AppEntry> apps() { return a.all; }
         @Override public List<Inputs.Input> inputs() { return a.inputs; }
@@ -202,7 +202,7 @@ final class SearchPanel {
         card.setClipChildren(true);
         card.setClipToPadding(true);
         boolean hasGlassBlur = host.glassSource() != null && host.glassSource().get() != null;
-        MainActivity.LiquidGlass cardGlass = new MainActivity.LiquidGlass(
+        MainActivity.MatteSurface cardGlass = new MainActivity.MatteSurface(
                 dp(24), hasGlassBlur ? 0xB8181A22 : 0xE2161820, host.glassSource(), host.screenW(), host.screenH(), host.unit());
         cardGlass.lens = dp(10);
         cardGlass.rimStrength = 0.45f;

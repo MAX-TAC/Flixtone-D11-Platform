@@ -429,40 +429,7 @@ public final class RecentAppsOverlay {
         return null;
     }
 
-    private static Bitmap getOverlayGlassBitmap(Context c, int screenW, int screenH) {
-        try {
-            if (MainActivity.activeInstance != null
-                    && MainActivity.activeInstance.resumed
-                    && MainActivity.activeInstance.root != null) {
-                int w = Math.max(1, screenW / 4), h = Math.max(1, screenH / 4);
-                Bitmap snap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
-                Canvas cv = new Canvas(snap);
-                cv.scale(w / (float) screenW, h / (float) screenH);
-                MainActivity.activeInstance.root.draw(cv);
-                Bitmap blurred = Ui.blur(snap, w / 2, h / 2, 4, 3);
-                snap.recycle();
-                if (blurred != null) return blurred;
-            }
-        } catch (Throwable ignored) { }
-
-        if (cachedSceneBlur != null && !cachedSceneBlur.isRecycled()) {
-            return cachedSceneBlur;
-        }
-        try {
-            int w = Math.max(1, screenW / 4), h = Math.max(1, screenH / 4);
-            List<String> ids = Scenes.getEnabledSceneIds(c);
-            String bgAsset = (ids != null && !ids.isEmpty())
-                    ? Scenes.byId(ids.get(0)).bgAsset
-                    : "backgrounds/scene-night.jpg";
-            Bitmap raw = Scenes.loadAssetBitmap(c, bgAsset, w, h);
-            if (raw != null) {
-                cachedSceneBlur = Ui.blur(raw, w / 2, h / 2, 4, 3);
-                raw.recycle();
-                return cachedSceneBlur;
-            }
-        } catch (Throwable ignored) { }
-        return null;
-    }
+    private static Bitmap getOverlayGlassBitmap(Context c, int screenW, int screenH) { return null; }
 
     private static void showWindowOverlay(Context svcCtx) {
         WindowManager wm = (WindowManager) svcCtx.getSystemService(Context.WINDOW_SERVICE);
@@ -480,12 +447,12 @@ public final class RecentAppsOverlay {
                 WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
                 WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN
                         | WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH
-                        | WindowManager.LayoutParams.FLAG_BLUR_BEHIND,
+,
                 PixelFormat.TRANSLUCENT);
         wlp.gravity = Gravity.CENTER;
         if (Build.VERSION.SDK_INT >= 31) {
             try {
-                wlp.setBlurBehindRadius(dp(unit, 32));
+
             } catch (Throwable ignored) { }
         }
 
@@ -541,7 +508,7 @@ public final class RecentAppsOverlay {
         root.addView(scrim, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
-        MainActivity.LiquidGlass.Backdrop glassBackdrop = () -> {
+        MainActivity.MatteSurface.Backdrop glassBackdrop = () -> {
             if (MainActivity.activeInstance != null
                     && MainActivity.activeInstance.glassSource != null
                     && MainActivity.activeInstance.glassSource.get() != null) {
@@ -563,108 +530,14 @@ public final class RecentAppsOverlay {
         root.addView(title, tlp);
 
         // 2b. Secure ADB Mode warning overlay (Recent Apps clearing requires Persistent ADB Mode)
-        if (LocalAdb.getAdbMode(c) == LocalAdb.ADB_MODE_SECURE_CLOSE) {
-            LinearLayout card = new LinearLayout(c);
-            card.setOrientation(LinearLayout.VERTICAL);
-            card.setGravity(Gravity.CENTER_HORIZONTAL);
-            card.setClickable(true);
-            card.setClipChildren(false);
-            card.setClipToPadding(false);
-            MainActivity.LiquidGlass cardGlass = new MainActivity.LiquidGlass(
-                    dp(unit, 28), 0x28FFFFFF, glassBackdrop, screenW, screenH, unit).adaptive().darker(0x70);
-            cardGlass.lens = dp(unit, 8);
-            card.setBackground(cardGlass);
-            card.setPadding(dp(unit, 40), dp(unit, 34), dp(unit, 40), dp(unit, 34));
 
-            TextView badge = new TextView(c);
-            badge.setText("\u26A0");
-            badge.setTextColor(0xFFFFB340);
-            badge.setGravity(Gravity.CENTER);
-            Ui.textSize(badge, 22f);
-            GradientDrawable badgeBg = new GradientDrawable();
-            badgeBg.setShape(GradientDrawable.OVAL);
-            badgeBg.setColor(0x33FF9F0A);
-            badgeBg.setStroke(Math.max(1, Math.round(1.5f * unit)), 0xAAFF9F0A);
-            badge.setBackground(badgeBg);
-            LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(dp(unit, 48), dp(unit, 48));
-            blp.bottomMargin = dp(unit, 16);
-            card.addView(badge, blp);
-
-            TextView heading = new TextView(c);
-            heading.setText(I18n.resourceString(c, R.string.text_persistent_adb_mode_required));
-            heading.setTextColor(Color.WHITE);
-            heading.setTypeface(Ui.font(c, "semibold"));
-            Ui.textSize(heading, 20f);
-            heading.setGravity(Gravity.CENTER);
-            LinearLayout.LayoutParams hdlp = new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            hdlp.bottomMargin = dp(unit, 12);
-            card.addView(heading, hdlp);
-
-            TextView body = new TextView(c);
-            body.setText(I18n.resourceString(c, R.string.text_recent_apps_manager_cannot_clear_apps_wh));
-            body.setTextColor(0xCCFFFFFF);
-            body.setTypeface(Ui.font(c, "regular"));
-            Ui.textSize(body, 14f);
-            body.setGravity(Gravity.CENTER);
-            body.setLineSpacing(0f, 1.25f);
-            LinearLayout.LayoutParams bdLp = new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            bdLp.bottomMargin = dp(unit, 26);
-            card.addView(body, bdLp);
-
-            LinearLayout btnRow = new LinearLayout(c);
-            btnRow.setOrientation(LinearLayout.HORIZONTAL);
-            btnRow.setGravity(Gravity.CENTER);
-            btnRow.setClipChildren(false);
-            btnRow.setClipToPadding(false);
-
-            TextView openSettingsBtn = buildWarningButton(
-                    c,
-                    I18n.resourceString(c, R.string.text_open_settings),
-                    unit,
-                    () -> {
-                        dismiss();
-                        try {
-                            Intent i = new Intent(c, SettingsActivity.class)
-                                    .putExtra("page", "advanced")
-                                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-                            c.startActivity(i);
-                        } catch (Exception ignored) { }
-                    });
-            btnRow.addView(openSettingsBtn, new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-
-            TextView closeBtn = buildWarningButton(
-                    c,
-                    I18n.resourceString(c, R.string.text_close),
-                    unit,
-                    RecentAppsOverlay::dismiss);
-            LinearLayout.LayoutParams cblp = new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            cblp.leftMargin = dp(unit, 16);
-            btnRow.addView(closeBtn, cblp);
-
-            card.addView(btnRow, new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-
-            int cardW = Math.min(dp(unit, 620), Math.round(screenW * 0.68f));
-            FrameLayout.LayoutParams clp = new FrameLayout.LayoutParams(
-                    cardW, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER);
-            root.addView(card, clp);
-
-            card.setTranslationY(dp(unit, 24));
-            card.animate().translationY(0f).setDuration(260).setInterpolator(ENTER_DECEL).start();
-            openSettingsBtn.post(openSettingsBtn::requestFocus);
-            return root;
-        }
 
         // 3. Top-Right RAM Usage Liquid Glass Pill
         LinearLayout ramPill = new LinearLayout(c);
         ramPill.setOrientation(LinearLayout.HORIZONTAL);
         ramPill.setGravity(Gravity.CENTER_VERTICAL);
         int pillH = dp(unit, 40);
-        MainActivity.LiquidGlass pillGlass = new MainActivity.LiquidGlass(
+        MainActivity.MatteSurface pillGlass = new MainActivity.MatteSurface(
                 pillH / 2f, 0x28FFFFFF, glassBackdrop, screenW, screenH, unit).adaptive().darker(0x55);
         pillGlass.lens = dp(unit, 6);
         ramPill.setBackground(pillGlass);
@@ -1189,7 +1062,7 @@ public final class RecentAppsOverlay {
             MAIN.postDelayed(() -> closeSingleCard(c, child, cardW, screenH, unit, false, false), delay);
         }
         if (!allPkgs.isEmpty()) {
-            LocalAdb.forceStopPackagesAsync(c, allPkgs);
+
             MAIN.postDelayed(() -> {
                 updateRamUsage(c);
                 notifyHomeMemoryViews();
@@ -1245,7 +1118,7 @@ public final class RecentAppsOverlay {
         } catch (Exception ignored) { }
 
         if (adbForceStop) {
-            LocalAdb.forceStopPackagesAsync(c, Collections.singletonList(pkg));
+
         }
     }
 

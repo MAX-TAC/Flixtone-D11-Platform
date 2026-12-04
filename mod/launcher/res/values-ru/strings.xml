@@ -1685,4 +1685,9 @@
     <string name="widget_cleanup_tap_clean">"Нажмите OK для очистки памяти"</string>
     <string name="widget_cleanup_title">"Очистка памяти"</string>
     <string name="widget_cleanup_used_of">"%1$s / %2$s"</string>
+    <string name="permission_screen_unavailable">На этом устройстве нет экрана для данного разрешения. Проверьте доступные разрешения в сведениях о приложении.</string>
+    <string name="stage1_scene_description">Сменяющиеся природные сцены с большими часами</string>
+    <string name="stage1_tall_clock">Высокие</string>
+    <string name="stage1_update_install_hint">Обновление открывается в установщике приложений Android.</string>
+    <string name="stage1_volume_mode3">Режим 3 — Onn TV Box (быстрая остановка после отпускания)</string>
 </resources>

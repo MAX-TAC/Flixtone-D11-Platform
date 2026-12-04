@@ -2070,23 +2070,7 @@ public final class CustomMedia {
     public static void ensureStoragePermissions(Activity a) {
         if (a == null) return;
         // Also grant silently via LocalAdb if paired and in Persistent ADB Mode or ADB WiFi Mode
-        if (LocalAdb.isPaired(a)
-                && (LocalAdb.getAdbMode(a) == LocalAdb.ADB_MODE_PERSISTENT
-                    || LocalAdb.getAdbMode(a) == LocalAdb.ADB_MODE_WIFI)) {
-            new Thread(() -> {
-                try {
-                    String pkg = a.getPackageName();
-                    LocalAdb.execShellOutput(a,
-                            "pm grant " + pkg + " android.permission.READ_EXTERNAL_STORAGE 2>/dev/null; "
-                            + "pm grant " + pkg + " android.permission.WRITE_EXTERNAL_STORAGE 2>/dev/null; "
-                            + "pm grant " + pkg + " android.permission.READ_MEDIA_IMAGES 2>/dev/null; "
-                            + "appops set " + pkg + " MANAGE_EXTERNAL_STORAGE allow 2>/dev/null; "
-                            + "appops set " + pkg + " READ_EXTERNAL_STORAGE allow 2>/dev/null; "
-                            + "appops set " + pkg + " READ_MEDIA_IMAGES allow 2>/dev/null");
-                } catch (Throwable ignored) {
-                }
-            }).start();
-        }
+
         try {
             if (Build.VERSION.SDK_INT >= 33) {
                 if (a.checkSelfPermission("android.permission.READ_MEDIA_IMAGES") != PackageManager.PERMISSION_GRANTED) {

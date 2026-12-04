@@ -197,7 +197,7 @@ public class MainActivity extends Activity {
     String wallStyle;
     /** What Liquid Glass samples: a blurred copy of the wallpaper or of the carousel artwork. */
     Bitmap wallBlur, heroBlur, glassBg;
-    final LiquidGlass.Backdrop glassSource = () -> glassBg;
+    final MatteSurface.Backdrop glassSource = () -> glassBg;
     View dockRow;
     boolean returningFromSettings;
     final java.util.concurrent.ExecutorService io = Ui.newIdlePool(1, 20L, "home-io");
@@ -275,7 +275,7 @@ public class MainActivity extends Activity {
             prev.finish();
         }
         activeInstance = this;
-        LiquidGlass.lowRamMode = isLowRam1Gb(this);
+        MatteSurface.lowRamMode = isLowRam1Gb(this);
         // The wallpaper/artwork always covers the screen: skip the window's own full-screen fill
         // (this Mali-450 GPU is fill-rate bound, so every hidden full-screen layer costs frames).
         getWindow().setBackgroundDrawable(null);
@@ -341,7 +341,7 @@ public class MainActivity extends Activity {
         wakeReceiver = new BroadcastReceiver() {
             @Override public void onReceive(Context c, Intent i) {
                 AirPlayGuard.check(c, true);
-                LocalAdb.scheduleKeepAliveRepair(c, 1500L);
+
                 if (!Profiles.askOnWake(c) || Profiles.list(c).size() < 2) return;
                 if (resumed) {
                     showProfilePicker(true);
@@ -352,7 +352,7 @@ public class MainActivity extends Activity {
             }
         };
         registerReceiver(wakeReceiver, new IntentFilter(Intent.ACTION_SCREEN_ON));
-        LocalAdb.ensureKeepAliveWatchdog(this);
+
         AppUpdater.cleanupUpdatesFolderOnStartup(this);
     }
 
@@ -418,7 +418,7 @@ public class MainActivity extends Activity {
         HomeDashboard.dismissActiveDialog();
         RecentAppsOverlay.dismiss();
         ControlPanelOverlay.dismiss();
-        AdbWifi.dismissPairingOverlay();
+
         // Home always lands on the first app in the dock: close any overlay first
         // (Control Center, profiles, Inputs, weather forecast, menus, move mode, folder).
         if (pickerLayer != null) {
@@ -576,8 +576,8 @@ public class MainActivity extends Activity {
         }
         handler.removeCallbacks(weatherTick);
         handler.post(weatherTick);
-        LocalAdb.ensureKeepAliveWatchdog(this);
-        LocalAdb.scheduleKeepAliveRepair(this, 1000L);
+
+
         AppUpdater.checkAutoUpdateIfNeeded(this);
         if (ambientShowcase || (getIntent() != null && "ambient".equals(getIntent().getStringExtra("panel")))) {
             if (getIntent() != null) getIntent().removeExtra("panel");
@@ -595,17 +595,7 @@ public class MainActivity extends Activity {
             if (checkSelfPermission("android.permission.READ_TV_LISTINGS") == PackageManager.PERMISSION_GRANTED) {
                 return;
             }
-            if (LocalAdb.getAdbMode(this) == LocalAdb.ADB_MODE_PERSISTENT
-                    || LocalAdb.getAdbMode(this) == LocalAdb.ADB_MODE_WIFI) {
-                LocalAdb.grantVolumeLongPressPermissionIfNeeded(this, () -> {
-                    if (sceneHome != null && Scenes.isScenesLook(this)) {
-                        sceneHome.refreshKeepWatching();
-                    } else {
-                        loadHero();
-                    }
-                });
-                return;
-            }
+
             if (SetupActivity.done(this) && cwEnabled() && !prefs.getBoolean("asked_tv_listings_perm", false)) {
                 prefs.edit().putBoolean("asked_tv_listings_perm", true).apply();
                 requestPermissions(new String[]{"android.permission.READ_TV_LISTINGS"}, 901);
@@ -653,7 +643,7 @@ public class MainActivity extends Activity {
             }
             HomeDashboard.clearImageCaches();
             RecentAppsOverlay.clearCaches();
-            LiquidGlass.clearBakedCaches();
+
             SettingsActivity.clearPrewarmCache();
             CustomMedia.clearTransientCaches();
         }
@@ -688,7 +678,7 @@ public class MainActivity extends Activity {
         if (root != null) {
             root.removeAllViews();
         }
-        LiquidGlass.clearBakedCaches();
+
     }
 
     // ---------------------------------------------------------------- layout
@@ -832,7 +822,7 @@ public class MainActivity extends Activity {
         timeChip.setOrientation(LinearLayout.HORIZONTAL);
         timeChip.setGravity(Gravity.CENTER_VERTICAL);
         timeChip.setPadding(dp(12), 0, dp(14), 0);
-        LiquidGlass chipGlass = new LiquidGlass(btn / 2f, 0x1F000000, glassSource, screenW, screenH, unit).adaptive();
+        MatteSurface chipGlass = new MatteSurface(btn / 2f, 0x1F000000, glassSource, screenW, screenH, unit).adaptive();
         chipGlass.lens = dp(4);
         timeChip.setBackground(chipGlass);
         timeChipView = timeChip;
@@ -845,7 +835,7 @@ public class MainActivity extends Activity {
         classicWeatherButton = new ImageView(this);
         classicWeatherButton.setScaleType(ImageView.ScaleType.CENTER);
         classicWeatherButton.setImageBitmap(Glyphs.get("cloud", dp(19), Color.WHITE));
-        LiquidGlass cwxGlass = new LiquidGlass(btn / 2f, 0x1F000000, glassSource, screenW, screenH, unit).adaptive();
+        MatteSurface cwxGlass = new MatteSurface(btn / 2f, 0x1F000000, glassSource, screenW, screenH, unit).adaptive();
         cwxGlass.lens = dp(4);
         classicWeatherButton.setBackground(cwxGlass);
         classicWeatherButton.setFocusable(true);
@@ -868,7 +858,7 @@ public class MainActivity extends Activity {
         refreshButton = new ImageView(this);
         refreshButton.setScaleType(ImageView.ScaleType.CENTER);
         refreshButton.setImageBitmap(Glyphs.get("refresh", dp(20), Color.WHITE));
-        LiquidGlass rfGlass = new LiquidGlass(btn / 2f, 0x1F000000, glassSource, screenW, screenH, unit).adaptive();
+        MatteSurface rfGlass = new MatteSurface(btn / 2f, 0x1F000000, glassSource, screenW, screenH, unit).adaptive();
         rfGlass.lens = dp(4);
         refreshButton.setBackground(rfGlass);
         refreshButton.setFocusable(true);
@@ -891,7 +881,7 @@ public class MainActivity extends Activity {
         searchButton = new ImageView(this);
         searchButton.setScaleType(ImageView.ScaleType.CENTER);
         searchButton.setImageBitmap(Glyphs.get("search", dp(20), Color.WHITE));
-        LiquidGlass seGlass = new LiquidGlass(btn / 2f, 0x1F000000, glassSource, screenW, screenH, unit).adaptive();
+        MatteSurface seGlass = new MatteSurface(btn / 2f, 0x1F000000, glassSource, screenW, screenH, unit).adaptive();
         seGlass.lens = dp(4);
         searchButton.setBackground(seGlass);
         searchButton.setFocusable(true);
@@ -914,7 +904,7 @@ public class MainActivity extends Activity {
         ccButton = new ImageView(this);
         ccButton.setScaleType(ImageView.ScaleType.CENTER);
         ccButton.setImageBitmap(Glyphs.get("controls", dp(20), Color.WHITE));
-        LiquidGlass ccGlass = new LiquidGlass(btn / 2f, 0x1F000000, glassSource, screenW, screenH, unit).adaptive();
+        MatteSurface ccGlass = new MatteSurface(btn / 2f, 0x1F000000, glassSource, screenW, screenH, unit).adaptive();
         ccGlass.lens = dp(4);
         ccButton.setBackground(ccGlass);
         ccButton.setFocusable(true);
@@ -977,7 +967,7 @@ public class MainActivity extends Activity {
 
         // Weather overview in the top-left corner, over the top shelf; OK opens the forecast.
         weatherCard = new WeatherView(this, false, unit);
-        weatherGlass = new LiquidGlass(dp(WeatherView.COMPACT_H) / 2f, 0x2E000000, glassSource, screenW, screenH, unit).adaptive();
+        weatherGlass = new MatteSurface(dp(WeatherView.COMPACT_H) / 2f, 0x2E000000, glassSource, screenW, screenH, unit).adaptive();
         weatherGlass.lens = dp(6);
         weatherCard.setBackground(weatherGlass);
         weatherCard.setFocusable(true);
@@ -1293,7 +1283,7 @@ public class MainActivity extends Activity {
         }
         if (oldWp != null && oldWp != wp && !oldWp.isRecycled()) oldWp.recycle();
         Bitmap oldBlur = wallBlur;
-        wallBlur = Ui.glassBackdrop(wp, 192, 108);
+        wallBlur = null;
         if (!heroShown || heroBlur == null) glassBg = wallBlur;
         if (oldBlur != null && oldBlur != wallBlur && !oldBlur.isRecycled()) oldBlur.recycle();
         invalidateGlass();
@@ -1645,27 +1635,16 @@ public class MainActivity extends Activity {
     /** Frosted glass dock (tvOS): lush rounded corner radius, translucent fill, sheen and rim. */
     Drawable dockBackground() {
         float dockRad = Math.max(dp(24), radius * 1.65f);
-        LiquidGlass g = new LiquidGlass(dockRad, 0x14FFFFFF, glassSource, screenW, screenH, unit);
+        MatteSurface g = new MatteSurface(dockRad, 0x14FFFFFF, glassSource, screenW, screenH, unit);
         g.lens = dp(12);
         g.rimStrength = 0.28f;
         return g;
     }
 
-    Bitmap grainBitmap;
+
 
     /** Fine monochrome noise, tiled over glass to give it a frosted texture. */
-    Bitmap grain() {
-        if (grainBitmap != null) return grainBitmap;
-        int n = 96;
-        int[] px = new int[n * n];
-        java.util.Random rnd = new java.util.Random(7);
-        for (int i = 0; i < px.length; i++) {
-            int a = rnd.nextInt(14);
-            px[i] = rnd.nextBoolean() ? Color.argb(a, 255, 255, 255) : Color.argb(a, 0, 0, 0);
-        }
-        grainBitmap = Bitmap.createBitmap(px, n, n, Bitmap.Config.ARGB_8888);
-        return grainBitmap;
-    }
+
 
     /**
      * Liquid Glass (iOS/tvOS 26), drawn from what is actually behind the surface: a blurred,
@@ -1673,289 +1652,32 @@ public class MainActivity extends Activity {
      * the edges that magnifies it (lensing, like thick glass); a light tint; and a specular rim
      * that is bright top-left and softer bottom-right. No grain.
      */
-    static class LiquidGlass extends Drawable {
+    /** Opaque matte surface; keeps the original shape and focus state without sampling a backdrop. */
+    static class MatteSurface extends Drawable {
+        interface Backdrop { Bitmap get(); }
         static boolean lowRamMode;
-
-        interface Backdrop {
-            Bitmap get();
-        }
-
         final float r, density;
-        final Backdrop backdrop;
-        final int screenW, screenH;
-        final int baseTint;
-        float lens;
-        float rimStrength = 1f;
-        // Every layer is a single rounded-rect draw (shader-filled), which the GPU does cheaply;
-        // there is no clipping and no off-screen/software rendering at draw time.
-        final Paint body = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
-        final Paint lens1 = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
-        final Paint lens2 = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+        float lens, rimStrength;
         final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
-        final Paint glow = new Paint(Paint.ANTI_ALIAS_FLAG);
-        final Paint rim = new Paint(Paint.ANTI_ALIAS_FLAG);
-        final android.graphics.RectF box = new android.graphics.RectF(), tmp = new android.graphics.RectF();
-        final android.graphics.Matrix m = new android.graphics.Matrix();
-        final int[] loc = new int[2];
-        Bitmap shaderFor;
-        android.graphics.BitmapShader shader1, shader2, shader3;
-
-        LiquidGlass(float r, int tint, Backdrop backdrop, int screenW, int screenH, float density) {
-            this.r = r;
-            this.baseTint = tint;
-            this.backdrop = backdrop;
-            this.screenW = screenW;
-            this.screenH = screenH;
-            this.density = density;
-            fill.setColor(tint);
-            lens1.setStyle(Paint.Style.STROKE);
-            lens2.setStyle(Paint.Style.STROKE);
-            lens1.setAlpha(150);
-            lens2.setAlpha(150);
-            rim.setStyle(Paint.Style.STROKE);
-            rim.setStrokeWidth(1.1f * density);
+        final android.graphics.RectF box = new android.graphics.RectF();
+        final int baseColor;
+        MatteSurface(float r, int tint, Backdrop ignored, int screenW, int screenH, float density) {
+            this.r = r; this.density = density;
+            baseColor = Color.alpha(tint) == 255 ? tint : 0xFF29292D;
+            fill.setColor(baseColor);
         }
-
-        boolean lit, adaptive;
-        int adaptiveTint, minBlack;
-        Bitmap lumFor, matFor;
-        int lumX = Integer.MIN_VALUE, lumY;
-        int matLocX = Integer.MIN_VALUE, matLocY = Integer.MIN_VALUE;
-        float matBoxW = -1f, matBoxH = -1f;
-
-        private static final java.util.Set<LiquidGlass> BAKED_INSTANCES =
-                java.util.Collections.newSetFromMap(new java.util.WeakHashMap<LiquidGlass, Boolean>());
-        private static long lastBakeNs;
-        private Bitmap bakedBmp;
-        private Bitmap bakedFor;
-        private int bakedLocX = Integer.MIN_VALUE, bakedLocY = Integer.MIN_VALUE;
-        private float bakedW = -1f, bakedH = -1f;
-        private boolean bakedLit;
-        private int bakedTint;
-        private int stableDraws;
-
-        static void clearBakedCaches() {
-            synchronized (BAKED_INSTANCES) {
-                for (LiquidGlass lg : BAKED_INSTANCES) {
-                    if (lg != null) lg.releaseBake();
-                }
-                BAKED_INSTANCES.clear();
-            }
+        MatteSurface(float r, int tint, Bitmap ignored, float density) {
+            this(r, tint, null, 0, 0, density);
         }
-
-        void releaseBake() {
-            bakedBmp = null;
-            bakedFor = null;
-            bakedW = -1f;
-            bakedH = -1f;
-            stableDraws = 0;
-        }
-
-        /** Never lighter than this much black: for text-heavy tiles (Control Center). */
-        LiquidGlass darker(int alpha) {
-            minBlack = alpha;
-            if (!lit && (backdrop == null || backdrop.get() == null)) {
-                fill.setColor((alpha << 24) | 0x161822);
-            }
-            return this;
-        }
-        final int[] sample = new int[64];
-
-        /**
-         * Glass for small controls (Liquid Glass "regular"): the tint follows the
-         * brightness behind it \u2014 darker over bright artwork so white text stays legible, a light
-         * frost over dark artwork so the control stays visible.
-         */
-        LiquidGlass adaptive() {
-            adaptive = true;
-            return this;
-        }
-
-        void setLit(boolean lit) {
-            this.lit = lit;
-            fill.setColor(lit ? 0x52FFFFFF : adaptive && adaptiveTint != 0 ? adaptiveTint : baseTint);
-            invalidateSelf();
-        }
-
-        /** Average luminance (0..1) of the backdrop under this surface, from 4x4 samples. */
-        float luminanceBehind(Bitmap b) {
-            float sx = b.getWidth() / (float) screenW, sy = b.getHeight() / (float) screenH;
-            int x0 = Math.max(0, (int) ((loc[0] + box.left) * sx)), y0 = Math.max(0, (int) ((loc[1] + box.top) * sy));
-            int x1 = Math.min(b.getWidth() - 1, (int) ((loc[0] + box.right) * sx)), y1 = Math.min(b.getHeight() - 1, (int) ((loc[1] + box.bottom) * sy));
-            if (x1 < x0 || y1 < y0) return 0.3f;
-            float sum = 0;
-            for (int j = 0; j < 4; j++) {
-                int py = y0 + (y1 - y0) * j / 3;
-                for (int i = 0; i < 4; i++) {
-                    int px = b.getPixel(x0 + (x1 - x0) * i / 3, py);
-                    sum += (0.2126f * Color.red(px) + 0.7152f * Color.green(px) + 0.0722f * Color.blue(px)) / 255f;
-                }
-            }
-            return sum / 16f;
-        }
-
-        static int tintFor(float lum) {
-            if (lum >= 0.45f) {  // bright: darken, up to 36% black
-                int a = Math.round(0x1F + (Math.min(lum, 0.85f) - 0.45f) / 0.4f * (0x5C - 0x1F));
-                return a << 24;
-            }
-            int a = Math.round((0.45f - Math.max(lum, 0.05f)) / 0.4f * 0x24);  // dark: light frost
-            return (a << 24) | 0xFFFFFF;
-        }
-
-        int rimA(int a) {
-            return (Math.round(a * rimStrength) << 24) | 0xFFFFFF;
-        }
-
-        @Override protected void onBoundsChange(Rect b) {
-            box.set(b);
-            matBoxW = -1f;
-            releaseBake();
-            float h = box.height();
-            glow.setShader(new LinearGradient(0, box.top, 0, box.top + h * 0.5f,
-                    0x1FFFFFFF, 0x00FFFFFF, Shader.TileMode.CLAMP));
-            rim.setShader(new LinearGradient(box.left, box.top, box.right, box.bottom,
-                    new int[]{rimA(0xD9), rimA(0x40), rimA(0x14), rimA(0x26), rimA(0x8C)},
-                    new float[]{0f, 0.22f, 0.5f, 0.78f, 1f}, Shader.TileMode.CLAMP));
-            float l = Math.min(lens, Math.min(box.width(), box.height()) / 3f);
-            lens1.setStrokeWidth(l);
-        }
-
-        /** Maps the full-screen backdrop onto this surface's on-screen spot, optionally magnified. */
-        void place(android.graphics.BitmapShader sh, Bitmap b, float zoom) {
-            m.reset();
-            m.setScale(screenW / (float) b.getWidth(), screenH / (float) b.getHeight());
-            m.postTranslate(box.left - loc[0], box.top - loc[1]);
-            if (zoom != 1f) m.postScale(zoom, zoom, box.centerX(), box.centerY());
-            sh.setLocalMatrix(m);
-        }
-
-        @Override public void draw(Canvas c) {
-            Bitmap b = backdrop != null ? backdrop.get() : null;
-            Object cb = getCallback();
-            boolean animatingView = false;
-            if (cb instanceof View) {
-                View vw = (View) cb;
-                vw.getLocationOnScreen(loc);
-                animatingView = (vw.getScaleX() != 1f || vw.getScaleY() != 1f
-                        || vw.getTranslationX() != 0f || vw.getTranslationY() != 0f);
-            }
-            if (bakedBmp != null && !bakedBmp.isRecycled()
-                    && b == bakedFor
-                    && box.width() == bakedW && box.height() == bakedH
-                    && lit == bakedLit && fill.getColor() == bakedTint
-                    && Math.abs(loc[0] - bakedLocX) <= 32 && Math.abs(loc[1] - bakedLocY) <= 32) {
-                c.drawBitmap(bakedBmp, box.left, box.top, null);
-                return;
-            }
-            if (b != null && !b.isRecycled()) {
-                if (b != shaderFor) {
-                    shader1 = new android.graphics.BitmapShader(b, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP);
-                    if (!adaptive && !lowRamMode && lens > 0) {
-                        shader2 = new android.graphics.BitmapShader(b, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP);
-                        lens1.setShader(shader2);
-                    }
-                    body.setShader(shader1);
-                    shaderFor = b;
-                    matFor = null;
-                }
-                if (adaptive && (b != lumFor || Math.abs(loc[0] - lumX) > 32 || Math.abs(loc[1] - lumY) > 32)) {
-                    lumFor = b;
-                    lumX = loc[0];
-                    lumY = loc[1];
-                    int t = tintFor(luminanceBehind(b));
-                    if (minBlack > 0) {
-                        boolean black = (t & 0xFFFFFF) == 0;
-                        t = (black ? Math.max(t >>> 24, minBlack) : minBlack) << 24;
-                    }
-                    if (t != adaptiveTint) {
-                        adaptiveTint = t;
-                        if (!lit) fill.setColor(t);
-                    }
-                }
-                if (b != matFor || loc[0] != matLocX || loc[1] != matLocY
-                        || box.width() != matBoxW || box.height() != matBoxH) {
-                    matFor = b;
-                    matLocX = loc[0];
-                    matLocY = loc[1];
-                    matBoxW = box.width();
-                    matBoxH = box.height();
-                    place(shader1, b, 1f);
-                    if (!adaptive && !lowRamMode && lens > 0 && shader2 != null) {
-                        place(shader2, b, 1.04f);
-                    }
-                }
-            } else if (!lit && minBlack > 0) {
-                fill.setColor((minBlack << 24) | 0x161822);
-            }
-
-            int curTint = fill.getColor();
-            boolean sameState = (b == bakedFor
-                    && loc[0] == bakedLocX && loc[1] == bakedLocY
-                    && box.width() == bakedW && box.height() == bakedH
-                    && lit == bakedLit && curTint == bakedTint);
-            if (sameState) {
-                if (bakedBmp != null && !bakedBmp.isRecycled()) {
-                    c.drawBitmap(bakedBmp, box.left, box.top, null);
-                    return;
-                }
-                if (!lowRamMode && !animatingView && stableDraws >= 1) {
-                    long nowNs = System.nanoTime();
-                    if (nowNs - lastBakeNs >= 14_000_000L) {
-                        int bw = Math.round(box.width());
-                        int bh = Math.round(box.height());
-                        if (bw > 0 && bh > 0 && (long) bw * bh <= 600_000L) {
-                            try {
-                                Bitmap bmp = Bitmap.createBitmap(bw, bh, Bitmap.Config.ARGB_8888);
-                                Canvas bc = new Canvas(bmp);
-                                if (box.left != 0f || box.top != 0f) bc.translate(-box.left, -box.top);
-                                drawLayers(bc, b);
-                                bakedBmp = bmp;
-                                lastBakeNs = nowNs;
-                                synchronized (BAKED_INSTANCES) {
-                                    BAKED_INSTANCES.add(this);
-                                }
-                                c.drawBitmap(bakedBmp, box.left, box.top, null);
-                                return;
-                            } catch (Throwable ignored) {
-                                bakedBmp = null;
-                            }
-                        }
-                    }
-                }
-                stableDraws++;
-            } else {
-                bakedBmp = null;
-                bakedFor = b;
-                bakedLocX = loc[0];
-                bakedLocY = loc[1];
-                bakedW = box.width();
-                bakedH = box.height();
-                bakedLit = lit;
-                bakedTint = curTint;
-                stableDraws = animatingView ? 0 : 1;
-            }
-            drawLayers(c, b);
-        }
-
-        private void drawLayers(Canvas c, Bitmap b) {
-            if (b != null && !b.isRecycled()) {
-                c.drawRoundRect(box, r, r, body);
-                if (!adaptive && !lowRamMode && lens > 0 && shader2 != null) {
-                    float w1 = lens1.getStrokeWidth();
-                    tmp.set(box.left + w1 / 2, box.top + w1 / 2, box.right - w1 / 2, box.bottom - w1 / 2);
-                    c.drawRoundRect(tmp, r - w1 / 2, r - w1 / 2, lens1);
-                }
-            }
-            c.drawRoundRect(box, r, r, fill);
-            c.drawRoundRect(box, r, r, glow);
-            float in = rim.getStrokeWidth() / 2f;
-            c.drawRoundRect(box.left + in, box.top + in, box.right - in, box.bottom - in, r - in, r - in, rim);
-        }
-
-        @Override public void setAlpha(int a) { }
-        @Override public void setColorFilter(android.graphics.ColorFilter cf) { }
+        MatteSurface adaptive() { return this; }
+        MatteSurface darker(int alpha) { fill.setColor(0xFF222226); return this; }
+        void setLit(boolean lit) { fill.setColor(lit ? 0xFF48484C : baseColor); invalidateSelf(); }
+        @Override protected void onBoundsChange(Rect b) { box.set(b); }
+        @Override public void draw(Canvas c) { c.drawRoundRect(box, r, r, fill); }
+        @Override public void setAlpha(int a) { fill.setAlpha(a); invalidateSelf(); }
+        @Override public void setColorFilter(android.graphics.ColorFilter cf) { fill.setColorFilter(cf); }
         @Override public int getOpacity() { return android.graphics.PixelFormat.TRANSLUCENT; }
+        @Override public boolean getPadding(Rect padding) { padding.set(0,0,0,0); return false; }
     }
 
     /**
@@ -1963,88 +1685,13 @@ public class MainActivity extends Activity {
      * at the top, gentle shade at the bottom, and a rim that catches light on the top edge and
      * fades down the sides (no uniform outline).
      */
-    static class FrostedGlass extends Drawable {
-        final float r, density;
-        final int tint;
-        final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
-        final Paint grainPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        final Paint glow = new Paint(Paint.ANTI_ALIAS_FLAG);
-        final Paint shade = new Paint(Paint.ANTI_ALIAS_FLAG);
-        final Paint rim = new Paint(Paint.ANTI_ALIAS_FLAG);
-        final android.graphics.RectF box = new android.graphics.RectF();
-        final android.graphics.Path clip = new android.graphics.Path();
-        /** 1 = full light-catching rim (dock); lower for small controls like the capsule. */
-        float rimStrength = 1f;
 
-        FrostedGlass(float r, int tint, Bitmap grain, float density) {
-            this.r = r;
-            this.tint = tint;
-            this.density = density;
-            fill.setColor(tint);
-            grainPaint.setShader(new android.graphics.BitmapShader(grain, Shader.TileMode.REPEAT, Shader.TileMode.REPEAT));
-            rim.setStyle(Paint.Style.STROKE);
-            rim.setStrokeWidth(1.2f * density);
-        }
-
-        @Override protected void onBoundsChange(Rect b) {
-            box.set(b);
-            clip.reset();
-            clip.addRoundRect(box, r, r, android.graphics.Path.Direction.CW);
-            float h = box.height();
-            glow.setShader(new LinearGradient(0, box.top, 0, box.top + h * 0.45f,
-                    0x24FFFFFF, 0x00FFFFFF, Shader.TileMode.CLAMP));
-            shade.setShader(new LinearGradient(0, box.bottom - h * 0.4f, 0, box.bottom,
-                    0x00000000, 0x1F000000, Shader.TileMode.CLAMP));
-            rim.setShader(new LinearGradient(0, box.top, 0, box.bottom,
-                    new int[]{rimA(0x8C), rimA(0x26), rimA(0x0D), rimA(0x1F)},
-                    new float[]{0f, 0.25f, 0.75f, 1f}, Shader.TileMode.CLAMP));
-        }
-
-        int rimA(int a) {
-            return (Math.round(a * rimStrength) << 24) | 0xFFFFFF;
-        }
-
-        @Override public void draw(Canvas c) {
-            c.save();
-            c.clipPath(clip);
-            c.drawRect(box, fill);
-            c.drawRect(box, grainPaint);
-            c.drawRect(box, glow);
-            c.drawRect(box, shade);
-            c.restore();
-            float inset = rim.getStrokeWidth() / 2f;
-            c.drawRoundRect(box.left + inset, box.top + inset, box.right - inset, box.bottom - inset,
-                    r - inset, r - inset, rim);
-        }
-
-        /** Focused: brighter glass (tvOS lifts and lightens focused glass controls). */
-        void setLit(boolean lit) {
-            fill.setColor(lit ? 0x59FFFFFF : tint);
-            invalidateSelf();
-        }
-
-        @Override public void setAlpha(int a) { }
-        @Override public void setColorFilter(android.graphics.ColorFilter cf) { }
-        @Override public int getOpacity() { return android.graphics.PixelFormat.TRANSLUCENT; }
-
-        @Override public boolean getPadding(Rect padding) {
-            padding.set(0, 0, 0, 0);
-            return false;
-        }
-    }
 
     /** Liquid-glass surface: translucent fill, top sheen and a bright hairline rim. */
     LayerDrawable glassBackground(GradientDrawable fill) {
         fill.setCornerRadius(radius);
-        fill.setColor(0x26FFFFFF);
-        GradientDrawable sheen = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[]{0x38FFFFFF, 0x08FFFFFF, 0x00FFFFFF});
-        sheen.setCornerRadius(radius);
-        GradientDrawable rim = new GradientDrawable();
-        rim.setCornerRadius(radius);
-        rim.setColor(Color.TRANSPARENT);
-        rim.setStroke(Math.max(1, dp(1)), 0x66FFFFFF);
-        return new LayerDrawable(new Drawable[]{fill, sheen, rim});
+        fill.setColor(0xFF29292D);
+        return new LayerDrawable(new Drawable[]{fill});
     }
 
     /** Outline whose corner radius can be changed while animating (radius[0]). */
@@ -2276,7 +1923,7 @@ public class MainActivity extends Activity {
         switcher.setGravity(Gravity.CENTER_VERTICAL);
         int h = dp(30);
         switcher.setPadding(dp(3), 0, dp(3), 0);
-        LiquidGlass g = new LiquidGlass(h / 2f, 0x1F000000, glassSource, screenW, screenH, unit).adaptive();
+        MatteSurface g = new MatteSurface(h / 2f, 0x1F000000, glassSource, screenW, screenH, unit).adaptive();
         g.rimStrength = 0.6f;
         g.lens = dp(5);
         switcher.setBackground(g);
@@ -2525,7 +2172,7 @@ public class MainActivity extends Activity {
         io.execute(() -> {
             Bitmap raw = Suggestions.image(this, it.backdrop, "w1280", Math.min(1280, screenW));
             Bitmap bd = "news".equals(it.type) ? bakeNews(raw) : bakeScrims(raw);
-            Bitmap bdBlur = Ui.glassBackdrop(bd, 160, 90);
+            Bitmap bdBlur = null;
             String logoPath = Suggestions.logoFor(this, it);
             Bitmap logo = logoPath.isEmpty() ? null : Suggestions.image(this, logoPath, "w500", 500);
             handler.post(() -> {
@@ -2973,7 +2620,7 @@ public class MainActivity extends Activity {
     SearchPanel search;
     android.net.ConnectivityManager.NetworkCallback netCallback;
     WeatherView weatherCard;
-    LiquidGlass weatherGlass;
+    MatteSurface weatherGlass;
     int avatarSize;
     FrameLayout pickerLayer;
     BroadcastReceiver wakeReceiver;
@@ -4496,7 +4143,7 @@ public class MainActivity extends Activity {
         FrameLayout layer = new FrameLayout(this);
         layer.setClickable(true);
         layer.setClipChildren(false);
-        boolean blurryBg = ControlPanelOverlay.isBlurryBgMode(this);
+        boolean blurryBg = false;
         if (blurryBg) {
             addBlurredBackdrop(layer, 0x80000000);
         } else {
@@ -4575,7 +4222,7 @@ public class MainActivity extends Activity {
                 boolean square, View.OnClickListener click) {
         boolean circle = title == null;
         float radius = circle ? h / 2f : square ? dp(26) : h / 2f;
-        LiquidGlass glass = new LiquidGlass(radius, 0x24FFFFFF, glassSource, screenW, screenH, unit).adaptive().darker(0x59);
+        MatteSurface glass = new MatteSurface(radius, 0x24FFFFFF, glassSource, screenW, screenH, unit).adaptive().darker(0x59);
         glass.lens = dp(7);
         LinearLayout t = new LinearLayout(this);
         t.setOrientation(square ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL);
@@ -5318,7 +4965,7 @@ public class MainActivity extends Activity {
                 }
             }
             if (tickCount % 15 == 0) AirPlayGuard.check(MainActivity.this, false);
-            LocalAdb.checkAndRepairPermissionsIfNeeded(MainActivity.this, false);
+
             updateNet();
             handler.postDelayed(this, 60 * 1000L);
         }
@@ -5416,7 +5063,7 @@ public class MainActivity extends Activity {
                 rightSide ? Gravity.END : Gravity.START));
 
         WeatherView panel = new WeatherView(this, true, unit);
-        LiquidGlass glass = new LiquidGlass(dp(26), 0x33000000, glassSource, screenW, screenH, unit).adaptive();
+        MatteSurface glass = new MatteSurface(dp(26), 0x33000000, glassSource, screenW, screenH, unit).adaptive();
         glass.lens = dp(7);
         panel.setBackground(glass);
         panel.setFocusable(true);
@@ -5462,32 +5109,9 @@ public class MainActivity extends Activity {
      * a quarter-size snapshot taken once when the overlay opens, then blurred off the GPU path.
      */
     void addBlurredBackdrop(FrameLayout layer, int dim) {
-        ImageView iv = new ImageView(this);
-        iv.setScaleType(ImageView.ScaleType.FIT_XY);
-        boolean bakedDim = false;
-        try {
-            int w = Math.max(1, screenW / 4), h = Math.max(1, screenH / 4);
-            Bitmap snap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
-            Canvas c = new Canvas(snap);
-            c.scale(w / (float) screenW, h / (float) screenH);
-            root.draw(c);
-            Bitmap blurred = Ui.blur(snap, w / 2, h / 2, 4, 3);
-            snap.recycle();
-            if (blurred != null) {
-                new Canvas(blurred).drawColor(dim);
-                iv.setImageBitmap(blurred);
-                bakedDim = true;
-            }
-        } catch (Throwable e) {
-            Bitmap bg = glassSource.get();
-            if (bg != null) iv.setImageBitmap(bg);
-        }
-        layer.addView(iv, match());
-        if (!bakedDim) {
-            View v = new View(this);
-            v.setBackgroundColor(dim);
-            layer.addView(v, match());
-        }
+        View shade = new View(this);
+        shade.setBackgroundColor(dim);
+        layer.addView(shade, match());
     }
 
     /**
@@ -5723,8 +5347,8 @@ public class MainActivity extends Activity {
         if (v == null) return;
         try {
             Drawable bg = v.getBackground();
-            if (bg instanceof LiquidGlass) {
-                ((LiquidGlass) bg).releaseBake();
+            if (bg instanceof MatteSurface) {
+                bg.invalidateSelf();
             }
             if (v instanceof ImageView) {
                 ((ImageView) v).setImageDrawable(null);
@@ -5834,7 +5458,7 @@ public class MainActivity extends Activity {
             plus.setText("+");
             plus.setGravity(Gravity.CENTER);
             plus.setShadowLayer(0, 0, 0, 0);
-            LiquidGlass g = new LiquidGlass(size / 2f, 0x1AFFFFFF, glassSource, screenW, screenH, unit).adaptive();
+            MatteSurface g = new MatteSurface(size / 2f, 0x1AFFFFFF, glassSource, screenW, screenH, unit).adaptive();
             g.lens = dp(7);
             plus.setBackground(g);
             pic = plus;
@@ -6077,7 +5701,7 @@ public class MainActivity extends Activity {
         panel.setOrientation(LinearLayout.VERTICAL);
         panel.setPadding(dp(8), dp(12), dp(8), dp(10));
         // "Regular" Liquid Glass: heavier dimming so the menu text stays legible over anything.
-        LiquidGlass glass = new LiquidGlass(dp(20), 0xB81A1A20, glassSource, screenW, screenH, unit);
+        MatteSurface glass = new MatteSurface(dp(20), 0xB81A1A20, glassSource, screenW, screenH, unit);
         glass.lens = dp(8);
         panel.setBackground(glass);
         panel.setClipChildren(false);

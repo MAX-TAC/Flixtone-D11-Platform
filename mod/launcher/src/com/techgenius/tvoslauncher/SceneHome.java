@@ -150,7 +150,7 @@ final class SceneHome {
         this.sceneView.setOnSceneChangedListener(bg -> {
             if (bg != null && Scenes.isScenesLook(host)) {
                 host.io.execute(() -> {
-                    Bitmap blurred = Ui.glassBackdrop(bg, 192, 108);
+                    Bitmap blurred = null;
                     host.handler.post(() -> {
                         if (blurred != null && Scenes.isScenesLook(host)) {
                             host.glassBg = blurred;
@@ -269,7 +269,7 @@ final class SceneHome {
         whoBar.setGravity(Gravity.CENTER_VERTICAL);
         int pad = dp(3);
         whoBar.setPadding(pad, pad, pad, pad);
-        MainActivity.LiquidGlass whoGlass = new MainActivity.LiquidGlass(
+        MainActivity.MatteSurface whoGlass = new MainActivity.MatteSurface(
                 dp(22), 0x6614161C, host.glassSource, host.screenW, host.screenH, host.unit);
         whoGlass.lens = dp(5);
         whoGlass.rimStrength = 0.45f;
@@ -324,7 +324,7 @@ final class SceneHome {
         weatherBtn = new LinearLayout(host);
         weatherBtn.setOrientation(LinearLayout.HORIZONTAL);
         weatherBtn.setGravity(Gravity.CENTER);
-        MainActivity.LiquidGlass weatherGlass = new MainActivity.LiquidGlass(
+        MainActivity.MatteSurface weatherGlass = new MainActivity.MatteSurface(
                 mSize / 2f, 0x6614161C, host.glassSource, host.screenW, host.screenH, host.unit);
         weatherGlass.lens = dp(5);
         weatherGlass.rimStrength = 0.45f;
@@ -368,7 +368,7 @@ final class SceneHome {
         searchBtn = new LinearLayout(host);
         searchBtn.setOrientation(LinearLayout.HORIZONTAL);
         searchBtn.setGravity(Gravity.CENTER);
-        MainActivity.LiquidGlass searchGlass = new MainActivity.LiquidGlass(
+        MainActivity.MatteSurface searchGlass = new MainActivity.MatteSurface(
                 mSize / 2f, 0x6614161C, host.glassSource, host.screenW, host.screenH, host.unit);
         searchGlass.lens = dp(5);
         searchGlass.rimStrength = 0.45f;
@@ -412,7 +412,7 @@ final class SceneHome {
         moonBtn = new LinearLayout(host);
         moonBtn.setOrientation(LinearLayout.HORIZONTAL);
         moonBtn.setGravity(Gravity.CENTER);
-        MainActivity.LiquidGlass moonGlass = new MainActivity.LiquidGlass(
+        MainActivity.MatteSurface moonGlass = new MainActivity.MatteSurface(
                 mSize / 2f, 0x6614161C, host.glassSource, host.screenW, host.screenH, host.unit);
         moonGlass.lens = dp(5);
         moonGlass.rimStrength = 0.45f;
@@ -1294,7 +1294,7 @@ final class SceneHome {
         card.setClickable(true);
 
         float r = dp(15);
-        MainActivity.LiquidGlass glass = new MainActivity.LiquidGlass(
+        MainActivity.MatteSurface glass = new MainActivity.MatteSurface(
                 r, 0x5C1E141C, host.glassSource, host.screenW, host.screenH, host.unit);
         glass.lens = dp(6);
         glass.rimStrength = 0.42f;
@@ -1416,7 +1416,7 @@ final class SceneHome {
         card.setGravity(Gravity.CENTER_VERTICAL);
         int pad = dp(8);
         card.setPadding(pad, pad, dp(12), pad);
-        MainActivity.LiquidGlass glass = new MainActivity.LiquidGlass(
+        MainActivity.MatteSurface glass = new MainActivity.MatteSurface(
                 dp(15), 0x5C1E141C, host.glassSource, host.screenW, host.screenH, host.unit);
         glass.lens = dp(6);
         glass.rimStrength = 0.42f;
@@ -1610,7 +1610,7 @@ final class SceneHome {
         int padH = dp(13), padV = dp(10);
         dockBox.setPadding(padH, padV, padH, padV);
 
-        MainActivity.LiquidGlass dockGlass = new MainActivity.LiquidGlass(
+        MainActivity.MatteSurface dockGlass = new MainActivity.MatteSurface(
                 dp(23), 0x541E141C, host.glassSource, host.screenW, host.screenH, host.unit);
         dockGlass.lens = dp(10);
         dockGlass.rimStrength = 0.38f;
@@ -2397,7 +2397,7 @@ final class SceneHome {
         card.setOrientation(LinearLayout.VERTICAL);
         card.setClipChildren(true);
         card.setClipToPadding(true);
-        MainActivity.LiquidGlass glass = new MainActivity.LiquidGlass(
+        MainActivity.MatteSurface glass = new MainActivity.MatteSurface(
                 dp(24), 0xB8181A22, host.glassSource, host.screenW, host.screenH, host.unit);
         glass.lens = dp(10);
         glass.rimStrength = 0.45f;
@@ -3362,7 +3362,7 @@ final class SceneHome {
         card.setClipToPadding(true);
         int pad = dp(8);
         card.setPadding(pad, pad, pad, pad);
-        MainActivity.LiquidGlass glass = new MainActivity.LiquidGlass(
+        MainActivity.MatteSurface glass = new MainActivity.MatteSurface(
                 dp(18), 0xBD1C181E, host.glassSource, host.screenW, host.screenH, host.unit);
         glass.lens = dp(7);
         card.setBackground(glass);
@@ -3530,7 +3530,7 @@ final class SceneHome {
         card.setOrientation(LinearLayout.VERTICAL);
         int pad = dp(20);
         card.setPadding(pad, pad, pad, pad);
-        MainActivity.LiquidGlass glass = new MainActivity.LiquidGlass(
+        MainActivity.MatteSurface glass = new MainActivity.MatteSurface(
                 dp(22), 0xB8181820, host.glassSource, host.screenW, host.screenH, host.unit);
         glass.lens = dp(8);
         card.setBackground(glass);

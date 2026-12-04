@@ -1,0 +1,69 @@
+name: Launcher stage 1 — original style
+on:
+  pull_request:
+    paths: ['mod/launcher/**', '.github/workflows/launcher-stage1.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: launcher-stage1-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  original-versus-matte:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Prepare the unmodified upstream snapshot and SDK
+        run: |
+          git fetch --depth=1 origin 80ba4102db363fa570036555b6dccfe25177e033
+          mkdir -p .stage-work/original
+          git archive 80ba4102db363fa570036555b6dccfe25177e033 mod/launcher | tar -x --strip-components=2 -C .stage-work/original
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-34' 'build-tools;36.0.0'
+      - name: Fetch the public AOSP test key and build both APKs
+        run: |
+          key_dir="$RUNNER_TEMP/launcher-stage1-test-key"
+          mkdir -p "$key_dir"
+          base='https://raw.githubusercontent.com/aosp-mirror/platform_build/045a3d6a3e359633a14853a5a5e1e4f2a11cbdae/target/product/security'
+          curl --fail --location "$base/platform.pk8" -o "$key_dir/platform.pk8"
+          curl --fail --location "$base/platform.x509.pem" -o "$key_dir/platform.x509.pem"
+          echo "STAGE1_PLATFORM_KEY=$key_dir/platform.pk8" >> "$GITHUB_ENV"
+          echo "STAGE1_PLATFORM_CERT=$key_dir/platform.x509.pem" >> "$GITHUB_ENV"
+          python3 mod/launcher/build.py --sdk "$ANDROID_HOME" --jdk "$JAVA_HOME" --source .stage-work/original --out .stage-work/baseline-build --key "$key_dir/platform.pk8" --cert "$key_dir/platform.x509.pem"
+          python3 mod/launcher/build.py --sdk "$ANDROID_HOME" --jdk "$JAVA_HOME" --out mod/launcher/build/candidate --key "$key_dir/platform.pk8" --cert "$key_dir/platform.x509.pem"
+          python3 mod/launcher/tests/verify-stage1.py
+      - name: Build the separate instrumentation APK
+        run: bash mod/launcher/tests/android/build-tests.sh
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Run both original and candidate in Android TV 13
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
+        with:
+          api-level: 33
+          target: android-tv
+          arch: x86
+          profile: tv_1080p
+          emulator-options: -no-window -skin 1920x1080 -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: bash mod/launcher/tests/android/run-tests.sh
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: success()
+        with:
+          name: tvos-stage1-candidate
+          path: |
+            mod/launcher/build/candidate/tvos-stage1.apk
+            mod/launcher/build/candidate/build-report.json
+          if-no-files-found: error
+          retention-days: 14
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: tvos-stage1-original-versus-candidate
+          path: |
+            stage1-results/
+            mod/launcher/build/stage1-static-verification.json
+          if-no-files-found: warn
+          retention-days: 14

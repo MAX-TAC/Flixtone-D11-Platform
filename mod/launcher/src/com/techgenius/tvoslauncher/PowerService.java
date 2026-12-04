@@ -39,7 +39,7 @@ public class PowerService extends AccessibilityService {
     private static final Handler handler = new Handler(Looper.getMainLooper());
     private static final Runnable timeout = PowerService::advance;
 
-    // Volume hold repeat state (handles both LocalAdb getevent and Android 9 IR projector repeat/pulses)
+    // Volume hold repeat state for native Android key events and IR projector repeat/pulses
     private AudioManager audioManager;
     private volatile int volDir = 0;
     private volatile long volDownTime = 0L;
@@ -487,7 +487,7 @@ public class PowerService extends AccessibilityService {
                 audioManager = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
                 syncVolumeHoldFix();
                 syncCaffeine(this);
-                LocalAdb.ensureKeepAliveWatchdog(this);
+
                 MediaWatchService.ensureSessionTracking(this);
             } catch (Throwable ignored) {
             }
@@ -497,7 +497,7 @@ public class PowerService extends AccessibilityService {
     @Override
     public boolean onUnbind(Intent intent) {
         unregisterVolumeLongPressListener();
-        stopVolumeWatcher();
+
         stopAudioDumpVolumeWatcher();
         if (instance == this) instance = null;
         return super.onUnbind(intent);
@@ -507,13 +507,11 @@ public class PowerService extends AccessibilityService {
     public void onDestroy() {
         unregisterVolumeLongPressListener();
         unregisterVolumeChangedReceiver();
-        stopVolumeWatcher();
+
         stopAudioDumpVolumeWatcher();
         if (instance == this) instance = null;
         Context appCtx = getApplicationContext();
-        if (LocalAdb.shouldAutoRepairAccessibility(appCtx)) {
-            LocalAdb.scheduleKeepAliveRepair(appCtx, 1000L);
-        }
+
         super.onDestroy();
     }
 
@@ -581,89 +579,27 @@ public class PowerService extends AccessibilityService {
         }
     }
 
-    private void ensureHiddenApiPolicyForBinderDump() {
-        if (LocalAdb.hasWriteSecureSettings(this)) {
-            try {
-                android.content.ContentResolver cr = getContentResolver();
-                Settings.Global.putInt(cr, "hidden_api_policy", 1);
-                Settings.Global.putInt(cr, "hidden_api_policy_p_apps", 1);
-                Settings.Global.putInt(cr, "hidden_api_policy_pre_p_apps", 1);
-            } catch (Throwable ignored) {
-            }
-        }
-    }
+
 
     void syncVolumeHoldFix() {
         volDir = 0;
         handler.removeCallbacks(volRepeatRunnable);
         if (ButtonMapper.isVolumeHoldFixEnabled(this)) {
-            int mode = ButtonMapper.getVolumeHoldFixMode(this);
-            boolean persistentAdbMode = LocalAdb.getAdbMode(this) == LocalAdb.ADB_MODE_PERSISTENT;
-            ensureHiddenApiPolicyForBinderDump();
             registerVolumeChangedReceiver();
-            // On Android 8/9 (API <= 28), MediaSessionManager.setOnVolumeKeyLongPressListener buffers
-            // ACTION_DOWN in MediaSessionService until ACTION_UP when FLAG_REQUEST_FILTER_KEY_EVENTS is set,
-            // which blocks AudioService/VOLUME_CHANGED_ACTION during hold on Xiaomi MiTV-AXS00 & Philips TVs.
-            // Only register it on API >= 29 OR when DUMP + getevent are both unavailable.
-            boolean avoidLongPressApi = Build.VERSION.SDK_INT <= 28
-                    && (LocalAdb.hasDumpPermission(this) || persistentAdbMode);
-            if (avoidLongPressApi) {
-                unregisterVolumeLongPressListener();
-            } else {
-                registerVolumeLongPressListener();
-            }
-            // Only connect to Local ADB in the background when Persistent ADB Mode is selected
-            if (persistentAdbMode && (!LocalAdb.hasDumpPermission(this) || !LocalAdb.hasVolumeLongPressPermission(this))) {
-                LocalAdb.grantVolumeLongPressPermissionIfNeeded(this, () -> {
-                    if (instance == this && ButtonMapper.isVolumeHoldFixEnabled(this)) {
-                        ensureHiddenApiPolicyForBinderDump();
-                        boolean avoidLp = Build.VERSION.SDK_INT <= 28
-                                && (LocalAdb.hasDumpPermission(this)
-                                || LocalAdb.getAdbMode(this) == LocalAdb.ADB_MODE_PERSISTENT);
-                        if (avoidLp) {
-                            unregisterVolumeLongPressListener();
-                        } else {
-                            registerVolumeLongPressListener();
-                        }
-                        startAudioDumpVolumeWatcher();
-                        if (ButtonMapper.getVolumeHoldFixMode(this) == ButtonMapper.VOLUME_FIX_MODE_2
-                                && LocalAdb.hasDumpPermission(this)) {
-                            stopVolumeWatcher();
-                        }
-                    }
-                });
-            }
-            if (mode == ButtonMapper.VOLUME_FIX_MODE_2) {
-                // Mode 2 (HY320 / Projector): AudioService binder dump watcher for both Secure & Persistent modes
-                startAudioDumpVolumeWatcher();
-                if (persistentAdbMode && !LocalAdb.hasDumpPermission(this)) {
-                    startVolumeWatcher();
-                } else {
-                    stopVolumeWatcher();
-                }
-            } else {
-                // Mode 1 (Standard - Default) & Mode 3 (Onn): LocalAdb getevent only in Persistent ADB Mode;
-                // AudioService + VOLUME_CHANGED_ACTION + InputReader dump in Secure / ADB WiFi Mode.
-                if (persistentAdbMode) {
-                    startVolumeWatcher();
-                } else {
-                    stopVolumeWatcher();
-                }
-                startAudioDumpVolumeWatcher();
-            }
+            registerVolumeLongPressListener();
+            startAudioDumpVolumeWatcher();
         } else {
             unregisterVolumeLongPressListener();
             unregisterVolumeChangedReceiver();
-            stopVolumeWatcher();
             stopAudioDumpVolumeWatcher();
         }
     }
 
     private synchronized boolean registerVolumeLongPressListener() {
         if (volLongPressRegistered) return true;
-        if (!LocalAdb.hasVolumeLongPressPermission(this)) return false;
+        if (!AndroidPermissions.hasVolumeLongPressPermission(this)) return false;
         try {
-            if (LocalAdb.hasWriteSecureSettings(this)) {
+            if (AndroidPermissions.hasWriteSecureSettings(this)) {
                 try {
                     android.content.ContentResolver cr = getContentResolver();
                     Settings.Global.putInt(cr, "hidden_api_policy", 1);
@@ -766,44 +702,9 @@ public class PowerService extends AccessibilityService {
         }
     }
 
-    private synchronized void startVolumeWatcher() {
-        if (volWatchActive && volWatchThread != null && volWatchThread.isAlive()) {
-            return;
-        }
-        volWatchActive = true;
-        final Context appCtx = getApplicationContext();
-        volWatchThread = new Thread(() -> {
-            LocalAdb.watchVolumeKeys(
-                    appCtx,
-                    (dir, down, isRepeat) -> {
-                        if (!down && ButtonMapper.getVolumeHoldFixMode(appCtx) == ButtonMapper.VOLUME_FIX_MODE_3) {
-                            volDir = 0;
-                            mode3LastReleaseMs = SystemClock.uptimeMillis();
-                            handler.removeCallbacks(volRepeatRunnable);
-                        }
-                        handler.post(() -> onVolumeKeyState(dir, down, isRepeat));
-                    },
-                    () -> instance == this && volWatchActive
-                            && LocalAdb.getAdbMode(appCtx) == LocalAdb.ADB_MODE_PERSISTENT
-                            && ButtonMapper.isVolumeHoldFixEnabled(appCtx)
-                            && (ButtonMapper.getVolumeHoldFixMode(appCtx) == ButtonMapper.VOLUME_FIX_MODE_1
-                                || ButtonMapper.getVolumeHoldFixMode(appCtx) == ButtonMapper.VOLUME_FIX_MODE_3
-                                || !LocalAdb.hasDumpPermission(appCtx))
-            );
-        }, "vol-hold-watch");
-        volWatchThread.setDaemon(true);
-        volWatchThread.start();
-    }
 
-    private synchronized void stopVolumeWatcher() {
-        volWatchActive = false;
-        volDir = 0;
-        handler.removeCallbacks(volRepeatRunnable);
-        if (volWatchThread != null) {
-            volWatchThread.interrupt();
-            volWatchThread = null;
-        }
-    }
+
+
 
     /**
      * Queries InputManagerService ("input" binder) InputReader state in-process using DUMP permission.
@@ -863,7 +764,7 @@ public class PowerService extends AccessibilityService {
 
     /**
      * Volume Hold Fix Engine using AudioService + InputManagerService Binder dumps:
-     * - Mode 1 (Standard - Default): Active when LocalAdb getevent is NOT connected (Secure Mode).
+     * - Mode 1 (Standard - Default): native Android key handling.
      *   Matches both "Audio event log: volume changes" (Android 9-12) and "Events log: volume changes"
      *   (Android 13-14+), and uses InputManagerService InputReader ("KeyDowns: N keys currently down")
      *   for instant, deterministic key-hold and key-release detection.
@@ -941,7 +842,7 @@ public class PowerService extends AccessibilityService {
                     int mode = ButtonMapper.getVolumeHoldFixMode(appCtx);
                     // In Mode 1 or Mode 3, when Persistent ADB Mode is active and getevent stream is connected, let getevent handle it
                     if ((mode == ButtonMapper.VOLUME_FIX_MODE_1 || mode == ButtonMapper.VOLUME_FIX_MODE_3)
-                            && LocalAdb.volWatchConnected) {
+                            && false) {
                         if (wmKeyIsDown) {
                             wmKeyIsDown = false;
                             volDir = 0;
@@ -954,7 +855,7 @@ public class PowerService extends AccessibilityService {
                         continue;
                     }
                     // Require android.permission.DUMP and interactive screen
-                    if (!LocalAdb.hasDumpPermission(appCtx) || (pm != null && !pm.isInteractive())) {
+                    if (!AndroidPermissions.hasDumpPermission(appCtx) || (pm != null && !pm.isInteractive())) {
                         if (wmKeyIsDown) {
                             wmKeyIsDown = false;
                             volDir = 0;
@@ -1310,9 +1211,9 @@ public class PowerService extends AccessibilityService {
                     || code == KeyEvent.KEYCODE_DPAD_CENTER)) {
             MediaWatchService.pollActiveSessionsImmediate(this);
         }
-        // Fallback when LocalAdb getevent watcher is not connected (all modes)
+        // Native fallback for all volume modes
         int vMode = ButtonMapper.getVolumeHoldFixMode(this);
-        if (!LocalAdb.volWatchConnected
+        if (!false
                 && (code == KeyEvent.KEYCODE_VOLUME_UP || code == KeyEvent.KEYCODE_VOLUME_DOWN)
                 && ButtonMapper.isVolumeHoldFixEnabled(this)
                 && !ButtonMapper.isKeyCustomMapped(this, code)) {
@@ -1512,151 +1413,6 @@ public class PowerService extends AccessibilityService {
             if (r != null) return r;
         }
         return null;
-    }
-
-    static final class PairingScreenScan {
-        String pairCode = "";
-        String pairHost = "";
-        int pairPort = 0;
-        String connectHost = "";
-        int connectPort = 0;
-        boolean isPairingDialog = false;
-    }
-
-    private static final java.util.regex.Pattern P_SIX_DIGITS = java.util.regex.Pattern.compile("^\\d{6}$");
-    private static final java.util.regex.Pattern P_IPV4_PORT = java.util.regex.Pattern.compile(
-            "\\b((?:\\d{1,3}\\.){3}\\d{1,3}):(\\d{4,5})\\b");
-
-    /**
-     * Scans Android Settings' Wireless Debugging screen via AccessibilityNodeInfo (only called while
-     * the ADB WiFi Auto-Pair overlay is active) to read the 6-digit pairing code and IP:Port without
-     * leaving the pairing dialog.
-     */
-    static PairingScreenScan scanWirelessPairingScreen() {
-        PowerService s = instance;
-        if (s == null) return null;
-        // Clear Android's client-side AccessibilityNodeInfo cache before scanning so fragment
-        // transitions inside Android TV Settings (Wireless debugging -> Pair with code) are
-        // read live even without listening to noisy TYPE_WINDOW_CONTENT_CHANGED events.
-        if (Build.VERSION.SDK_INT >= 33) {
-            try { s.clearCache(); } catch (Throwable ignored) { }
-        }
-        PairingScreenScan out = new PairingScreenScan();
-        String selfPkg = s.getPackageName();
-        List<AccessibilityNodeInfo> roots = new ArrayList<>();
-        try {
-            AccessibilityNodeInfo active = s.getRootInActiveWindow();
-            if (active != null) roots.add(active);
-        } catch (Throwable ignored) { }
-        try {
-            if (Build.VERSION.SDK_INT >= 21) {
-                List<android.view.accessibility.AccessibilityWindowInfo> wins = s.getWindows();
-                if (wins != null) {
-                    for (android.view.accessibility.AccessibilityWindowInfo w : wins) {
-                        if (w == null) continue;
-                        try {
-                            AccessibilityNodeInfo r = w.getRoot();
-                            if (r != null) roots.add(r);
-                        } catch (Throwable ignored) { }
-                    }
-                }
-            }
-        } catch (Throwable ignored) { }
-
-        String[] fallbackCode = {""};
-        String[] fallbackHost = {""};
-        int[] fallbackPort = {0};
-        boolean[] sawSettingsPkg = {false};
-
-        for (AccessibilityNodeInfo r : roots) {
-            try {
-                try { r.refresh(); } catch (Throwable ignored) { }
-                CharSequence pkgCs = r.getPackageName();
-                String pkg = pkgCs != null ? pkgCs.toString() : "";
-                if (selfPkg.equals(pkg)) continue;
-                if (pkg.contains("settings") || pkg.contains("systemui")) {
-                    sawSettingsPkg[0] = true;
-                }
-                walkPairingNodes(r, out, fallbackCode, fallbackHost, fallbackPort);
-            } catch (Throwable ignored) {
-            } finally {
-                try { r.recycle(); } catch (Throwable ignored) { }
-            }
-        }
-
-        if (out.pairCode.isEmpty() && !fallbackCode[0].isEmpty()
-                && (out.isPairingDialog || (sawSettingsPkg[0] && (out.pairPort > 0 || fallbackPort[0] > 0)))) {
-            out.pairCode = fallbackCode[0];
-            out.isPairingDialog = true;
-        }
-        if (out.pairPort <= 0 && fallbackPort[0] > 0) {
-            if (out.isPairingDialog || !out.pairCode.isEmpty()) {
-                out.pairHost = fallbackHost[0];
-                out.pairPort = fallbackPort[0];
-            } else if (sawSettingsPkg[0]) {
-                // Main Wireless Debugging screen shows the live Connect IP:Port (e.g. 192.168.1.85:34069)
-                out.connectHost = fallbackHost[0];
-                out.connectPort = fallbackPort[0];
-            }
-        }
-        return out;
-    }
-
-    private static void walkPairingNodes(AccessibilityNodeInfo n, PairingScreenScan out,
-                                         String[] fallbackCode, String[] fallbackHost, int[] fallbackPort) {
-        if (n == null) return;
-        if (Build.VERSION.SDK_INT < 33) {
-            try { n.refresh(); } catch (Throwable ignored) { }
-        }
-        String resId = n.getViewIdResourceName() != null ? n.getViewIdResourceName().toLowerCase() : "";
-        String txt = n.getText() != null ? n.getText().toString().trim() : "";
-        String desc = n.getContentDescription() != null ? n.getContentDescription().toString().trim() : "";
-        String val = !txt.isEmpty() ? txt : desc;
-
-        if (resId.endsWith(":id/pairing_code_title") || resId.contains("pairing_code")) {
-            out.isPairingDialog = true;
-        }
-        if (!val.isEmpty()) {
-            String digitsOnly = val.replace(" ", "").replace("-", "");
-            if (resId.endsWith(":id/pairing_code") && P_SIX_DIGITS.matcher(digitsOnly).matches()) {
-                out.pairCode = digitsOnly;
-                out.isPairingDialog = true;
-            } else if (fallbackCode[0].isEmpty() && P_SIX_DIGITS.matcher(digitsOnly).matches()) {
-                fallbackCode[0] = digitsOnly;
-            }
-
-            java.util.regex.Matcher m = P_IPV4_PORT.matcher(val);
-            if (m.find()) {
-                String h = m.group(1);
-                int p = 0;
-                try { p = Integer.parseInt(m.group(2)); } catch (Throwable ignored) { }
-                if (p >= 1024 && p <= 65535) {
-                    if (resId.endsWith(":id/ip_address_port") || resId.endsWith(":id/ip_addr")
-                            || resId.endsWith(":id/adb_ip_addr")) {
-                        out.pairHost = h;
-                        out.pairPort = p;
-                        out.isPairingDialog = true;
-                    } else if (fallbackPort[0] <= 0) {
-                        fallbackHost[0] = h;
-                        fallbackPort[0] = p;
-                    }
-                }
-            }
-        }
-
-        int count = n.getChildCount();
-        for (int i = 0; i < count; i++) {
-            AccessibilityNodeInfo ch = null;
-            try {
-                ch = n.getChild(i);
-                if (ch != null) walkPairingNodes(ch, out, fallbackCode, fallbackHost, fallbackPort);
-            } catch (Throwable ignored) {
-            } finally {
-                if (ch != null) {
-                    try { ch.recycle(); } catch (Throwable ignored) { }
-                }
-            }
-        }
     }
 
     @Override

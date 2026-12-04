@@ -42,7 +42,7 @@ public class SearchOverlayActivity extends Activity {
     int screenW, screenH;
     float unit;
     Bitmap backdropBlur;
-    MainActivity.LiquidGlass.Backdrop glassSource;
+    MainActivity.MatteSurface.Backdrop glassSource;
     Map<String, MainActivity.AppEntry> apps = new LinkedHashMap<>();
     List<Inputs.Input> inputs = new ArrayList<>();
     SearchPanel search;
@@ -96,12 +96,12 @@ public class SearchOverlayActivity extends Activity {
             if (homeBlur != null && !homeBlur.isRecycled()) backdropBlur = homeBlur;
         }
 
-        boolean blurryMode = ControlPanelOverlay.isBlurryBgMode(this);
+        boolean blurryMode = false;
         if (blurryMode && backdropBlur == null && Build.VERSION.SDK_INT >= 31 && getWindow() != null) {
             try {
-                getWindow().addFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND);
+
                 WindowManager.LayoutParams wlp = getWindow().getAttributes();
-                wlp.setBlurBehindRadius(Math.round(42 * unit));
+
                 getWindow().setAttributes(wlp);
             } catch (Throwable ignored) { }
         }
@@ -266,7 +266,7 @@ public class SearchOverlayActivity extends Activity {
         @Override public int screenW() { return screenW; }
         @Override public int screenH() { return screenH; }
         @Override public float unit() { return unit; }
-        @Override public MainActivity.LiquidGlass.Backdrop glassSource() { return glassSource; }
+        @Override public MainActivity.MatteSurface.Backdrop glassSource() { return glassSource; }
 
         @Override
         public void addBackdrop(FrameLayout layer) {

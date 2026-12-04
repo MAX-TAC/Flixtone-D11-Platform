@@ -1474,7 +1474,7 @@ public final class HomeDashboard {
      */
     public static View buildDashboardView(
             final MainActivity host,
-            final MainActivity.LiquidGlass.Backdrop glassSource,
+            final MainActivity.MatteSurface.Backdrop glassSource,
             int screenW,
             int screenH,
             float unit,
@@ -1488,7 +1488,7 @@ public final class HomeDashboard {
             int screenW,
             int side,
             final List<View> outCards,
-            final MainActivity.LiquidGlass.Backdrop glassSource) {
+            final MainActivity.MatteSurface.Backdrop glassSource) {
         FrameLayout wrap = new FrameLayout(host);
         wrap.setClipChildren(false);
         wrap.setClipToPadding(false);
@@ -1698,7 +1698,7 @@ public final class HomeDashboard {
             }
         };
         float r = dp(host, 15);
-        MainActivity.LiquidGlass glass = new MainActivity.LiquidGlass(
+        MainActivity.MatteSurface glass = new MainActivity.MatteSurface(
                 r, 0x5C1E141C, host.glassSource, host.screenW, host.screenH, host.unit);
         glass.lens = dp(host, 6);
         glass.rimStrength = 0.42f;
@@ -4300,7 +4300,7 @@ public final class HomeDashboard {
         panel.setPadding(dp(host, 24), dp(host, 22), dp(host, 24), dp(host, 22));
         panel.setClipToPadding(false);
         panel.setClickable(true);
-        MainActivity.LiquidGlass glass = new MainActivity.LiquidGlass(
+        MainActivity.MatteSurface glass = new MainActivity.MatteSurface(
                 dp(host, 24), 0xB8181A22, host.glassSource, host.screenW, host.screenH, host.unit);
         glass.lens = dp(host, 10);
         glass.rimStrength = 0.45f;

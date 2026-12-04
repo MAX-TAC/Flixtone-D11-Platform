@@ -142,9 +142,7 @@ public class MediaWatchService extends NotificationListenerService {
         trackedAppCtx = appCtx;
         MAIN_HANDLER.post(() -> {
             try {
-                if (!granted(appCtx) && LocalAdb.hasWriteSecureSettings(appCtx)) {
-                    LocalAdb.repairPermissionsViaSecureSettings(appCtx);
-                }
+
                 if (!granted(appCtx)) return;
 
                 if (instance == null && android.os.Build.VERSION.SDK_INT >= 24) {

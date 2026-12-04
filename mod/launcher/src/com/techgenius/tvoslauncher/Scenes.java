@@ -32,7 +32,7 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * Couch-TV multi-layer background scenes with giant refractive glass clock,
+ * Couch-TV multi-layer background scenes with the original clock fonts and matte numerals,
  * foreground depth cutouts (mountains, volcano, fog hills, rainforest canopy),
  * waterline reflection, date/weather header, and Look & Scenes settings state.
  */
@@ -976,7 +976,7 @@ public final class Scenes {
     public static String clockStyleLabel(Context c) {
         String st = getClockStyle(c);
         if (CLOCK_STYLE_ROUNDED.equals(st)) return I18n.resourceString(c, R.string.text_iphone_rounded);
-        if (CLOCK_STYLE_TALL.equals(st)) return I18n.resourceString(c, R.string.text_tall_glass);
+        if (CLOCK_STYLE_TALL.equals(st)) return I18n.resourceString(c, R.string.stage1_tall_clock);
         return I18n.resourceString(c, R.string.text_iphone_duo);
     }
 
@@ -1102,10 +1102,10 @@ public final class Scenes {
             boolean ownsFg = true;
             Bitmap bg;
             Bitmap fg;
-            Bitmap glassBaked;
-            Bitmap glassWetBaked;
-            BitmapShader glassShader;
-            BitmapShader glassWetShader;
+
+
+
+
             /** Clock uses the same Liquid Glass look as the dock / cards (custom, classic, reddit, folder walls). */
             boolean dockGlass;
             /** Average luminance behind the clock region (0..1). */
@@ -1118,14 +1118,14 @@ public final class Scenes {
             void recycle() {
                 if (ownsBg && bg != null && !bg.isRecycled()) bg.recycle();
                 if (ownsFg && fg != null && !fg.isRecycled()) fg.recycle();
-                if (glassBaked != null && !glassBaked.isRecycled()) glassBaked.recycle();
-                if (glassWetBaked != null && !glassWetBaked.isRecycled()) glassWetBaked.recycle();
+
+
                 bg = null;
                 fg = null;
-                glassBaked = null;
-                glassWetBaked = null;
-                glassShader = null;
-                glassWetShader = null;
+
+
+
+
             }
         }
 
@@ -1452,7 +1452,7 @@ public final class Scenes {
                     ls.bg = loadAssetBitmap(c, ALL[0].bgAsset, 1920, 1080);
                 }
                 ls.fg = CustomMedia.getCustomSceneForeground(c, cSlot, 1920, 1080);
-                bakeLoadedGlassFromBg(ls, false);
+
                 return ls;
             }
             if (REDDIT_WALLPAPER_ID.equals(base)) {
@@ -1468,7 +1468,7 @@ public final class Scenes {
                     ls.ownsBg = true;
                     ls.bg = loadAssetBitmap(c, ALL[0].bgAsset, 1920, 1080);
                 }
-                bakeLoadedGlassFromBg(ls, false);
+
                 return ls;
             }
             if (LOCK_CUSTOM_ID.equals(base)) {
@@ -1481,7 +1481,7 @@ public final class Scenes {
                     ls.ownsBg = true;
                     ls.bg = loadAssetBitmap(c, ALL[0].bgAsset, 1920, 1080);
                 }
-                bakeLoadedGlassFromBg(ls, false);
+
                 return ls;
             }
             if (FOLDER_SHUFFLE_ID.equals(base) || LOCK_FOLDER_SHUFFLE_ID.equals(base)) {
@@ -1496,7 +1496,7 @@ public final class Scenes {
                 if (ls.bg == null) {
                     ls.bg = loadAssetBitmap(c, ALL[0].bgAsset, 1920, 1080);
                 }
-                bakeLoadedGlassFromBg(ls, false);
+
                 return ls;
             }
             Spec spec = byId(base);
@@ -1509,20 +1509,6 @@ public final class Scenes {
             if (spec.fgAsset != null) {
                 ls.fg = loadAssetBitmap(c, spec.fgAsset, 1920, 1080);
             }
-            if (spec.glassAsset != null) {
-                Bitmap rawGlass = loadAssetBitmap(c, spec.glassAsset, 480, 270);
-                if (rawGlass != null) {
-                    ls.glassBaked = bakeGlassTexture(rawGlass, spec.darkClock, false);
-                    ls.glassShader = new BitmapShader(ls.glassBaked, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP);
-                    if (spec.waterSplit) {
-                        ls.glassWetBaked = bakeGlassTexture(rawGlass, false, true);
-                        ls.glassWetShader = new BitmapShader(ls.glassWetBaked, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP);
-                    }
-                    rawGlass.recycle();
-                }
-            } else {
-                bakeLoadedGlassFromBg(ls, spec.darkClock);
-            }
             return ls;
         }
 
@@ -1531,7 +1517,7 @@ public final class Scenes {
             if (classicClockOnlyMode && classicWallBmp != null && !classicWallBmp.isRecycled()) {
                 LoadedScene cls = cache.get("__classic_wall__");
                 int genId = classicWallBmp.getGenerationId();
-                if (cls != null && cls.bg == classicWallBmp && cls.customTs == genId && cls.glassBaked != null) {
+                if (cls != null && cls.bg == classicWallBmp && cls.customTs == genId) {
                     return cls;
                 }
                 if (cls != null) cls.recycle();
@@ -1539,7 +1525,7 @@ public final class Scenes {
                 cls.customTs = genId;
                 cls.ownsBg = false;
                 cls.bg = classicWallBmp;
-                bakeLoadedGlassFromBg(cls, false);
+
                 cache.put("__classic_wall__", cls);
                 return cls;
             }
@@ -1584,7 +1570,7 @@ public final class Scenes {
                         invalidate();
                     });
                 }
-                bakeLoadedGlassFromBg(ls, false);
+
                 cache.put(id, ls);
                 return ls;
             }
@@ -1612,160 +1598,9 @@ public final class Scenes {
             return ls;
         }
 
-        private static void bakeLoadedGlassFromBg(LoadedScene ls, boolean darkClock) {
-            if (ls.bg != null && !ls.bg.isRecycled()) {
-                int w = 480, h = 270;
-                Bitmap cropped = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
-                Canvas cropCv = new Canvas(cropped);
-                int bw = ls.bg.getWidth(), bh = ls.bg.getHeight();
-                float scale = Math.max((float) w / Math.max(1, bw), (float) h / Math.max(1, bh));
-                float sw = w / scale, sh = h / scale;
-                int sx = Math.max(0, Math.round((bw - sw) * 0.5f));
-                int sy = Math.max(0, Math.round((bh - sh) * 0.5f));
-                cropCv.drawBitmap(ls.bg,
-                        new Rect(sx, sy, Math.min(bw, Math.round(sx + sw)), Math.min(bh, Math.round(sy + sh))),
-                        new Rect(0, 0, w, h),
-                        new Paint(Paint.FILTER_BITMAP_FLAG));
 
-                // Sample average luminance of the clock region (upper-middle 10%..55%)
-                float sumLum = 0f;
-                int count = 0;
-                for (int py = h / 10; py < (h * 55) / 100; py += 6) {
-                    for (int px = w / 8; px < (w * 7) / 8; px += 8) {
-                        int c = cropped.getPixel(px, py);
-                        float r = ((c >> 16) & 0xFF) / 255f;
-                        float g = ((c >> 8) & 0xFF) / 255f;
-                        float b = (c & 0xFF) / 255f;
-                        sumLum += (0.2126f * r + 0.7152f * g + 0.0722f * b);
-                        count++;
-                    }
-                }
-                float avgLum = count > 0 ? (sumLum / count) : 0.35f;
 
-                // Deep refractive blur so background colors blend smoothly into the clock digits
-                Bitmap smallBlur = Ui.blur(cropped, 160, 90, 8, 3);
-                Bitmap base = Bitmap.createScaledBitmap(smallBlur != null ? smallBlur : cropped, w, h, true);
-                if (smallBlur != null && smallBlur != base && smallBlur != cropped) smallBlur.recycle();
-                cropped.recycle();
 
-                Bitmap out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
-                Canvas cv = new Canvas(out);
-                ColorMatrix cm = new ColorMatrix();
-                if (darkClock) {
-                    cm.setSaturation(0.95f);
-                    ColorMatrix sc = new ColorMatrix(new float[]{
-                        0.48f, 0, 0, 0, 0,
-                        0, 0.48f, 0, 0, 0,
-                        0, 0, 0.48f, 0, 0,
-                        0, 0, 0, 1f, 0
-                    });
-                    cm.postConcat(sc);
-                } else {
-                    // Dock / card Liquid Glass body: the blurred wallpaper itself with gentle saturation,
-                    // then an adaptive tint exactly like MainActivity.LiquidGlass.tintFor(): darker glass
-                    // over bright artwork, light frost over dark artwork, so digits always stand out.
-                    cm.setSaturation(1.6f);
-                    // Same colour lift as Ui.glassBackdrop() used by the dock and cards
-                    cm.postConcat(new ColorMatrix(new float[]{
-                        1.05f, 0, 0, 0, 14,
-                        0, 1.05f, 0, 0, 14,
-                        0, 0, 1.05f, 0, 14,
-                        0, 0, 0, 1f, 0
-                    }));
-                }
-                Paint p = new Paint(Paint.FILTER_BITMAP_FLAG);
-                p.setColorFilter(new ColorMatrixColorFilter(cm));
-                cv.drawBitmap(base, 0, 0, p);
-                if (base != out) base.recycle();
-
-                if (!darkClock) {
-                    // Exactly MainActivity.LiquidGlass.tintFor(): up to 36% black over bright art,
-                    // a light white frost (max ~14%) over dark art.
-                    int tint;
-                    if (avgLum >= 0.45f) {
-                        int a = Math.round(0x1F + (Math.min(avgLum, 0.85f) - 0.45f) / 0.4f * (0x5C - 0x1F));
-                        tint = Color.argb(a, 0, 0, 0);
-                    } else {
-                        int a = Math.round((0.45f - Math.max(avgLum, 0.05f)) / 0.4f * 0x24);
-                        tint = Color.argb(a, 255, 255, 255);
-                    }
-                    cv.drawColor(tint);
-                    ls.dockGlass = true;
-                    ls.clockLum = avgLum;
-                } else {
-                    // Luminous specular glass sheen while keeping background colors vivid
-                    Paint sheen = new Paint(Paint.ANTI_ALIAS_FLAG);
-                    int[] colors = {
-                        Color.argb(46, 255, 255, 255),
-                        Color.argb(22, 255, 255, 255),
-                        Color.argb(10, 255, 255, 255),
-                        Color.argb(26, 255, 255, 255)
-                    };
-                    sheen.setShader(new LinearGradient(
-                            0, 0, w * 0.45f, h,
-                            colors, new float[]{0f, 0.35f, 0.65f, 1f},
-                            Shader.TileMode.CLAMP));
-                    cv.drawRect(0, 0, w, h, sheen);
-                }
-
-                ls.glassBaked = out;
-                ls.glassShader = new BitmapShader(ls.glassBaked, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP);
-            }
-        }
-
-        private static Bitmap bakeGlassTexture(Bitmap src, boolean darkClock, boolean wetBlur) {
-            int w = 480, h = 270;
-            Bitmap base = Ui.blur(src, w, h, wetBlur ? 4 : 2, 2);
-            Bitmap out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
-            Canvas cv = new Canvas(out);
-
-            ColorMatrix cm = new ColorMatrix();
-            if (darkClock) {
-                // Fog scene: brightness(0.46) saturate(0.9)
-                cm.setSaturation(0.9f);
-                ColorMatrix scale = new ColorMatrix(new float[]{
-                    0.46f, 0, 0, 0, 0,
-                    0, 0.46f, 0, 0, 0,
-                    0, 0, 0.46f, 0, 0,
-                    0, 0, 0, 1f, 0
-                });
-                cm.postConcat(scale);
-            } else {
-                // Standard glass clock: brightness(1.08) saturate(1.25)
-                cm.setSaturation(1.25f);
-                ColorMatrix scale = new ColorMatrix(new float[]{
-                    1.08f, 0, 0, 0, 10,
-                    0, 1.08f, 0, 0, 8,
-                    0, 0, 1.08f, 0, 10,
-                    0, 0, 0, 1f, 0
-                });
-                cm.postConcat(scale);
-            }
-            Paint p = new Paint(Paint.FILTER_BITMAP_FLAG);
-            p.setColorFilter(new ColorMatrixColorFilter(cm));
-            cv.drawBitmap(base, 0, 0, p);
-            if (base != src) base.recycle();
-
-            // Specular diagonal glass sheen (160deg)
-            Paint sheen = new Paint(Paint.ANTI_ALIAS_FLAG);
-            int[] colors = darkClock ? new int[]{
-                Color.argb(65, 255, 255, 255),
-                Color.argb(28, 255, 255, 255),
-                Color.argb(10, 255, 255, 255),
-                Color.argb(25, 255, 255, 255)
-            } : new int[]{
-                Color.argb(68, 255, 255, 255),
-                Color.argb(28, 255, 255, 255),
-                Color.argb(10, 255, 255, 255),
-                Color.argb(26, 255, 255, 255)
-            };
-            sheen.setShader(new LinearGradient(
-                    0, 0, w * 0.45f, h,
-                    colors, new float[]{0f, 0.35f, 0.65f, 1f},
-                    Shader.TileMode.CLAMP));
-            cv.drawRect(0, 0, w, h, sheen);
-            return out;
-        }
 
         private Bitmap.Config frameBitmapConfig() {
             return classicClockOnlyMode ? Bitmap.Config.ARGB_8888 : Bitmap.Config.RGB_565;
@@ -1965,56 +1800,7 @@ public final class Scenes {
                 clockX = sp.leftAlign ? (sp.clockLeftU * u) : ((w - textW) * 0.5f);
             }
 
-            if (ls.glassShader != null && ls.glassBaked != null) {
-                shaderMatrix.reset();
-                shaderMatrix.setScale((float) w / ls.glassBaked.getWidth(), (float) h / ls.glassBaked.getHeight());
-                ls.glassShader.setLocalMatrix(shaderMatrix);
-                clockFillPaint.setShader(ls.glassShader);
-            }
-
             boolean darkClk = !classicClockOnlyMode && sp.darkClock;
-            float topGradY = baselineY - visualCapH;
-            clockFrostPaint.setShader(new LinearGradient(
-                    0, topGradY, 0, baselineY,
-                    darkClk
-                            ? new int[]{Color.argb(38, 255, 255, 255), Color.argb(68, 255, 255, 255), Color.argb(118, 255, 255, 255)}
-                            : new int[]{Color.argb(52, 218, 224, 255), Color.argb(86, 236, 232, 255), Color.argb(138, 255, 242, 252)},
-                    new float[]{0f, 0.52f, 1f},
-                    Shader.TileMode.CLAMP));
-
-            clockStrokePaint.setStrokeWidth(Math.max(1.7f, (isDuo ? 2.1f : 1.2f) * u));
-            clockStrokePaint.setShader(new LinearGradient(
-                    0, topGradY, 0, baselineY,
-                    darkClk
-                            ? new int[]{Color.argb(210, 255, 255, 255), Color.argb(160, 255, 255, 255), Color.argb(230, 255, 255, 255)}
-                            : new int[]{Color.argb(228, 244, 248, 255), Color.argb(185, 232, 236, 255), Color.argb(250, 255, 255, 255)},
-                    new float[]{0f, 0.5f, 1f},
-                    Shader.TileMode.CLAMP));
-            clockShadowPaint.setColor(Color.argb(42, 0, 0, 0));
-
-            if (ls.dockGlass && (classicClockOnlyMode || ls.fg == null)) {
-                // Dock / card Liquid Glass: soft top glow + diagonal specular rim that catches light on
-                // the top-left edge and fades down the sides (same as MainActivity.LiquidGlass).
-                clockFrostPaint.setShader(new LinearGradient(
-                        0, topGradY, 0, topGradY + visualCapH * 0.55f,
-                        Color.argb(0x1F, 255, 255, 255), Color.argb(0, 255, 255, 255),
-                        Shader.TileMode.CLAMP));
-                boolean brightBehind = ls.clockLum >= 0.45f;
-                int k = brightBehind ? 255 : 235;
-                clockStrokePaint.setStrokeWidth(Math.max(1.6f, (isDuo ? 2.0f : 1.6f) * u));
-                clockStrokePaint.setShader(new LinearGradient(
-                        clockX, topGradY, clockX + textW, baselineY,
-                        new int[]{
-                                Color.argb(k, 255, 255, 255),
-                                Color.argb(Math.round(k * 0.55f), 255, 255, 255),
-                                Color.argb(Math.round(k * 0.32f), 255, 255, 255),
-                                Color.argb(Math.round(k * 0.42f), 255, 255, 255),
-                                Color.argb(Math.round(k * 0.85f), 255, 255, 255)},
-                        new float[]{0f, 0.22f, 0.5f, 0.78f, 1f},
-                        Shader.TileMode.CLAMP));
-                clockShadowPaint.setColor(Color.argb(brightBehind ? 34 : 46, 0, 0, 0));
-            }
-
             if (!smallClockMode) {
                 if (!classicClockOnlyMode && sp.waterSplit) {
                     float waterY = h * 0.55f;
@@ -2026,12 +1812,6 @@ public final class Scenes {
 
                     canvas.save();
                     canvas.clipRect(0, waterY, w, h);
-                    if (ls.glassWetShader != null && ls.glassWetBaked != null) {
-                        shaderMatrix.reset();
-                        shaderMatrix.setScale((float) w / ls.glassWetBaked.getWidth(), (float) h / ls.glassWetBaked.getHeight());
-                        ls.glassWetShader.setLocalMatrix(shaderMatrix);
-                        clockWetPaint.setShader(ls.glassWetShader);
-                    }
                     drawStylizedClock(canvas, timeStr, clockX, baselineY, scaleY, rawCapH, clockPx, u,
                             isDuo, isRounded, true, ls, darkClk);
                     canvas.restore();
@@ -2243,123 +2023,11 @@ public final class Scenes {
                                        boolean isDuo, boolean isRounded, boolean wet,
                                        LoadedScene ls, boolean darkClock) {
             TextPaint fillP = wet ? clockWetPaint : clockFillPaint;
+            fillP.setShader(null);
+            fillP.setColor(darkClock ? 0xFF242424 : Color.WHITE);
             int colonIdx = (isDuo || isRounded) ? timeStr.indexOf(':') : -1;
-            boolean isUncoveredBg = classicClockOnlyMode || ls == null || ls.fg == null;
-
-            if (!wet && isUncoveredBg && ls != null && ls.dockGlass) {
-                drawDockGlassClock(canvas, timeStr, startX, baselineY, scaleY, rawCapH, clockPx, u,
-                        isDuo, colonIdx, fillP);
-                return;
-            }
-
-            if (isDuo && colonIdx >= 0) {
-                // iPhone Duo Lock Screen Clock (matching duo.png 12:08):
-                // Bahnschrift Condensed ('wght' 345, 'wdth' 75) unified via Path.Op.UNION, scaled to tall narrow
-                // iOS Duo proportions, with rounded corners and true-circle colon dots.
-                String hrs = timeStr.substring(0, colonIdx);
-                String mins = timeStr.substring(colonIdx + 1);
-                float hrsW = fillP.measureText(hrs) * DUO_SCALE_X;
-                float colonSpace = 20f * u;
-                float colonCx = startX + hrsW + colonSpace * 0.5f;
-                float minsX = startX + hrsW + colonSpace;
-
-                duoClockPath.reset();
-                appendDuoTextPath(fillP, hrs, startX, baselineY, scaleY, duoClockPath);
-                appendDuoTextPath(fillP, mins, minsX, baselineY, scaleY, duoClockPath);
-
-                float visualCapH = rawCapH * scaleY;
-                float dotR = visualCapH * 0.048f;
-                float dotY1 = baselineY - visualCapH * 0.65f;
-                float dotY2 = baselineY - visualCapH * 0.36f;
-                duoClockPath.addCircle(colonCx, dotY1, dotR, android.graphics.Path.Direction.CW);
-                duoClockPath.addCircle(colonCx, dotY2, dotR, android.graphics.Path.Direction.CW);
-
-                if (!wet) {
-                    clockShadowPaint.setAlpha(isUncoveredBg ? 74 : 38);
-                    canvas.save();
-                    canvas.translate(0f, 3f * u);
-                    canvas.drawPath(duoClockPath, clockShadowPaint);
-                    canvas.restore();
-                }
-
-                // 1. Refractive blurred background glass fill inside the numerals & colon dots
-                fillP.setAlpha(wet ? 155 : (isUncoveredBg ? 242 : 215));
-                canvas.drawPath(duoClockPath, fillP);
-
-                // 2. Balanced frosted translucent gradient fill: bright enough to read clearly over any
-                //    custom or classic wallpaper while letting the blurred background colors shine through.
-                clockFrostPaint.setAlpha(wet ? 120 : (isUncoveredBg ? 152 : 235));
-                canvas.drawPath(duoClockPath, clockFrostPaint);
-                if (isUncoveredBg && !wet) {
-                    clockStrokePaint.setStrokeWidth(Math.max(1.4f, 1.55f * u));
-                    clockStrokePaint.setAlpha(150);
-                    canvas.drawPath(duoClockPath, clockStrokePaint);
-                }
-                return;
-            }
-
-            canvas.save();
-            if (scaleY != 1f) {
-                canvas.scale(1f, scaleY, startX, baselineY);
-            }
-
-            if (colonIdx < 0) {
-                // Tall Glass mode
-                if (!wet) {
-                    clockShadowPaint.setAlpha(isUncoveredBg ? 68 : 42);
-                    canvas.drawText(timeStr, startX, baselineY + 4f * u, clockShadowPaint);
-                }
-                fillP.setAlpha(wet ? 158 : 255);
-                canvas.drawText(timeStr, startX, baselineY, fillP);
-                if (isUncoveredBg && !wet) {
-                    clockFrostPaint.setAlpha(120);
-                    canvas.drawText(timeStr, startX, baselineY, clockFrostPaint);
-                }
-                clockStrokePaint.setAlpha(wet ? 60 : (isUncoveredBg ? 145 : 140));
-                canvas.drawText(timeStr, startX, baselineY, clockStrokePaint);
-                canvas.restore();
-                return;
-            }
-
-            String hrs = timeStr.substring(0, colonIdx);
-            String mins = timeStr.substring(colonIdx + 1);
-            float hrsW = fillP.measureText(hrs);
-            float colonSpace = 24f * u;
-            float colonCx = startX + hrsW + colonSpace * 0.5f;
-            float minsX = startX + hrsW + colonSpace;
-
-            float dotR = clockPx * 0.048f;
-            float dotY1 = baselineY - rawCapH * 0.68f;
-            float dotY2 = baselineY - rawCapH * 0.42f;
-
-            // iPhone Rounded Lock Screen Clock
-            if (!wet) {
-                clockShadowPaint.setAlpha(isUncoveredBg ? 70 : 46);
-                canvas.drawText(hrs, startX, baselineY + 3.5f * u, clockShadowPaint);
-                canvas.drawText(mins, minsX, baselineY + 3.5f * u, clockShadowPaint);
-            }
-            fillP.setAlpha(wet ? 158 : 255);
-            canvas.drawText(hrs, startX, baselineY, fillP);
-            canvas.drawText(mins, minsX, baselineY, fillP);
-            canvas.drawCircle(colonCx, dotY1, dotR, fillP);
-            canvas.drawCircle(colonCx, dotY2, dotR, fillP);
-
-            if (isUncoveredBg && !wet) {
-                clockFrostPaint.setAlpha(120);
-                canvas.drawText(hrs, startX, baselineY, clockFrostPaint);
-                canvas.drawText(mins, minsX, baselineY, clockFrostPaint);
-                canvas.drawCircle(colonCx, dotY1, dotR, clockFrostPaint);
-                canvas.drawCircle(colonCx, dotY2, dotR, clockFrostPaint);
-            }
-
-            clockStrokePaint.setStrokeWidth(Math.max(1.5f, 1.5f * u));
-            clockStrokePaint.setAlpha(wet ? 65 : (isUncoveredBg ? 155 : 165));
-            canvas.drawText(hrs, startX, baselineY, clockStrokePaint);
-            canvas.drawText(mins, minsX, baselineY, clockStrokePaint);
-            canvas.drawCircle(colonCx, dotY1, dotR, clockStrokePaint);
-            canvas.drawCircle(colonCx, dotY2, dotR, clockStrokePaint);
-
-            canvas.restore();
+            drawMatteClock(canvas, timeStr, startX, baselineY, scaleY, rawCapH, clockPx, u,
+                    isDuo, colonIdx, fillP);
         }
 
         /**
@@ -2367,7 +2035,7 @@ public final class Scenes {
          * Continue Watching / widget cards: blurred wallpaper body with an adaptive tint, a soft
          * top glow, a diagonal specular rim and a gentle drop shadow for separation.
          */
-        private void drawDockGlassClock(Canvas canvas, String timeStr, float startX, float baselineY,
+        private void drawMatteClock(Canvas canvas, String timeStr, float startX, float baselineY,
                                         float scaleY, float rawCapH, float clockPx, float u,
                                         boolean isDuo, int colonIdx, TextPaint fillP) {
             android.graphics.Path path = new android.graphics.Path();
@@ -2426,13 +2094,6 @@ public final class Scenes {
             fillP.setAlpha(255);
             canvas.drawPath(path, fillP);
 
-            // 3. Top glow
-            clockFrostPaint.setAlpha(255);
-            canvas.drawPath(path, clockFrostPaint);
-
-            // 4. Specular rim
-            clockStrokePaint.setAlpha(255);
-            canvas.drawPath(path, clockStrokePaint);
         }
 
         private void drawCenterCrop(Canvas canvas, Bitmap bmp, int viewW, int viewH) {

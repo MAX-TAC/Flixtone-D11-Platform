@@ -191,11 +191,6 @@ public class SetupActivity extends Activity {
             show(2, -1);
             return;
         }
-        if (index == 5 && permMode != 0) {
-            permMode = 0;
-            show(5, -1);
-            return;
-        }
         if (index > 0) show(index - 1, -1);
         // The first page has nowhere to go back to: setup stays until it is finished.
     }
@@ -209,7 +204,7 @@ public class SetupActivity extends Activity {
     protected void onResume() {
         super.onResume();
         sIsForeground = true;
-        AdbWifi.dismissPairingOverlayIfReturned();
+
         if (index == 5 || index == 6 || index == 7) show(index, 0);
     }
 
@@ -567,7 +562,7 @@ public class SetupActivity extends Activity {
             setBackdrop(scenesMode ? "scenes" : curWall);
             LinearLayout l = list();
             View scenesRow = option(l, I18n.resourceString(SetupActivity.this, R.string.text_night_scenes_6b95bc),
-                    I18n.resourceString(SetupActivity.this, R.string.text_rotating_nature_scenes_with_a_glass_cloc),
+                    I18n.resourceString(SetupActivity.this, R.string.stage1_scene_description),
                     scenesMode, () -> {
                         Scenes.setLook(this, Scenes.LOOK_SCENES);
                         lookSubStep = 1;
@@ -839,92 +834,12 @@ public class SetupActivity extends Activity {
     }
 
     boolean askedLocation;
-    int permMode = 0; // 0 = Choose Usage Mode (3 modes), 1 = Easy ADB Directions, 2 = Manual Setup
 
     void openDefaultHomeSubMenu() {
         show(6, 1);
     }
 
     void homeAndPermissions() {
-        if (permMode == 0) {
-            title(I18n.resourceString(SetupActivity.this, R.string.text_finish_setting_up));
-            TextView s = subtitle(I18n.resourceString(SetupActivity.this, R.string.text_select_a_usage_mode_for_permissions_butt));
-            ((LinearLayout.LayoutParams) s.getLayoutParams()).bottomMargin = u(14);
-            LinearLayout l = scrollableList();
-            option(l, I18n.resourceString(SetupActivity.this, R.string.text_mode_secure_auto_setup_close_adb_recomme),
-                    I18n.resourceString(SetupActivity.this, R.string.text_grants_write_secure_settings_once_to_sel),
-                    false,
-                    () -> {
-                        LocalAdb.setAdbMode(this, LocalAdb.ADB_MODE_SECURE_CLOSE);
-                        proceedToEasyAdbOrDirections();
-                    });
-            option(l, I18n.resourceString(SetupActivity.this, R.string.text_mode_persistent_adb_setup_keep_adb_open),
-                    I18n.resourceString(SetupActivity.this, R.string.text_keeps_network_adb_enabled_for_cleanyourt),
-                    false,
-                    () -> {
-                        LocalAdb.setAdbMode(this, LocalAdb.ADB_MODE_PERSISTENT);
-                        proceedToEasyAdbOrDirections();
-                    });
-            if (AdbWifi.isSupported()) {
-                option(l, I18n.resourceString(SetupActivity.this, R.string.setup_adb_mode_wifi_title),
-                        I18n.resourceString(SetupActivity.this, R.string.setup_adb_mode_wifi_desc),
-                        false,
-                        () -> {
-                            LocalAdb.setAdbMode(this, LocalAdb.ADB_MODE_WIFI);
-                            AdbWifi.showPairingDialog(this, () -> show(5, 0));
-                        });
-            }
-            option(l, I18n.resourceString(SetupActivity.this, R.string.text_mode_manual_setup_without_adb),
-                    I18n.resourceString(SetupActivity.this, R.string.text_grant_permissions_one_by_one_manually_th),
-                    false,
-                    () -> {
-                        permMode = 2;
-                        show(5, 1);
-                    });
-            option(l, I18n.resourceString(SetupActivity.this, R.string.text_continue), null, false, this::next);
-            dots();
-            return;
-        }
-
-        if (permMode == 1) {
-            boolean secureClose = LocalAdb.getAdbMode(this) == LocalAdb.ADB_MODE_SECURE_CLOSE;
-            title(I18n.resourceString(SetupActivity.this, R.string.text_enable_adb_debugging));
-            TextView s = subtitle(I18n.resourceString(this,
-                    secureClose ? R.string.setup_adb_close_steps : R.string.setup_adb_keep_steps));
-            ((LinearLayout.LayoutParams) s.getLayoutParams()).width = u(620);
-            ((LinearLayout.LayoutParams) s.getLayoutParams()).bottomMargin = u(14);
-            LinearLayout l = scrollableList();
-            option(l, I18n.resourceString(SetupActivity.this, R.string.text_open_developer_options_tv_settings),
-                    I18n.resourceString(SetupActivity.this, R.string.text_enable_usb_network_debugging_in_develope),
-                    LocalAdb.isAdbSettingEnabled(this),
-                    () -> {
-                        Intent dev = new Intent(android.provider.Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS);
-                        if (!Suggestions.start(this, dev)) {
-                            Intent about = new Intent(android.provider.Settings.ACTION_DEVICE_INFO_SETTINGS);
-                            if (!Suggestions.start(this, about)) {
-                                Suggestions.start(this, new Intent(android.provider.Settings.ACTION_SETTINGS));
-                            }
-                        }
-                    });
-            option(l, secureClose
-                            ? I18n.resourceString(SetupActivity.this, R.string.text_grant_permissions_close_adb_now)
-                            : I18n.resourceString(SetupActivity.this, R.string.text_grant_permissions_now_keep_adb_open),
-                    secureClose
-                            ? I18n.resourceString(SetupActivity.this, R.string.text_grants_write_secure_settings_closes_port)
-                            : I18n.resourceString(SetupActivity.this, R.string.text_uses_local_adb_to_grant_permissions_and),
-                    false,
-                    this::runEasyAdbGrant);
-            option(l, I18n.resourceString(SetupActivity.this, R.string.text_back_to_usage_mode_selection),
-                    I18n.resourceString(SetupActivity.this, R.string.text_switch_between_secure_auto_setup_persist),
-                    false,
-                    () -> {
-                        permMode = 0;
-                        show(5, -1);
-                    });
-            dots();
-            return;
-        }
-
         // permMode == 2: Manual Setup
         if (!Perms.hasLocation(this) && !askedLocation) {
             askedLocation = true;
@@ -959,10 +874,6 @@ public class SetupActivity extends Activity {
                         Suggestions.start(this, new Intent(android.provider.Settings.ACTION_SETTINGS));
                     }
                 });
-        option(l, I18n.resourceString(SetupActivity.this, R.string.text_back_to_usage_mode_selection), null, false, () -> {
-            permMode = 0;
-            show(5, -1);
-        });
         option(l, I18n.resourceString(SetupActivity.this, R.string.text_continue), null, false, this::next);
         dots();
     }
@@ -976,19 +887,8 @@ public class SetupActivity extends Activity {
         LinearLayout l = scrollableList();
 
         boolean isDef = Perms.isDefaultHome(this);
-        option(l, I18n.resourceString(SetupActivity.this, R.string.text_step_1_set_tvos_launcher_as_default_via),
-                isDef ? I18n.resourceString(SetupActivity.this, R.string.text_active_set_as_default_home_launcher)
-                      : I18n.resourceString(SetupActivity.this, R.string.text_run_role_home_set_home_activity_over_loc),
-                isDef,
-                () -> runAdbTroubleshootStep(this::executeStep1SetDefaultLauncherViaAdb));
-
-        option(l, I18n.resourceString(SetupActivity.this, R.string.text_step_2_disable_system_launchers_google_t),
-                CleanYourTv.getSystemLaunchersSummary(this),
-                !Perms.hasEnabledStockLauncher(this),
-                () -> runAdbTroubleshootStep(() -> CleanYourTv.showDisableSystemLaunchersDialog(this, () -> show(index, 0))));
-
         boolean homeFixOn = ButtonMapper.isHomeFixEnabled(this);
-        option(l, I18n.resourceString(SetupActivity.this, R.string.text_step_3_fix_home_button_via_accessibility),
+        option(l, I18n.resourceString(SetupActivity.this, R.string.text_enable_home_button_fix_accessibility_rem),
                 homeFixOn
                         ? I18n.resourceString(SetupActivity.this, R.string.text_on_pressing_home_launches_tvos_launcher)
                         : I18n.resourceString(SetupActivity.this, R.string.text_off_tap_to_enable_home_button_remap),
@@ -997,17 +897,12 @@ public class SetupActivity extends Activity {
                     boolean next = !ButtonMapper.isHomeFixEnabled(this);
                     ButtonMapper.setHomeFixEnabled(this, next);
                     if (next && !ButtonMapper.isServiceEnabled(this)) {
-                        if (!LocalAdb.hasWriteSecureSettings(this) || !LocalAdb.repairPermissionsViaSecureSettings(this)) {
-                            Intent acc = Perms.accessibilityScreen(this);
-                            if (acc != null) {
-                                Suggestions.start(this, acc);
-                            }
-                        }
+
                     }
                     show(index, 0);
                 });
 
-        option(l, I18n.resourceString(SetupActivity.this, R.string.text_step_4_open_android_system_home_settings),
+        option(l, I18n.resourceString(SetupActivity.this, R.string.text_open_android_default_home_settings),
                 I18n.resourceString(SetupActivity.this, R.string.text_open_system_selector_if_supported_by_tv),
                 false,
                 () -> Perms.openSystemHomeSettingsUi(this));
@@ -1019,138 +914,18 @@ public class SetupActivity extends Activity {
         dots();
     }
 
-    private void executeStep1SetDefaultLauncherViaAdb() {
-        android.app.AlertDialog progress = new android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle(I18n.resourceString(SetupActivity.this, R.string.text_setting_default_launcher))
-                .setMessage(I18n.resourceString(SetupActivity.this, R.string.text_setting_role_home_and_default_home_activ))
-                .setCancelable(false)
-                .create();
-        progress.show();
-        LocalAdb.setDefaultLauncherViaAdb(this, (success, msg) -> runOnUiThread(() -> {
-            if (isFinishing()) return;
-            try {
-                progress.dismiss();
-            } catch (Throwable ignored) {
-            }
-            // Refresh current page without skipping so the user can proceed to the next step on this page
-            show(index, 0);
-            android.widget.Toast.makeText(this,
-                    success
-                            ? I18n.resourceString(SetupActivity.this, R.string.text_step_1_complete_default_home_launcher_se)
-                            : I18n.resourceString(SetupActivity.this, R.string.text_could_not_connect_to_adb_enable_usb_netw),
-                    android.widget.Toast.LENGTH_LONG).show();
-        }));
-    }
+
 
     /**
      * If the user selected Secure ADB Mode on the previous page (or ADB is currently off),
      * prompts them that ADB mode is required for this troubleshooting step and lets them
      * either Enable ADB Now or Skip This Step.
      */
-    private void runAdbTroubleshootStep(Runnable stepAction) {
-        boolean secureModeSelected = LocalAdb.getAdbMode(this) == LocalAdb.ADB_MODE_SECURE_CLOSE;
-        boolean adbOff = !LocalAdb.isAdbSettingEnabled(this) && !LocalAdb.portReachable;
-        if (secureModeSelected || adbOff) {
-            new android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                    .setTitle(I18n.resourceString(SetupActivity.this, R.string.text_adb_mode_required))
-                    .setMessage(I18n.resourceString(SetupActivity.this, R.string.text_you_need_the_adb_mode_enabled_for_this_t))
-                    .setPositiveButton(I18n.resourceString(SetupActivity.this, R.string.text_enable_adb_now), (d, w) -> {
-                        LocalAdb.setAdbMode(this, LocalAdb.ADB_MODE_PERSISTENT);
-                        android.app.AlertDialog progress = new android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                                .setTitle(I18n.resourceString(SetupActivity.this, R.string.text_enabling_adb))
-                                .setMessage(I18n.resourceString(SetupActivity.this, R.string.text_turning_on_adb_debugging_for_this_troubl))
-                                .setCancelable(false)
-                                .create();
-                        progress.show();
-                        LocalAdb.enableAdbPort(this, (success, msg) -> runOnUiThread(() -> {
-                            if (isFinishing()) return;
-                            try {
-                                progress.dismiss();
-                            } catch (Throwable ignored) {
-                            }
-                            show(index, 0);
-                            if (success || LocalAdb.isAdbSettingEnabled(this) || LocalAdb.portReachable) {
-                                stepAction.run();
-                            } else {
-                                new android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                                        .setTitle(I18n.resourceString(SetupActivity.this, R.string.text_turn_on_adb_debugging))
-                                        .setMessage(I18n.resourceString(SetupActivity.this, R.string.text_please_enable_usb_debugging_network_debu))
-                                        .setPositiveButton(I18n.resourceString(SetupActivity.this, R.string.text_open_developer_options), (d2, w2) -> {
-                                            Intent dev = new Intent(android.provider.Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS);
-                                            if (!Suggestions.start(this, dev)) {
-                                                Intent about = new Intent(android.provider.Settings.ACTION_DEVICE_INFO_SETTINGS);
-                                                if (!Suggestions.start(this, about)) {
-                                                    Suggestions.start(this, new Intent(android.provider.Settings.ACTION_SETTINGS));
-                                                }
-                                            }
-                                        })
-                                        .setNegativeButton(I18n.resourceString(SetupActivity.this, R.string.text_skip_this_step), null)
-                                        .show();
-                            }
-                        }));
-                    })
-                    .setNegativeButton(I18n.resourceString(SetupActivity.this, R.string.text_skip_this_step), null)
-                    .show();
-            return;
-        }
-        stepAction.run();
-    }
 
-    private void proceedToEasyAdbOrDirections() {
-        if (!LocalAdb.isAdbSettingEnabled(this)) {
-            permMode = 1;
-            show(5, 1);
-        } else {
-            runEasyAdbGrant();
-        }
-    }
 
-    private void runEasyAdbGrant() {
-        final boolean closeAfter = LocalAdb.getAdbMode(this) == LocalAdb.ADB_MODE_SECURE_CLOSE;
-        android.app.AlertDialog progress = new android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle(closeAfter
-                        ? I18n.resourceString(SetupActivity.this, R.string.text_secure_setup_adb)
-                        : I18n.resourceString(SetupActivity.this, R.string.text_persistent_adb_setup))
-                .setMessage(I18n.resourceString(SetupActivity.this, R.string.text_granting_permissions_via_local_adb_if_an))
-                .setCancelable(false)
-                .create();
-        progress.show();
 
-        LocalAdb.grantAllPermissions(this, closeAfter, (success, msg) -> runOnUiThread(() -> {
-            if (isFinishing()) return;
-            try {
-                progress.dismiss();
-            } catch (Exception ignored) {
-            }
-            if (success) {
-                if (closeAfter) {
-                    new android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                            .setTitle(I18n.resourceString(SetupActivity.this, R.string.text_permissions_granted_adb_closed))
-                            .setMessage(I18n.resourceString(SetupActivity.this, R.string.message_write_secure_settings_and_all_launcher_permissio))
-                            .setPositiveButton(I18n.resourceString(SetupActivity.this, R.string.text_continue), (d, w) -> next())
-                            .setOnCancelListener(d -> next())
-                            .show();
-                } else {
-                    android.widget.Toast.makeText(this,
-                            I18n.resourceString(SetupActivity.this, R.string.text_all_permissions_granted_automatically),
-                            android.widget.Toast.LENGTH_SHORT).show();
-                    next();
-                }
-            } else {
-                permMode = 1;
-                show(5, 0);
-                new android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                        .setTitle(I18n.resourceString(SetupActivity.this, R.string.text_adb_debugging_needed))
-                        .setMessage(I18n.resourceString(SetupActivity.this, R.string.text_could_not_connect_to_local_adb_on_port_5_1f7e75))
-                        .setPositiveButton(I18n.resourceString(SetupActivity.this, R.string.text_ok), null)
-                        .setNeutralButton(I18n.resourceString(SetupActivity.this, R.string.text_manual_setup), (d, w) -> {
-                            permMode = 2;
-                            show(5, 1);
-                        })
-                        .show();
-            }
-        }));
-    }
+
+
 
     /** Step right after permissions: let the user add remote buttons and assign 1x, 2x, 3x tap actions. */
     void buttonMapperSetup() {

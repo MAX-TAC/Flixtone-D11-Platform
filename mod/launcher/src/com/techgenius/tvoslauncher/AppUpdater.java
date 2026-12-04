@@ -424,11 +424,6 @@ public final class AppUpdater {
         }
 
         String cur = getCurrentVersion(activity);
-        int adbMode = LocalAdb.getAdbMode(activity);
-        boolean adbOn = (adbMode == LocalAdb.ADB_MODE_PERSISTENT || adbMode == LocalAdb.ADB_MODE_WIFI)
-                ? (LocalAdb.isPaired(activity) || LocalAdb.portReachable || LocalAdb.isAdbSettingEnabled(activity))
-                : (LocalAdb.isPaired(activity) && LocalAdb.portReachable);
-
         android.app.Dialog dlg = new android.app.Dialog(activity);
         dlg.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE);
         if (dlg.getWindow() != null) {
@@ -456,9 +451,7 @@ public final class AppUpdater {
         card.addView(titleTv);
 
         android.widget.TextView msgTv = new android.widget.TextView(activity);
-        String modeNote = adbOn
-                ? I18n.resourceString(activity, R.string.text_adb_is_active_selecting_install_will_dow)
-                : I18n.resourceString(activity, R.string.text_adb_is_turned_off_secure_mode_selecting);
+        String modeNote = I18n.resourceString(activity, R.string.stage1_update_install_hint);
         msgTv.setText(I18n.resourceString(activity, R.string.message_update_available_details,
                 cur, latestVersion, modeNote));
         msgTv.setTextColor(0xCCFFFFFF);
@@ -790,36 +783,12 @@ public final class AppUpdater {
                 }
                 prefs(appCtx).edit().remove(KEY_INCOMPATIBLE_VER).apply();
 
-                // 1. If Persistent ADB Mode or ADB WiFi Mode is selected (or classic ADB is paired & open), install automatically via LocalAdb
-                int adbMode = LocalAdb.getAdbMode(appCtx);
-                boolean adbPaired = LocalAdb.isPaired(appCtx);
-                boolean useAdbInstall = false;
-                if (adbMode == LocalAdb.ADB_MODE_PERSISTENT || adbMode == LocalAdb.ADB_MODE_WIFI) {
-                    useAdbInstall = adbPaired || LocalAdb.isAdbSettingEnabled(appCtx);
-                } else if (adbPaired) {
-                    useAdbInstall = LocalAdb.isAdbPortCurrentlyOpen(appCtx);
-                }
-
-                LocalAdb.AdbInstallResult adbFailure = null;
-                if (useAdbInstall) {
-                    MAIN.post(() -> Toast.makeText(appCtx,
-                            I18n.resourceString(appCtx, R.string.message_update_installing_adb, version),
-                            Toast.LENGTH_LONG).show());
-                    LocalAdb.AdbInstallResult adbRes = LocalAdb.installApkViaAdbDetailed(appCtx, apkFile);
-                    if (adbRes.success) {
-                        downloading = false;
-                        if (onUiRefresh != null) MAIN.post(onUiRefresh);
-                        return;
-                    }
-                    adbFailure = adbRes;
-                }
-
                 // 2. If ADB is disabled (Secure Mode) or ADB install failed, launch the manual install fallback flow
                 downloading = false;
                 if (onUiRefresh != null) MAIN.post(onUiRefresh);
-                final LocalAdb.AdbInstallResult finalAdbFailure = adbFailure;
+
                 final String displayVer = cleanVer.isEmpty() ? version : cleanVer;
-                MAIN.post(() -> startManualInstallFallback(activity, apkFile, displayVer, finalAdbFailure));
+                MAIN.post(() -> startManualInstallFallback(activity, apkFile, displayVer));
             } catch (Throwable t) {
                 downloading = false;
                 if (onUiRefresh != null) MAIN.post(onUiRefresh);
@@ -864,30 +833,12 @@ public final class AppUpdater {
         return p;
     }
 
-    private static String formatAdbFailureMessage(Context c, LocalAdb.AdbInstallResult fail) {
-        if (fail == null) return "";
-        if (LocalAdb.AdbInstallResult.CODE_PORT_CLOSED.equals(fail.code)) {
-            return I18n.resourceString(c, R.string.update_adb_fail_port_closed);
-        }
-        if (LocalAdb.AdbInstallResult.CODE_AUTH_REQUIRED.equals(fail.code)) {
-            return I18n.resourceString(c, R.string.update_adb_fail_auth_required);
-        }
-        if (LocalAdb.AdbInstallResult.CODE_WIFI_UNAVAILABLE.equals(fail.code)) {
-            return I18n.resourceString(c, R.string.update_adb_fail_wifi_unavailable);
-        }
-        if (LocalAdb.AdbInstallResult.CODE_BLOCKED.equals(fail.code)) {
-            return I18n.resourceString(c, R.string.update_adb_fail_blocked,
-                    fail.detail.isEmpty() ? "INSTALL_FAILED_USER_RESTRICTED" : fail.detail);
-        }
-        return I18n.resourceString(c, R.string.update_adb_fail_generic,
-                fail.detail.isEmpty() ? "ADB error" : fail.detail);
-    }
+
 
     private static void startManualInstallFallback(
             Activity activity,
             File apkFile,
-            String version,
-            LocalAdb.AdbInstallResult adbFailure) {
+            String version) {
         Activity host = activity;
         if (host == null || host.isFinishing() || host.isDestroyed()) {
             Activity fallbackAct = MainActivity.activeInstance;
@@ -902,14 +853,10 @@ public final class AppUpdater {
         sessionFallbackTriggered = false;
 
         boolean canInstall = canRequestPackageInstallsSafe(targetActivity);
-        showManualInstallDialog(targetActivity, apkFile, version, adbFailure, canInstall);
+        showManualInstallDialog(targetActivity, apkFile, version, canInstall);
 
         if (canInstall) {
-            if (adbFailure != null) {
-                Toast.makeText(targetActivity,
-                        I18n.resourceString(targetActivity, R.string.text_adb_install_failed_opening_package_insta),
-                        Toast.LENGTH_SHORT).show();
-            }
+
             // Auto-launch the system installer on top of the fallback dialog so zero extra clicks are needed
             // when the TV's installer works normally, while keeping the dialog underneath if it cancels or fails.
             MAIN.postDelayed(() -> {
@@ -924,7 +871,6 @@ public final class AppUpdater {
             Activity activity,
             File apkFile,
             String version,
-            LocalAdb.AdbInstallResult adbFailure,
             boolean initialCanInstall) {
         if (activity == null || activity.isFinishing()) return;
         try {
@@ -957,9 +903,7 @@ public final class AppUpdater {
         card.setBackground(cardBg);
 
         android.widget.TextView titleTv = new android.widget.TextView(activity);
-        titleTv.setText(adbFailure != null
-                ? I18n.resourceString(activity, R.string.update_adb_failed_title, version)
-                : I18n.resourceString(activity, R.string.update_manual_title, version));
+        titleTv.setText(I18n.resourceString(activity, R.string.update_manual_title, version));
         titleTv.setTextColor(0xFFFFFFFF);
         titleTv.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 20);
         titleTv.setTypeface(android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.BOLD));
@@ -1003,9 +947,7 @@ public final class AppUpdater {
         final Runnable refreshContent = () -> {
             boolean canInst = canRequestPackageInstallsSafe(activity);
             StringBuilder body = new StringBuilder();
-            if (adbFailure != null) {
-                body.append(formatAdbFailureMessage(activity, adbFailure)).append("\n\n");
-            }
+
             if (!canInst) {
                 body.append(I18n.resourceString(activity, R.string.update_manual_perm_needed)).append("\n\n");
             }

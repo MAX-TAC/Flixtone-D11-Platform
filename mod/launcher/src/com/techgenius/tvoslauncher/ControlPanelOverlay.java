@@ -137,78 +137,11 @@ public final class ControlPanelOverlay {
         void onResult(android.graphics.Bitmap blurred);
     }
 
-    private static android.graphics.Bitmap getOverlayGlassBitmap(Context svcCtx, int screenW, int screenH) {
-        try {
-            if (MainActivity.activeInstance != null
-                    && MainActivity.activeInstance.resumed
-                    && MainActivity.activeInstance.root != null) {
-                int w = Math.max(1, screenW / 4), h = Math.max(1, screenH / 4);
-                android.graphics.Bitmap snap = android.graphics.Bitmap.createBitmap(
-                        w, h, android.graphics.Bitmap.Config.ARGB_8888);
-                android.graphics.Canvas cv = new android.graphics.Canvas(snap);
-                cv.scale(w / (float) screenW, h / (float) screenH);
-                MainActivity.activeInstance.root.draw(cv);
-                android.graphics.Bitmap blurred = Ui.blur(snap, w / 2, h / 2, 4, 3);
-                snap.recycle();
-                if (blurred != null) return blurred;
-            }
-        } catch (Throwable ignored) {
-        }
-        return null;
-    }
+    private static android.graphics.Bitmap getOverlayGlassBitmap(Context c, int screenW, int screenH) { return null; }
 
     private static void captureLiveScreenBlurAsync(
-            android.accessibilityservice.AccessibilityService svc,
-            final int screenW,
-            final int screenH,
-            final LiveBlurCallback cb) {
-        if (android.os.Build.VERSION.SDK_INT < 30 || svc == null) {
-            cb.onResult(null);
-            return;
-        }
-        try {
-            svc.takeScreenshot(
-                    android.view.Display.DEFAULT_DISPLAY,
-                    SCREENSHOT_EXEC,
-                    new android.accessibilityservice.AccessibilityService.TakeScreenshotCallback() {
-                        @Override
-                        public void onSuccess(android.accessibilityservice.AccessibilityService.ScreenshotResult res) {
-                            android.graphics.Bitmap blurred = null;
-                            try {
-                                android.hardware.HardwareBuffer hb = res.getHardwareBuffer();
-                                if (hb != null) {
-                                    android.graphics.Bitmap hwBmp = android.graphics.Bitmap.wrapHardwareBuffer(
-                                            hb, res.getColorSpace());
-                                    hb.close();
-                                    if (hwBmp != null) {
-                                        int w = Math.max(1, screenW / 4);
-                                        int h = Math.max(1, screenH / 4);
-                                        android.graphics.Bitmap sw = hwBmp.copy(
-                                                android.graphics.Bitmap.Config.ARGB_8888, false);
-                                        hwBmp.recycle();
-                                        if (sw != null) {
-                                            android.graphics.Bitmap scaled = android.graphics.Bitmap.createScaledBitmap(
-                                                    sw, w, h, true);
-                                            if (scaled != sw) sw.recycle();
-                                            blurred = Ui.blur(scaled, w / 2, h / 2, 4, 3);
-                                            scaled.recycle();
-                                        }
-                                    }
-                                }
-                            } catch (Throwable ignored) {
-                            }
-                            final android.graphics.Bitmap finalBlurred = blurred;
-                            MAIN.post(() -> cb.onResult(finalBlurred));
-                        }
-
-                        @Override
-                        public void onFailure(int errorCode) {
-                            MAIN.post(() -> cb.onResult(null));
-                        }
-                    });
-        } catch (Throwable t) {
-            cb.onResult(null);
-        }
+            android.accessibilityservice.AccessibilityService svc, int screenW, int screenH, LiveBlurCallback cb) {
+        cb.onResult(null);
     }
 
     private static void showWindowOverlay(Context svcCtx) {
@@ -227,7 +160,7 @@ public final class ControlPanelOverlay {
         Point screen = Ui.screen(svcCtx);
         int screenW = screen.x, screenH = screen.y;
         float unit = Ui.unit(svcCtx);
-        boolean blurryMode = isBlurryBgMode(svcCtx);
+        boolean blurryMode = false;
 
         FrameLayout layer = new FrameLayout(svcCtx) {
             @Override
@@ -272,7 +205,7 @@ public final class ControlPanelOverlay {
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         } else if (blurryMode) {
             // Live video stays playing behind; a soft scrim toward the panel keeps tiles legible.
-            // FLAG_BLUR_BEHIND (below) additionally blurs the live video on devices that support it.
+
             blurBg = null;
             View shade = new View(svcCtx);
             shade.setBackground(new GradientDrawable(
@@ -288,7 +221,7 @@ public final class ControlPanelOverlay {
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         }
 
-        MainActivity.LiquidGlass.Backdrop overlayBackdrop = () -> {
+        MainActivity.MatteSurface.Backdrop overlayBackdrop = () -> {
             if (MainActivity.activeInstance != null
                     && MainActivity.activeInstance.resumed
                     && MainActivity.activeInstance.glassSource != null
@@ -328,7 +261,7 @@ public final class ControlPanelOverlay {
         int flags = WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN
                 | WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH;
         if (blurryMode && android.os.Build.VERSION.SDK_INT >= 31) {
-            flags |= WindowManager.LayoutParams.FLAG_BLUR_BEHIND;
+
         }
         WindowManager.LayoutParams wlp = new WindowManager.LayoutParams(
                 WindowManager.LayoutParams.MATCH_PARENT,
@@ -339,7 +272,7 @@ public final class ControlPanelOverlay {
         wlp.gravity = Gravity.TOP | Gravity.END;
         if (blurryMode && android.os.Build.VERSION.SDK_INT >= 31) {
             try {
-                wlp.setBlurBehindRadius(dp(unit, 48));
+
             } catch (Throwable ignored) {}
         }
 
@@ -428,11 +361,11 @@ public final class ControlPanelOverlay {
             Context c,
             float radius,
             float unit,
-            MainActivity.LiquidGlass.Backdrop glassSource,
+            MainActivity.MatteSurface.Backdrop glassSource,
             int screenW,
             int screenH) {
-        MainActivity.LiquidGlass.Backdrop bgSrc = glassSource != null ? glassSource : () -> null;
-        MainActivity.LiquidGlass glass = new MainActivity.LiquidGlass(
+        MainActivity.MatteSurface.Backdrop bgSrc = glassSource != null ? glassSource : () -> null;
+        MainActivity.MatteSurface glass = new MainActivity.MatteSurface(
                 radius, 0x24FFFFFF, bgSrc, screenW, screenH, unit).adaptive().darker(0x59);
         glass.lens = dp(unit, 7);
         return glass;
@@ -447,7 +380,7 @@ public final class ControlPanelOverlay {
             int screenW,
             int screenH,
             float unit,
-            MainActivity.LiquidGlass.Backdrop glassSource,
+            MainActivity.MatteSurface.Backdrop glassSource,
             List<View> outCells,
             Runnable onInputs,
             Runnable onButtonMapper,
@@ -613,7 +546,7 @@ public final class ControlPanelOverlay {
             final float unit,
             int screenW,
             int screenH,
-            MainActivity.LiquidGlass.Backdrop glassSource) {
+            MainActivity.MatteSurface.Backdrop glassSource) {
 
         float radius = dp(unit, 18);
         final android.graphics.drawable.Drawable idleBg =
@@ -829,7 +762,7 @@ public final class ControlPanelOverlay {
         final WeatherView panel = new WeatherView(hostCtx, true, u);
         GradientDrawable glass = new GradientDrawable(
                 GradientDrawable.Orientation.TOP_BOTTOM,
-                isBlurryBgMode(hostCtx)
+                false
                         ? new int[]{0xEA222634, 0xDE161924}
                         : new int[]{0x9412141E, 0x800E1018});
         glass.setCornerRadius(dp(u, 26));
@@ -850,8 +783,8 @@ public final class ControlPanelOverlay {
                 : WindowManager.LayoutParams.TYPE_APPLICATION_PANEL;
         int flags = WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN
                 | WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH;
-        if (isBlurryBgMode(hostCtx) && android.os.Build.VERSION.SDK_INT >= 31) {
-            flags |= WindowManager.LayoutParams.FLAG_BLUR_BEHIND;
+        if (false && android.os.Build.VERSION.SDK_INT >= 31) {
+
         }
         WindowManager.LayoutParams wlp = new WindowManager.LayoutParams(
                 WindowManager.LayoutParams.MATCH_PARENT,
@@ -859,8 +792,8 @@ public final class ControlPanelOverlay {
                 winType,
                 flags,
                 PixelFormat.TRANSLUCENT);
-        if (isBlurryBgMode(hostCtx) && android.os.Build.VERSION.SDK_INT >= 31) {
-            try { wlp.setBlurBehindRadius(dp(u, 36)); } catch (Throwable ignored) {}
+        if (false && android.os.Build.VERSION.SDK_INT >= 31) {
+            try {  } catch (Throwable ignored) {}
         }
         try {
             wm.addView(layer, wlp);
@@ -891,7 +824,7 @@ public final class ControlPanelOverlay {
             float unit,
             int screenW,
             int screenH,
-            MainActivity.LiquidGlass.Backdrop glassSource,
+            MainActivity.MatteSurface.Backdrop glassSource,
             String glyph,
             String title,
             Status status,
@@ -1308,7 +1241,7 @@ public final class ControlPanelOverlay {
             float unit,
             int screenW,
             int screenH,
-            MainActivity.LiquidGlass.Backdrop glassSource) {
+            MainActivity.MatteSurface.Backdrop glassSource) {
 
         float radius = h / 2f;
         final android.graphics.drawable.Drawable idleBg =
@@ -1527,7 +1460,7 @@ public final class ControlPanelOverlay {
 
         List<String> targetList = new ArrayList<>(targets);
         if (!targetList.isEmpty()) {
-            LocalAdb.forceStopPackagesAsync(c, targetList);
+
         }
         // Keep Recent Apps completely in sync with cleaned apps (preserving protected foreground app)
         RecentAppsOverlay.markPackagesCleaned(c, targets, protectedFgPkg);
@@ -1642,36 +1575,18 @@ public final class ControlPanelOverlay {
     public static final String POWER_MODE_NATIVE_MENU = "native_menu";
     public static final String POWER_MODE_CUSTOM = "custom";
 
-    public static final String BG_MODE_BLURRY = "blur";
-    public static final String BG_MODE_TRANSPARENT = "transparent";
 
-    public static String getBgMode(Context c) {
-        if (c == null) return BG_MODE_BLURRY;
-        String m = cpPrefs(c).getString("cp_bg_mode", BG_MODE_BLURRY);
-        return BG_MODE_TRANSPARENT.equals(m) ? BG_MODE_TRANSPARENT : BG_MODE_BLURRY;
-    }
 
-    public static void setBgMode(Context c, String mode) {
-        if (c == null) return;
-        cpPrefs(c).edit().putString("cp_bg_mode",
-                BG_MODE_TRANSPARENT.equals(mode) ? BG_MODE_TRANSPARENT : BG_MODE_BLURRY).apply();
-    }
 
-    public static String cycleBgMode(Context c) {
-        String next = isBlurryBgMode(c) ? BG_MODE_TRANSPARENT : BG_MODE_BLURRY;
-        setBgMode(c, next);
-        return next;
-    }
 
-    public static boolean isBlurryBgMode(Context c) {
-        return BG_MODE_BLURRY.equals(getBgMode(c));
-    }
 
-    public static String getBgModeLabel(Context c) {
-        return isBlurryBgMode(c)
-                ? I18n.resourceString(c, R.string.text_cp_bg_blurry)
-                : I18n.resourceString(c, R.string.text_cp_bg_transparent);
-    }
+
+
+
+
+
+
+
 
     public static final String ITEM_WIFI = "wifi";
     public static final String ITEM_BLUETOOTH = "bluetooth";
@@ -1866,9 +1781,7 @@ public final class ControlPanelOverlay {
             }
         } catch (Exception e) {
             // Unexported OEM activity fallback via local ADB if paired
-            if (LocalAdb.startActivityViaAdbAsync(c, pkg, cls)) {
-                return true;
-            }
+
         }
         return false;
     }
@@ -1940,7 +1853,7 @@ public final class ControlPanelOverlay {
                 return super.dispatchKeyEvent(ev);
             }
         };
-        backdrop.setBackgroundColor(isBlurryBgMode(svc) ? 0x66000000 : 0x33000000);
+        backdrop.setBackgroundColor(false ? 0x66000000 : 0x33000000);
         backdrop.setClickable(true);
         backdrop.setOnClickListener(v -> closeSheet.run());
         rootRef[0] = backdrop;
@@ -1953,7 +1866,7 @@ public final class ControlPanelOverlay {
         card.setPadding(pad, pad, pad, pad);
         GradientDrawable sbg = new GradientDrawable(
                 GradientDrawable.Orientation.TOP_BOTTOM,
-                isBlurryBgMode(svc)
+                false
                         ? new int[]{0xED242028, 0xE61A171E}
                         : new int[]{0xC81C181E, 0xB816141A});
         sbg.setCornerRadius(dp(u, 18));
@@ -2032,8 +1945,8 @@ public final class ControlPanelOverlay {
         backdrop.addView(card, slp);
 
         int flags = WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN;
-        if (isBlurryBgMode(svc) && android.os.Build.VERSION.SDK_INT >= 31) {
-            flags |= WindowManager.LayoutParams.FLAG_BLUR_BEHIND;
+        if (false && android.os.Build.VERSION.SDK_INT >= 31) {
+
         }
         WindowManager.LayoutParams wlp = new WindowManager.LayoutParams(
                 WindowManager.LayoutParams.MATCH_PARENT,
@@ -2041,8 +1954,8 @@ public final class ControlPanelOverlay {
                 WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
                 flags,
                 PixelFormat.TRANSLUCENT);
-        if (isBlurryBgMode(svc) && android.os.Build.VERSION.SDK_INT >= 31) {
-            try { wlp.setBlurBehindRadius(dp(u, 32)); } catch (Throwable ignored) {}
+        if (false && android.os.Build.VERSION.SDK_INT >= 31) {
+            try {  } catch (Throwable ignored) {}
         }
         wm.addView(backdrop, wlp);
         backdrop.setAlpha(0f);
@@ -2152,7 +2065,7 @@ public final class ControlPanelOverlay {
         if (validBlur == null
                 && PowerService.instance != null
                 && android.os.Build.VERSION.SDK_INT >= 30
-                && isBlurryBgMode(c)
+                && false
                 && !isMediaPlaying(c)) {
             Point sz = Ui.screen(PowerService.instance);
             final boolean[] launched = {false};
@@ -2312,7 +2225,7 @@ public final class ControlPanelOverlay {
         title.setText(I18n.resourceString(hostCtx, R.string.text_inputs));
         panel.addView(title, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(u, 20)));
 
-        MainActivity.LiquidGlass.Backdrop glassSrc = (isBlurryBgMode(hostCtx)
+        MainActivity.MatteSurface.Backdrop glassSrc = (false
                 && MainActivity.activeInstance != null
                 && MainActivity.activeInstance.resumed)
                 ? MainActivity.activeInstance.glassSource
@@ -2349,8 +2262,8 @@ public final class ControlPanelOverlay {
                 : WindowManager.LayoutParams.TYPE_APPLICATION_PANEL;
         int flags = WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN
                 | WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH;
-        if (isBlurryBgMode(hostCtx) && android.os.Build.VERSION.SDK_INT >= 31) {
-            flags |= WindowManager.LayoutParams.FLAG_BLUR_BEHIND;
+        if (false && android.os.Build.VERSION.SDK_INT >= 31) {
+
         }
         WindowManager.LayoutParams wlp = new WindowManager.LayoutParams(
                 WindowManager.LayoutParams.MATCH_PARENT,
@@ -2358,8 +2271,8 @@ public final class ControlPanelOverlay {
                 winType,
                 flags,
                 PixelFormat.TRANSLUCENT);
-        if (isBlurryBgMode(hostCtx) && android.os.Build.VERSION.SDK_INT >= 31) {
-            try { wlp.setBlurBehindRadius(dp(u, 28)); } catch (Throwable ignored) {}
+        if (false && android.os.Build.VERSION.SDK_INT >= 31) {
+            try {  } catch (Throwable ignored) {}
         }
         try {
             wm.addView(layer, wlp);
@@ -2539,9 +2452,7 @@ public final class ControlPanelOverlay {
             if (PowerService.showPowerDialog()) {
                 return;
             }
-            if (LocalAdb.sendLongPressKeyEventViaAdbAsync(appCtx, KeyEvent.KEYCODE_POWER)) {
-                return;
-            }
+
             Toast.makeText(appCtx,
                     I18n.resourceString(appCtx, R.string.text_enable_accessibility_service_in_settings),
                     Toast.LENGTH_LONG).show();

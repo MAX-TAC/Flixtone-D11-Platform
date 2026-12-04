@@ -949,7 +949,7 @@ final class WatchPopup {
         bar.setClipToPadding(false);
         int pad = dp(3);
         bar.setPadding(pad, pad, pad, pad);
-        MainActivity.LiquidGlass glass = new MainActivity.LiquidGlass(
+        MainActivity.MatteSurface glass = new MainActivity.MatteSurface(
                 dp(16), 0x6614161C, host.glassSource, host.screenW, host.screenH, host.unit);
         glass.lens = dp(5);
         glass.rimStrength = 0.45f;
@@ -1118,7 +1118,7 @@ final class WatchPopup {
         box.setOrientation(LinearLayout.VERTICAL);
         box.setPadding(dp(12), dp(10), dp(14), dp(10));
         float r = dp(15);
-        MainActivity.LiquidGlass glass = new MainActivity.LiquidGlass(
+        MainActivity.MatteSurface glass = new MainActivity.MatteSurface(
                 r, 0x5C1E141C, host.glassSource, host.screenW, host.screenH, host.unit);
         glass.lens = dp(6);
         glass.rimStrength = 0.42f;

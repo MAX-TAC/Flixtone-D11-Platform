@@ -1700,4 +1700,9 @@
     <string name="widget_cleanup_tap_clean">"Press OK to clean memory"</string>
     <string name="widget_cleanup_title">"Memory Cleanup"</string>
     <string name="widget_cleanup_used_of">"%1$s / %2$s"</string>
+    <string name="permission_screen_unavailable">This TV does not provide a settings screen for this permission. Open app info to check the available permissions.</string>
+    <string name="stage1_scene_description">Rotating nature scenes with a large clock</string>
+    <string name="stage1_tall_clock">Tall</string>
+    <string name="stage1_update_install_hint">The update opens in Android’s package installer.</string>
+    <string name="stage1_volume_mode3">Mode 3 — Onn TV Box (fast release stop)</string>
 </resources>

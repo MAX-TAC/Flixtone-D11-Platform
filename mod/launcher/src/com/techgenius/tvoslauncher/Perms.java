@@ -74,10 +74,7 @@ final class Perms {
             MediaWatchService.ensureSessionTracking(a);
             return;
         }
-        if (LocalAdb.hasWriteSecureSettings(a) && LocalAdb.repairPermissionsViaSecureSettings(a) && hasListener(a)) {
-            MediaWatchService.ensureSessionTracking(a);
-            return;
-        }
+
         if (Build.VERSION.SDK_INT >= 30) {
             Intent detail = new Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS)
                     .putExtra(Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME, listener(a).flattenToString());
@@ -85,8 +82,7 @@ final class Perms {
         }
         if (tryStart(a, new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))) return;
         if (tryStart(a, new Intent("android.settings.NOTIFICATION_POLICY_ACCESS_SETTINGS"))) return;
-        lastResort(a, I18n.resourceString(a, R.string.text_continue_watching_do_not_disturb),
-                "adb shell cmd notification allow_listener com.techgenius.tvoslauncher/com.techgenius.tvoslauncher.MediaWatchService");
+        lastResort(a, I18n.resourceString(a, R.string.text_continue_watching_do_not_disturb));
     }
 
     /** Starts a system screen if the TV really has it (many TVs map settings actions to empty stubs). */
@@ -260,74 +256,9 @@ final class Perms {
      */
     static void requestDefaultHome(Activity a) {
         if (a == null) return;
-        // If inside SettingsActivity or SetupActivity, open the native Default Home setup sub-menu
-        if (a instanceof SettingsActivity) {
-            ((SettingsActivity) a).openDefaultHomeSubMenu();
-            return;
-        }
-        if (a instanceof SetupActivity) {
-            ((SetupActivity) a).openDefaultHomeSubMenu();
-            return;
-        }
-
-        String[] items = {
-            I18n.resourceString(a, R.string.text_set_default_via_local_adb_recommended),
-            I18n.resourceString(a, R.string.text_disable_stock_tv_launchers_tcl_philips_g),
-            I18n.resourceString(a, R.string.text_enable_home_button_fix_accessibility_rem),
-            I18n.resourceString(a, R.string.text_open_android_default_home_settings)
-        };
-
-        new AlertDialog.Builder(a, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle(I18n.resourceString(a, R.string.text_set_default_home_launcher))
-                .setItems(items, (d, which) -> {
-                    switch (which) {
-                        case 0:
-                            LocalAdb.setDefaultLauncherViaAdb(a, (ok, msg) -> a.runOnUiThread(() -> {
-                                if (a.isFinishing()) return;
-                                if (ok) {
-                                    android.widget.Toast.makeText(a,
-                                            I18n.resourceString(a, R.string.text_default_home_launcher_set_via_adb),
-                                            android.widget.Toast.LENGTH_SHORT).show();
-                                    if (hasEnabledStockLauncher(a)) {
-                                        CleanYourTv.showDisableSystemLaunchersDialog(a, null);
-                                    }
-                                } else {
-                                    lastResort(a, I18n.resourceString(a, R.string.text_home_screen),
-                                            "adb shell cmd role add-role-holder --user 0 android.app.role.HOME com.techgenius.tvoslauncher\n"
-                                            + "adb shell cmd package set-home-activity com.techgenius.tvoslauncher/.MainActivity\n"
-                                            + "adb shell pm disable-user --user 0 com.google.android.tvlauncher");
-                                }
-                            }));
-                            break;
-                        case 1:
-                            CleanYourTv.showDisableSystemLaunchersDialog(a, null);
-                            break;
-                        case 2:
-                            ButtonMapper.setHomeFixEnabled(a, true);
-                            if (!ButtonMapper.isServiceEnabled(a)) {
-                                if (LocalAdb.hasWriteSecureSettings(a) && LocalAdb.repairPermissionsViaSecureSettings(a)) {
-                                    android.widget.Toast.makeText(a,
-                                            I18n.resourceString(a, R.string.text_home_button_fix_accessibility_enabled),
-                                            android.widget.Toast.LENGTH_SHORT).show();
-                                    return;
-                                }
-                                Intent acc = accessibilityScreen(a);
-                                if (acc != null && tryStart(a, acc)) {
-                                    return;
-                                }
-                                LocalAdb.grantAllPermissions(a, null);
-                            }
-                            android.widget.Toast.makeText(a,
-                                    I18n.resourceString(a, R.string.text_home_button_fix_enabled_d7a9be),
-                                    android.widget.Toast.LENGTH_SHORT).show();
-                            break;
-                        case 3:
-                            openSystemHomeSettingsUi(a);
-                            break;
-                    }
-                })
-                .setNegativeButton(I18n.resourceString(a, R.string.text_cancel), null)
-                .show();
+        if (a instanceof SettingsActivity) { ((SettingsActivity)a).openDefaultHomeSubMenu(); return; }
+        if (a instanceof SetupActivity) { ((SetupActivity)a).openDefaultHomeSubMenu(); return; }
+        openSystemHomeSettingsUi(a);
     }
 
     static void openSystemHomeSettingsUi(Activity a) {
@@ -353,10 +284,10 @@ final class Perms {
     }
 
     /** Only when the TV has no screen for it: explain plainly, with the command for whoever installs the TV. */
-    private static void lastResort(Activity a, String what, String cmd) {
+    private static void lastResort(Activity a, String what) {
         new AlertDialog.Builder(a, android.R.style.Theme_DeviceDefault_Dialog_Alert)
                 .setTitle(what)
-                .setMessage(I18n.resourceString(a, R.string.text_this_tv_s_settings_have_no_switch_for_th) + cmd)
+                .setMessage(I18n.resourceString(a, R.string.permission_screen_unavailable))
                 .setPositiveButton(I18n.resourceString(a, R.string.text_ok), null)
                 .setNeutralButton(I18n.resourceString(a, R.string.text_app_info_3cd62b), (d, w) -> tryStart(a, new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
                         Uri.parse("package:" + a.getPackageName()))))

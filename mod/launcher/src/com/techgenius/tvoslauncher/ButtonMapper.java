@@ -1092,10 +1092,7 @@ public final class ButtonMapper {
             } catch (Throwable ignored) {
             }
             if (!sent) {
-                if (LocalAdb.portReachable && LocalAdb.isPaired(appCtx)) {
-                    LocalAdb.sendKeyEventViaAdbAsync(appCtx, keyCode);
-                    return;
-                }
+
                 // Non-ADB fallback for Settings / TV Input / Search keycodes
                 MAIN.post(() -> {
                     try {

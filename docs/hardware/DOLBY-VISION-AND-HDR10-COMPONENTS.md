@@ -322,3 +322,30 @@ adb shell dumpsys SurfaceFlinger | grep -a "HWC Support"       # hdr10=true hlg=
 userspace лицензий (`audio-ipauth`). Как источник лицензии — **тоже нет**: `hashkey.sign` подписан и
 проверяется в TEE; перенос = обход лицензирования и провал проверки. Практически значимый шаг — проверка логов
 на нашем экземпляре (8.5), а не поиск другой прошивки.
+
+---
+
+## 9. Проверка на живом проекторе (2026-12-04, ADB по Wi-Fi, только чтение)
+
+Подробный лог: [DEVICE-CHECK-2026-12-04.md](DEVICE-CHECK-2026-12-04.md).
+
+- Прошивка RUIOS.8054.1.0.0, gitrev d71834f… — та же, что в разборе.
+- /vendor/tvcertificate/hashkey.sign: **306 байт**, sha256 222e03a8… — совпадает с офлайн-образом;
+  раздел 	vcertificate = /dev/block/mmcblk0p4 (ext4, rw).
+- midaemon работает (PID 176, маркер запуска 11.084 s), mtk_efuse загружен (refcount 5).
+- **BTF устройства** (/sys/kernel/btf/mtk_efuse, 7056 Б) подтвердил структуру ядра:
+  Stru_K_HASHKEY_info 323 байта: +0x000 _au8_BinData (306), +0x132 _u8_hashkey_init_result,
+  +0x133 _au8_IpCtrl (16) — побитовое совпадение с дизассемблированием.
+- HWC Support: hdr10plus=false hdr10=true hlg=true dv=false, HdrCapabilities=[2,3] — как и раньше.
+- В dmesg (29.5 с) DV-тракт реально пытается инициализироваться и падает:
+  KDrv_XC_Debug_GetDVVersion: dolby capability not obtained yet,
+  Enable Dolby global dimming failed, DoVi_SetDarkDetailMode Fail, Enable Dolby dark detail failed.
+  Это подтверждает: код DV есть, блокировка — на уровне capability/лицензии.
+- Аудио: Unknown IP Security=ADV_NONE or ADVFUNC=DAP_EN not supported — продвинутые лицензируемые
+  аудио-IP на экземпляре тоже не разрешены (общая картина «licensed IP не включены»).
+- Runtime-опрос битов 0x76/0x2B напрямую невозможен: kptr_restrict=2, /proc/kcore нет,
+  /proc/<pid>/mem закрыт, вывод midaemon уходит на ttyS0. Для точного ответа нужен пробник
+  (call MApi_IPAUTH_CheckHashkey(0x76/0x2B) из libdrvIPAUTH.so) — read-запрос через /proc/efuse,
+  либо включение efuse-debug + перезагрузка. Оба варианта не выполнялись без согласия.
+- Вывод не изменился: **DV и HDR10+ не лицензированы** (биты 0x76/0x2B = 0); HDR10/HLG работают;
+  прошивка/донор этого не исправят.

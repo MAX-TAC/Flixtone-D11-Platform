@@ -196,3 +196,12 @@ adb shell su 0 /data/local/tmp/dvprobe
 ```
 
 **Требуется root** (`/dev/mik!video` — `crw-rw---- system:system`).
+
+---
+
+## Уточнения и продолжение (2026-12-04)
+
+- Новый сводный отчёт по DV и HDR10: [DOLBY-VISION-AND-HDR10-COMPONENTS.md](DOLBY-VISION-AND-HDR10-COMPONENTS.md).
+- Уточнение по заглушкам: 0x01-заливка только у `DOLBY.bin` (18 944 Б, он же в `HDR_BIN/5.0.0.0` и `/vendor/firmware`). Файлы `HDR_BIN/1.4.2/dolby.bin` и `1.5.1/dolby.bin` (658 362 Б) и `1.6.1.1/dolby.bin` (14 235 Б) содержат реальные данные — прежняя формулировка «заглушки в 1.4.2, 1.5.1, 1.6.1.1, 5.0.0.0» неточна.
+- Дополнительное доказательство отсутствия драйвера: `mtk_xcalg3pty.ko` экспортирует `MApi_DV_Init`, но ни один модуль прошивки его не импортирует; `KDrv_XC_RegisterDVInterface` импортируется только самим `mtk_xcalg3pty`. То есть вырезан именно модуль-драйвер, а не алгоритм DV.
+- HDR10 **не** затронут: `HWC Support: ... hdr10=true hlg=true dv=false hdr10plus=false`, `HdrCapabilities=[2,3]`; весь тракт HDR10 (kdrv_alg/mik/tch_vision + tvconfig/HDR + pq) на месте.

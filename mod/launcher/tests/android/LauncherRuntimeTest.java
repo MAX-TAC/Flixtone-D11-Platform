@@ -44,10 +44,9 @@ public final class LauncherRuntimeTest extends Instrumentation implements Applic
             app.registerActivityLifecycleCallbacks(this);
             // Connect before launching: screenshots and global remote keys use the same automation session.
             getUiAutomation();
-            // am instrument force-stops its target. Open once inside the new process before
-            // testing implicit HOME, otherwise Android TV can exclude that stopped package.
-            if(!scenario.equals("open"))runOnMainSync(()->target.startActivity(new Intent().setClassName(target.getPackageName(),target.getPackageName()+".MainActivity").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)));
-            Intent entry=scenario.equals("open")?target.getPackageManager().getLaunchIntentForPackage(target.getPackageName()):new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME);
+            // Open through Android's standard launcher entry. The HOME scenario below
+            // then tests five real global HOME keys with our package selected by the host.
+            Intent entry=target.getPackageManager().getLaunchIntentForPackage(target.getPackageName());
             if(entry==null)throw new AssertionError("Installer has no standard launch intent");
             runOnMainSync(()->target.startActivity(entry.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)));
             String expected=scenario.equals("setup")?".SetupActivity":".MainActivity";

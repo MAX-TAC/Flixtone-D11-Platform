@@ -87,6 +87,8 @@ public final class Stage1Runtime extends Instrumentation implements Application.
                 if(scenario.equals("settings-permissions"))settings.putExtra("submenu","check_permissions");
                 onMain(()->c.startActivity(settings));a=await("SettingsActivity");
             } else if(scenario.equals("recents")) {
+                // Reveal upstream card layout without pairing or invoking its ADB transport.
+                c.getSharedPreferences("adb_state",0).edit().putInt("adb_mode",1).commit();
                 Intent apps=new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LEANBACK_LAUNCHER);
                 java.util.List<android.content.pm.ResolveInfo> found=c.getPackageManager().queryIntentActivities(apps,0);
                 int count=0;

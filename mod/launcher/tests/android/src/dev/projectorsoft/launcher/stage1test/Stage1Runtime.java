@@ -135,7 +135,7 @@ public final class Stage1Runtime extends Instrumentation implements Application.
                 JSONObject geometry=new JSONObject();
                 if(scenario.startsWith("settings-"))fields(geometry,"settings",a,new String[]{"sideTitleView","sideList","mainHeadView","scroller","hintView"});
                 else if(scenario.equals("recents"))fields(geometry,"recents",appClass("RecentAppsOverlay"),new String[]{"activeRoot","activeScroll","activeRow","activeRamTrack"});
-                else if(scenario.equals("control"))fields(geometry,"control",appClass("ControlPanelOverlay"),new String[]{"activeRoot"});
+                else if(scenario.equals("control"))fields(geometry,"control",a,new String[]{"pickerLayer"});
                 else if(!scenario.equals("welcome")) {
                     fields(geometry,"home",a,new String[]{"root","dockRow","shelfView","avatarView","searchButton","ccButton","clockBox"});
                     Field sf=a.getClass().getDeclaredField("sceneHome");sf.setAccessible(true);Object scene=sf.get(a);

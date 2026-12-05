@@ -1,0 +1,5 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="dev.projectorsoft.launcher.stage1test">
+    <uses-sdk android:minSdkVersion="23" android:targetSdkVersion="34" />
+    <application android:testOnly="true" android:label="Launcher stage-one tests" />
+    <instrumentation android:name=".Stage1Runtime" android:targetPackage="com.techgenius.tvoslauncher" />
+</manifest>

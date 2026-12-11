@@ -1,0 +1,1527 @@
+{
+  "input_commit": "80cee8d4322b3e40c84e41eb0e4e70dbce9afdbd",
+  "status": "STATIC_AND_LOG_REVIEW_WITH_AUTHORIZED_DEVICE_READS",
+  "device_access": true,
+  "settings_writes": 0,
+  "dv_failure_boundary": "VENDOR_SUPPORTED_COMPONENTS_ALREADY_EXCLUDE_DV",
+  "actual_vendor_failure_cause": "NOT_YET_LOCALIZED",
+  "apk_side_cfgr_ok": "NOT_RUN",
+  "device_read": {
+    "machine_id": "8054",
+    "android_api": 33,
+    "supported_components": {
+      "supported_count": 23,
+      "dv_count": 0,
+      "names": [
+        "c2.mtk.adpcmima.decoder",
+        "c2.mtk.adpcmms.decoder",
+        "c2.mtk.adts.decoder",
+        "c2.mtk.av1.decoder",
+        "c2.mtk.av1.decoder.secure",
+        "c2.mtk.avc.decoder",
+        "c2.mtk.avc.decoder.secure",
+        "c2.mtk.avc.encoder",
+        "c2.mtk.avs.decoder",
+        "c2.mtk.avs2.decoder",
+        "c2.mtk.h263.decoder",
+        "c2.mtk.hevc.decoder",
+        "c2.mtk.hevc.decoder.secure",
+        "c2.mtk.mjpeg.decoder",
+        "c2.mtk.mpeg.decoder",
+        "c2.mtk.mpeg2.decoder",
+        "c2.mtk.mpeg2.decoder.secure",
+        "c2.mtk.mpeg4.decoder",
+        "c2.mtk.vc1.decoder",
+        "c2.mtk.vp8.decoder",
+        "c2.mtk.vp9.decoder",
+        "c2.mtk.vp9.decoder.secure",
+        "c2.mtk.wmv3.decoder"
+      ],
+      "dolby_mime_present": false,
+      "dump_completed": true
+    },
+    "native_dump_exit": 0,
+    "native_dump_sha256": "6411584a58c5f02fb70a234ff0a1b6f3936ad3ad62aa5c03f7db62a27c3db2c1",
+    "published_excerpt_sha256": "8db04eadd3f83e9bc00ea16a79b5ee5d112689867dcdbb476096983979bc6a62",
+    "library_hashes": [
+      {
+        "path": "/vendor/lib/libcodec2.MTK.so",
+        "sha256": "c91b4fc2925db923663c44e18cd2e3d7f5f5d6f82aee9d34464274023b5929fc",
+        "matches_original": true
+      },
+      {
+        "path": "/vendor/lib/libcodec2store.so",
+        "sha256": "201536130e5d76636f5b83bb7a39241707322eb331a75406170e12407c44205d",
+        "matches_original": true
+      },
+      {
+        "path": "/vendor/lib/libcom_mediatek_twoworlds_tv_jni.so",
+        "sha256": "312fef3f17f656ac957a32dfee8187798dacac8f4df83e8219b1553b7248ab24",
+        "matches_original": true
+      },
+      {
+        "path": "/vendor/lib/vendor.mediatek.api.mtktvapi@1.0-cwrapper.so",
+        "sha256": "e470029a7e5d52ea25d17be2fb255e2dfe1fe75d6fe6cc527b3146001a3c8758",
+        "matches_original": true
+      }
+    ],
+    "settings_writes": 0,
+    "apk_installations": 0,
+    "service_restarts": 0,
+    "custom_probe": {
+      "result": "FAILED_KILLED",
+      "exit_code": 137,
+      "partial_components": 1,
+      "used_as_complete_list": false,
+      "retired_from_published_tools": true,
+      "temporary_dex_sha256": "47f32f73ceaeb4699d33b68fecba0257dc1308dbfca9dbb3092468c7647be9b8",
+      "temporary_dex_copied_with_permission": true,
+      "temporary_dex_removed_and_absence_verified": true,
+      "cause": "UNKNOWN; not classified as a firmware defect"
+    }
+  },
+  "external_comparison": {
+    "other_mtk_kodi": {
+      "file": "other-mtk-kodi.log",
+      "url": "https://pastebin.com/raw/vSnPhMqP",
+      "bytes": 63606,
+      "sha256": "e760e4f5015b347739e208e51d7a12cfcc5b37524785d88ce8f9bdd0a52cb2ce",
+      "status": "OK",
+      "matches": [
+        "2025-12-11 18:19:26.328 T:10246    info <general>: Mediacodec decoder: c2.mtk.dvhe.dtr.decoder"
+      ]
+    },
+    "meaning": "Decoder enumeration on Sony BRAVIA4KAE1 AndroidTV12, not playback or donor compatibility proof",
+    "arm_patch": "EMPTY_RESPONSE_NOT_VERIFIED"
+  },
+  "input_audit": {
+    "level": "STATIC_AND_LOG_ONLY",
+    "device_access": false,
+    "settings_writes": 0,
+    "hal_total": 62,
+    "hal_dv": 22,
+    "xml_decoders": 54,
+    "xml_dv": 22,
+    "dv_xml_missing_from_emplace": [],
+    "nonsecure_dv_requiring_tunnel": [],
+    "nonsecure_dv_requiring_secure": [],
+    "kodi_dv_capability_false": true,
+    "kodi_uses_hevc": true,
+    "input_sha256": {
+      "vendor-etc-media_codecs.xml": "f3cba1934e339073175703a31c57ecb9c6f00a30f23002e2eaab110cca2cb178",
+      "c2hal-emplace.log": "c90e46a39a090f38b4f29517bf81ebaebbef0cdde4a04cfa2f6119146054ddda",
+      "kodi.log": "c204ca525769aa66b978c62c427cc9de50f916c0d88934a5f3a4e263cdc85912"
+    },
+    "not_established": [
+      "full media file validity",
+      "actual factory failure",
+      "APK-side setter result",
+      "hardware visual effect"
+    ],
+    "hal_dump": {
+      "components": 23,
+      "dv_components": 0,
+      "names": [
+        "c2.mtk.adpcmima.decoder",
+        "c2.mtk.adpcmms.decoder",
+        "c2.mtk.adts.decoder",
+        "c2.mtk.av1.decoder",
+        "c2.mtk.av1.decoder.secure",
+        "c2.mtk.avc.decoder",
+        "c2.mtk.avc.decoder.secure",
+        "c2.mtk.avc.encoder",
+        "c2.mtk.avs.decoder",
+        "c2.mtk.avs2.decoder",
+        "c2.mtk.h263.decoder",
+        "c2.mtk.hevc.decoder",
+        "c2.mtk.hevc.decoder.secure",
+        "c2.mtk.mjpeg.decoder",
+        "c2.mtk.mpeg.decoder",
+        "c2.mtk.mpeg2.decoder",
+        "c2.mtk.mpeg2.decoder.secure",
+        "c2.mtk.mpeg4.decoder",
+        "c2.mtk.vc1.decoder",
+        "c2.mtk.vp8.decoder",
+        "c2.mtk.vp9.decoder",
+        "c2.mtk.vp9.decoder.secure",
+        "c2.mtk.wmv3.decoder"
+      ],
+      "full_dump_completed": false,
+      "supported_excerpt": true,
+      "sha256": "8db04eadd3f83e9bc00ea16a79b5ee5d112689867dcdbb476096983979bc6a62"
+    },
+    "original_xml_text_matches": true,
+    "performance_dv_entries": 0,
+    "settings_sdk_class_definitions": {
+      "MtkTvConfig": "classes16.dex",
+      "MtkTvConfigBase": "classes16.dex",
+      "TVNative": "classes16.dex",
+      "TVNativeWrapper": "classes16.dex"
+    },
+    "settings_apk_sha256": "0d2719e7ec21fdc032a4ba18bb74e4632f26e7ba78c26981eb9bfeb292904bca"
+  },
+  "settings_sdk": {
+    "apk_sha256": "0d2719e7ec21fdc032a4ba18bb74e4632f26e7ba78c26981eb9bfeb292904bca",
+    "class_definitions": {
+      "MtkTvConfig": "classes16.dex",
+      "MtkTvConfigBase": "classes16.dex",
+      "TVNative": "classes16.dex",
+      "TVNativeWrapper": "classes16.dex"
+    },
+    "config_type_base_fields": {
+      "I": 1389,
+      "Ljava/lang/String;": 1103
+    },
+    "no_device_access": true
+  },
+  "firmware": [
+    {
+      "partition": "vendor_a",
+      "path": "/lib/libcodec2.MTK.so",
+      "exit_code": 0,
+      "bytes": 918744,
+      "sha256": "c91b4fc2925db923663c44e18cd2e3d7f5f5d6f82aee9d34464274023b5929fc"
+    },
+    {
+      "partition": "vendor_a",
+      "path": "/lib/libvendor_agent.so",
+      "exit_code": 0,
+      "bytes": 4528,
+      "sha256": "a542e537dc0c8d9c1f3b867b0a5bbca62ddf3f84c8e69e0669581e6987453a40"
+    },
+    {
+      "partition": "vendor_a",
+      "path": "/lib/libmediatek_tv_basic.so",
+      "exit_code": 0,
+      "bytes": 607040,
+      "sha256": "ce680eb48d32c5caf94be07f741f52111a01e6262051d3a7124d5807494e07dd"
+    },
+    {
+      "partition": "vendor_a",
+      "path": "/lib/vendor.mediatek.api.mtktvapi@1.0-cwrapper.so",
+      "exit_code": 0,
+      "bytes": 429412,
+      "sha256": "e470029a7e5d52ea25d17be2fb255e2dfe1fe75d6fe6cc527b3146001a3c8758"
+    },
+    {
+      "partition": "vendor_a",
+      "path": "/etc/media_codecs.xml",
+      "exit_code": 0,
+      "bytes": 35633,
+      "sha256": "18caf4660fbc2dd801b6161553a4ca779e83602e35d5c1f20addd3182b206821"
+    },
+    {
+      "partition": "vendor_a",
+      "path": "/etc/media_codecs_performance.xml",
+      "exit_code": 0,
+      "bytes": 8431,
+      "sha256": "fb98238d270b1902acdd19e4163635ef86421a356421a9128abcb4dc5a37a3e9"
+    },
+    {
+      "partition": "vendor_a",
+      "path": "/etc/vintf/manifest.xml",
+      "exit_code": 0,
+      "bytes": 16043,
+      "sha256": "e3b3d21702a0611c80e34019bbc368cdd40005d28794f635f55916466d1f0550"
+    },
+    {
+      "partition": "system_a",
+      "path": "/system/lib/libsfplugin_ccodec.so",
+      "exit_code": 0,
+      "bytes": 545336,
+      "sha256": "70fe0c7f6b51b7c5a5e39ccc41806eb36b268a2045ddbe24b408fc271e545d86"
+    },
+    {
+      "partition": "system_a",
+      "path": "/system/lib/libstagefright.so",
+      "exit_code": 0,
+      "bytes": 1442452,
+      "sha256": "e2d4f235f89b311e726001ba5c5c39c47926403187f8997c3bcf7a9cde9b3f7b"
+    },
+    {
+      "partition": "system_a",
+      "path": "/system/lib/libmedia.so",
+      "exit_code": 0,
+      "bytes": 475708,
+      "sha256": "183a503d613ba343b0c787ee32c1146ab593921ab6e68eb12b2449a92de8a992"
+    },
+    {
+      "partition": "vendor_a",
+      "path": "/lib/libcodec2store.so",
+      "exit_code": 0,
+      "bytes": 48120,
+      "sha256": "201536130e5d76636f5b83bb7a39241707322eb331a75406170e12407c44205d"
+    },
+    {
+      "partition": "vendor_a",
+      "path": "/lib/libcodec2_hidl@1.0.so",
+      "exit_code": 0,
+      "bytes": 213208,
+      "sha256": "2e3051d9af48a8d7d9dbd8a4c8b7d0e63a6248f5488aa00fe09487dc4c88ccf3"
+    },
+    {
+      "partition": "system_a",
+      "path": "/system/lib/libcom_mediatek_twoworlds_tv_jni.so",
+      "exit_code": 0,
+      "bytes": 0
+    },
+    {
+      "partition": "vendor_a",
+      "path": "/lib/libcom_mediatek_twoworlds_tv_jni.so",
+      "exit_code": 0,
+      "bytes": 646808,
+      "sha256": "312fef3f17f656ac957a32dfee8187798dacac8f4df83e8219b1553b7248ab24",
+      "provenance": "Reused previously extracted original8054 selected/vendor_a/lib file; native-evidence hash verified"
+    }
+  ],
+  "aosp_sources": [
+    {
+      "file": "Codec2InfoBuilder.cpp",
+      "url": "https://android.googlesource.com/platform/frameworks/av/+/android-13.0.0_r1/media/codec2/sfplugin/Codec2InfoBuilder.cpp?format=TEXT",
+      "sha256": "abf05e33a3dc515779e8491a6edfb3a40b08a4a412991e055598883c3a2a59e9",
+      "bytes": 33155,
+      "status": "CACHED"
+    },
+    {
+      "file": "Codec2Client.cpp",
+      "url": "https://android.googlesource.com/platform/frameworks/av/+/android-13.0.0_r1/media/codec2/hidl/client/client.cpp?format=TEXT",
+      "sha256": "9f805585fad962927fa2b6859a42f6158aa13d129582fd52f06ddc82d0105ac3",
+      "bytes": 67242,
+      "status": "OK"
+    },
+    {
+      "file": "MediaCodecsXmlParser.cpp",
+      "url": "https://android.googlesource.com/platform/frameworks/av/+/android-13.0.0_r1/media/libstagefright/xmlparser/MediaCodecsXmlParser.cpp?format=TEXT",
+      "sha256": "84785514aa212baf0d2e7f6a579e9e3d1deff359ef0f1e49092b3d60258f8f20",
+      "bytes": 53225,
+      "status": "CACHED"
+    },
+    {
+      "file": "MediaCodecList.cpp",
+      "url": "https://android.googlesource.com/platform/frameworks/av/+/android-13.0.0_r1/media/libstagefright/MediaCodecList.cpp?format=TEXT",
+      "sha256": "2e897c31e2c6895fcf37e618fb16c24b677b53fdce121e3ae9f4c7559cd39d3d",
+      "bytes": 18504,
+      "status": "CACHED"
+    },
+    {
+      "file": "CCodec.cpp",
+      "url": "https://android.googlesource.com/platform/frameworks/av/+/android-13.0.0_r1/media/codec2/sfplugin/CCodec.cpp?format=TEXT",
+      "sha256": "51d55e22aa4dc5b35d7316b918ca13fa4946bf1957e5f6ee3b2bd114261b8151",
+      "bytes": 116126,
+      "status": "CACHED"
+    },
+    {
+      "file": "MediaCodec.cpp",
+      "url": "https://android.googlesource.com/platform/frameworks/av/+/android-13.0.0_r1/media/libstagefright/MediaCodec.cpp?format=TEXT",
+      "sha256": "43d67c14379edae0938789a3e5843597817210a1c2703afe2b482cf02d50885a",
+      "bytes": 209708,
+      "status": "CACHED"
+    },
+    {
+      "file": "ComponentStore.cpp",
+      "url": "https://android.googlesource.com/platform/frameworks/av/+/android-13.0.0_r1/media/codec2/hidl/1.0/utils/ComponentStore.cpp?format=TEXT",
+      "sha256": "181d29ee35caecfc32074016d9d3b0b12e32c45bf02e6179c4efa1de7059af98",
+      "bytes": 16425,
+      "status": "CACHED"
+    }
+  ],
+  "native_analysis_scope": "Bounded exported functions and ELF PLT references, not a complete CFG or runtime trace",
+  "native_calls": [
+    {
+      "file": "libcom_mediatek_twoworlds_tv_jni.so",
+      "name": "Java_com_mediatek_twoworlds_tv_TVNative_setConfigValue_1native",
+      "address": "0x566dc",
+      "size": 104,
+      "calls": [
+        {
+          "at": "0x56726",
+          "target": "a_mtktvapi_config_set_value@plt"
+        }
+      ],
+      "literals": []
+    },
+    {
+      "file": "libcom_mediatek_twoworlds_tv_jni.so",
+      "name": "JNI_OnLoad",
+      "address": "0x3e484",
+      "size": 312,
+      "calls": [
+        {
+          "at": "0x3e4b6",
+          "target": "getpid@plt"
+        },
+        {
+          "at": "0x3e4d4",
+          "target": "__android_log_print@plt"
+        },
+        {
+          "at": "0x3e4e0",
+          "target": "strncmp@plt"
+        },
+        {
+          "at": "0x3e4f0",
+          "target": "strncmp@plt"
+        },
+        {
+          "at": "0x3e53c",
+          "target": "__android_log_print@plt"
+        },
+        {
+          "at": "0x3e542",
+          "target": "jni_class_util_init@plt"
+        },
+        {
+          "at": "0x3e548",
+          "target": "jni_class_util_custom_init@plt"
+        },
+        {
+          "at": "0x3e54c",
+          "target": "jni_ci_init_fields@plt"
+        },
+        {
+          "at": "0x3e552",
+          "target": "jni_initial_debug_level@plt"
+        },
+        {
+          "at": "0x3e566",
+          "target": "__android_log_print@plt"
+        },
+        {
+          "at": "0x3e58c",
+          "target": "__stack_chk_fail@plt"
+        }
+      ],
+      "literals": [
+        {
+          "at": "0x3e4c8",
+          "text": "MTKAPI"
+        },
+        {
+          "at": "0x3e4dc",
+          "text": "android.jni.cts"
+        },
+        {
+          "at": "0x3e4ea",
+          "text": "com.android.test."
+        },
+        {
+          "at": "0x3e530",
+          "text": "MTKAPI"
+        }
+      ]
+    },
+    {
+      "file": "libcom_mediatek_twoworlds_tv_jni.so",
+      "name": "Java_com_mediatek_twoworlds_tv_TVNative_getConfigValue_1native",
+      "address": "0x56648",
+      "size": 148,
+      "calls": [
+        {
+          "at": "0x5669c",
+          "target": "a_mtktvapi_config_get_value@plt"
+        },
+        {
+          "at": "0x566ce",
+          "target": "__stack_chk_fail@plt"
+        }
+      ],
+      "literals": []
+    },
+    {
+      "file": "vendor.mediatek.api.mtktvapi@1.0-cwrapper.so",
+      "name": "a_mtktvapi_config_set_value",
+      "address": "0x3f584",
+      "size": 168,
+      "calls": [
+        {
+          "at": "0x3f5a6",
+          "target": "_Z24getMtkTvApiConfigServicev@plt"
+        },
+        {
+          "at": "0x3f5b6",
+          "target": "_ZN7android8hardware11hidl_stringC1EPKc@plt"
+        },
+        {
+          "at": "0x3f5d2",
+          "target": "_Z12STATUS_CHECKIiEvN7android8hardware6ReturnIT_EERS3_@plt"
+        },
+        {
+          "at": "0x3f5d8",
+          "target": "_ZN7android8hardware7details13return_statusD2Ev@plt"
+        },
+        {
+          "at": "0x3f5e6",
+          "target": "_ZN7android8hardware11hidl_stringD1Ev@plt"
+        },
+        {
+          "at": "0x3f5ec",
+          "target": "_ZN7android2spIN6vendor8mediatek3api8mtktvapi4V1_015IMtkTvApiConfigEED2Ev@plt"
+        },
+        {
+          "at": "0x3f604",
+          "target": "__stack_chk_fail@plt"
+        },
+        {
+          "at": "0x3f60a",
+          "target": "_ZN7android8hardware7details13return_statusD2Ev@plt"
+        },
+        {
+          "at": "0x3f612",
+          "target": "_ZN7android8hardware11hidl_stringD1Ev@plt"
+        },
+        {
+          "at": "0x3f61a",
+          "target": "_ZN7android2spIN6vendor8mediatek3api8mtktvapi4V1_015IMtkTvApiConfigEED2Ev@plt"
+        },
+        {
+          "at": "0x3f61e",
+          "target": "__cxa_end_cleanup@plt"
+        }
+      ],
+      "literals": []
+    },
+    {
+      "file": "vendor.mediatek.api.mtktvapi@1.0-cwrapper.so",
+      "name": "_Z24getMtkTvApiConfigServicev",
+      "address": "0x3d740",
+      "size": 212,
+      "calls": [
+        {
+          "at": "0x3d76a",
+          "target": "_ZNSt3__15mutex4lockEv@plt"
+        },
+        {
+          "at": "0x3d770",
+          "target": "_ZN7android2spI19TvApiDeathRecipientED2Ev@plt"
+        },
+        {
+          "at": "0x3d788",
+          "target": "_ZN6vendor8mediatek3api8mtktvapi4V1_015IMtkTvApiConfig10getServiceERKNSt3__112basic_stringIcNS5_11char_traitsIcEENS5_9allocatorIcEEEEb@plt"
+        },
+        {
+          "at": "0x3d794",
+          "target": "_ZN7android2spIN6vendor8mediatek3api8mtktvapi4V1_015IMtkTvApiConfigEEaSEOS7_@plt"
+        },
+        {
+          "at": "0x3d79a",
+          "target": "_ZN7android2spIN6vendor8mediatek3api8mtktvapi4V1_015IMtkTvApiConfigEED2Ev@plt"
+        },
+        {
+          "at": "0x3d7a8",
+          "target": "_ZdlPv@plt"
+        },
+        {
+          "at": "0x3d7ae",
+          "target": "_ZNSt3__15mutex6unlockEv@plt"
+        },
+        {
+          "at": "0x3d7c2",
+          "target": "_ZNK7android7RefBase9incStrongEPKv@plt"
+        },
+        {
+          "at": "0x3d7d8",
+          "target": "__stack_chk_fail@plt"
+        },
+        {
+          "at": "0x3d7e6",
+          "target": "_ZdlPv@plt"
+        },
+        {
+          "at": "0x3d7ee",
+          "target": "_ZNSt3__15mutex6unlockEv@plt"
+        },
+        {
+          "at": "0x3d7f2",
+          "target": "__cxa_end_cleanup@plt"
+        },
+        {
+          "at": "0x3d7f8",
+          "target": "_ZN7android2spI19TvApiDeathRecipientED2Ev@plt"
+        },
+        {
+          "at": "0x3d7fc",
+          "target": "__cxa_end_cleanup@plt"
+        }
+      ],
+      "literals": [
+        {
+          "at": "0x3d77c",
+          "text": "default"
+        }
+      ]
+    },
+    {
+      "file": "vendor.mediatek.api.mtktvapi@1.0-cwrapper.so",
+      "name": "a_mtktvapi_config_get_value",
+      "address": "0x3f418",
+      "size": 364,
+      "calls": [
+        {
+          "at": "0x3f44c",
+          "target": "__android_log_print@plt"
+        },
+        {
+          "at": "0x3f45c",
+          "target": "_Z24getMtkTvApiConfigServicev@plt"
+        },
+        {
+          "at": "0x3f46c",
+          "target": "_ZN7android8hardware11hidl_stringC1EPKc@plt"
+        },
+        {
+          "at": "0x3f4b0",
+          "target": "__android_log_print@plt"
+        },
+        {
+          "at": "0x3f4b6",
+          "target": "_ZN7android8hardware7details13return_statusD2Ev@plt"
+        },
+        {
+          "at": "0x3f4f0",
+          "target": "__android_log_print@plt"
+        },
+        {
+          "at": "0x3f4f8",
+          "target": "_ZN7android8hardware11hidl_stringD1Ev@plt"
+        },
+        {
+          "at": "0x3f4fe",
+          "target": "_ZN7android2spIN6vendor8mediatek3api8mtktvapi4V1_015IMtkTvApiConfigEED2Ev@plt"
+        },
+        {
+          "at": "0x3f518",
+          "target": "__stack_chk_fail@plt"
+        },
+        {
+          "at": "0x3f51e",
+          "target": "_ZN7android8hardware7details13return_statusD2Ev@plt"
+        },
+        {
+          "at": "0x3f53e",
+          "target": "_ZN7android8hardware11hidl_stringD1Ev@plt"
+        },
+        {
+          "at": "0x3f546",
+          "target": "_ZN7android2spIN6vendor8mediatek3api8mtktvapi4V1_015IMtkTvApiConfigEED2Ev@plt"
+        },
+        {
+          "at": "0x3f54a",
+          "target": "__cxa_end_cleanup@plt"
+        }
+      ],
+      "literals": [
+        {
+          "at": "0x3f43c",
+          "text": "a_mtktvapi_config_get_value"
+        },
+        {
+          "at": "0x3f448",
+          "text": "(hw_mtktvapi_config)(client)"
+        },
+        {
+          "at": "0x3f44a",
+          "text": "<%s:%d> %s"
+        },
+        {
+          "at": "0x3f4aa",
+          "text": "(hw_mtktvapi_config)(client)"
+        },
+        {
+          "at": "0x3f4ac",
+          "text": "<%s:%d> ."
+        },
+        {
+          "at": "0x3f4ae",
+          "text": "STATUS_CHECK"
+        },
+        {
+          "at": "0x3f4ea",
+          "text": "(hw_mtktvapi_config)(client)"
+        },
+        {
+          "at": "0x3f4ec",
+          "text": "<%s:%d> %d, %d"
+        },
+        {
+          "at": "0x3f4ee",
+          "text": "a_mtktvapi_config_get_value"
+        }
+      ]
+    },
+    {
+      "file": "libcodec2store.so",
+      "name": "_ZN7android19C2MtkComponentStore13findComponentENSt3__112basic_stringIcNS1_11char_traitsIcEENS1_9allocatorIcEEEEPNS1_10shared_ptrINS0_15ComponentModuleEEE",
+      "address": "0x86ac",
+      "size": 200,
+      "calls": [
+        {
+          "at": "0x86e6",
+          "target": "_ZNSt3__119__shared_weak_count14__release_weakEv@plt"
+        },
+        {
+          "at": "0x86ec",
+          "target": "_ZN7android19C2MtkComponentStore15visitComponentsEv@plt"
+        },
+        {
+          "at": "0x86f6",
+          "target": "_ZNSt3__16__treeINS_12__value_typeINS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEES7_EENS_19__map_value_compareIS7_S8_NS_4lessIS7_EELb1EEENS5_IS8_EEE4findIS7_EENS_15__tree_iteratorIS8_PNS_11__tree_nodeIS8_PvEEiEERKT_@plt"
+        },
+        {
+          "at": "0x872c",
+          "target": "__android_log_print@plt"
+        },
+        {
+          "at": "0x873c",
+          "target": "_ZNSt3__16__treeINS_12__value_typeINS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEEN7android19C2MtkComponentStore15ComponentLoaderEEENS_19__map_value_compareIS7_SB_NS_4lessIS7_EELb1EEENS5_ISB_EEE12__find_equalIS7_EERPNS_16__tree_node_baseIPvEERPNS_15__tree_end_nodeISM_EERKT_@plt"
+        },
+        {
+          "at": "0x8760",
+          "target": "__stack_chk_fail@plt"
+        }
+      ],
+      "literals": [
+        {
+          "at": "0x8728",
+          "text": "C2MtkComponentStore"
+        },
+        {
+          "at": "0x872a",
+          "text": "find: name=%s, key=%s"
+        }
+      ]
+    },
+    {
+      "file": "libcodec2store.so",
+      "name": "_ZN7android19C2MtkComponentStore15createInterfaceENSt3__112basic_stringIcNS1_11char_traitsIcEENS1_9allocatorIcEEEEPNS1_10shared_ptrI20C2ComponentInterfaceEE",
+      "address": "0x885c",
+      "size": 232,
+      "calls": [
+        {
+          "at": "0x8898",
+          "target": "_ZNSt3__119__shared_weak_count14__release_weakEv@plt"
+        },
+        {
+          "at": "0x88a6",
+          "target": "_ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEC1ERKS5_@plt"
+        },
+        {
+          "at": "0x88b0",
+          "target": "_ZN7android19C2MtkComponentStore13findComponentENSt3__112basic_stringIcNS1_11char_traitsIcEENS1_9allocatorIcEEEEPNS1_10shared_ptrINS0_15ComponentModuleEEE@plt"
+        },
+        {
+          "at": "0x88c0",
+          "target": "_ZdlPv@plt"
+        },
+        {
+          "at": "0x891a",
+          "target": "_ZNSt3__119__shared_weak_count14__release_weakEv@plt"
+        },
+        {
+          "at": "0x8934",
+          "target": "__stack_chk_fail@plt"
+        }
+      ],
+      "literals": []
+    },
+    {
+      "file": "libcodec2store.so",
+      "name": "_ZN7android19C2MtkComponentStore17DeInitEnvironmentEv",
+      "address": "0x80ec",
+      "size": 280,
+      "calls": [
+        {
+          "at": "0x811c",
+          "target": "dlsym@plt"
+        },
+        {
+          "at": "0x812e",
+          "target": "__android_log_print@plt"
+        },
+        {
+          "at": "0x8144",
+          "target": "dlopen@plt"
+        },
+        {
+          "at": "0x8150",
+          "target": "_Znwj@plt"
+        },
+        {
+          "at": "0x818e",
+          "target": "_ZNSt3__119__shared_weak_count14__release_weakEv@plt"
+        },
+        {
+          "at": "0x819a",
+          "target": "dlerror@plt"
+        },
+        {
+          "at": "0x81ae",
+          "target": "__android_log_print@plt"
+        }
+      ],
+      "literals": [
+        {
+          "at": "0x811a",
+          "text": "DeInitC2Environment"
+        },
+        {
+          "at": "0x812a",
+          "text": "C2MtkComponentStore"
+        },
+        {
+          "at": "0x812c",
+          "text": "fpC2Env_DeInit: %p"
+        },
+        {
+          "at": "0x81a8",
+          "text": "C2MtkComponentStore"
+        },
+        {
+          "at": "0x81aa",
+          "text": "%s: dlopen failed: %s"
+        },
+        {
+          "at": "0x81ac",
+          "text": "DeInitEnvironment"
+        }
+      ]
+    },
+    {
+      "file": "libcodec2store.so",
+      "name": "_ZN7android19C2MtkComponentStore15InitEnvironmentEv",
+      "address": "0x7f1c",
+      "size": 280,
+      "calls": [
+        {
+          "at": "0x7f4c",
+          "target": "dlsym@plt"
+        },
+        {
+          "at": "0x7f5e",
+          "target": "__android_log_print@plt"
+        },
+        {
+          "at": "0x7f74",
+          "target": "dlopen@plt"
+        },
+        {
+          "at": "0x7f80",
+          "target": "_Znwj@plt"
+        },
+        {
+          "at": "0x7fbe",
+          "target": "_ZNSt3__119__shared_weak_count14__release_weakEv@plt"
+        },
+        {
+          "at": "0x7fca",
+          "target": "dlerror@plt"
+        },
+        {
+          "at": "0x7fde",
+          "target": "__android_log_print@plt"
+        }
+      ],
+      "literals": [
+        {
+          "at": "0x7f4a",
+          "text": "InitC2Environment"
+        },
+        {
+          "at": "0x7f5a",
+          "text": "C2MtkComponentStore"
+        },
+        {
+          "at": "0x7f5c",
+          "text": "fpC2Env_Init: %p"
+        },
+        {
+          "at": "0x7fd8",
+          "text": "C2MtkComponentStore"
+        },
+        {
+          "at": "0x7fda",
+          "text": "%s: dlopen failed: %s"
+        },
+        {
+          "at": "0x7fdc",
+          "text": "InitEnvironment"
+        }
+      ]
+    },
+    {
+      "file": "libcodec2store.so",
+      "name": "_ZN7android19C2MtkComponentStore15visitComponentsEv",
+      "address": "0x8300",
+      "size": 544,
+      "calls": [
+        {
+          "at": "0x8316",
+          "target": "_ZNSt3__15mutex4lockEv@plt"
+        },
+        {
+          "at": "0x8382",
+          "target": "_ZNSt3__119__shared_weak_count14__release_weakEv@plt"
+        },
+        {
+          "at": "0x83a2",
+          "target": "_ZNSt3__115recursive_mutex4lockEv@plt"
+        },
+        {
+          "at": "0x83c2",
+          "target": "_ZNSt3__115recursive_mutex6unlockEv@plt"
+        },
+        {
+          "at": "0x841c",
+          "target": "_ZNSt3__16vectorINS_10shared_ptrIKN11C2Component6TraitsEEENS_9allocatorIS5_EEE21__push_back_slow_pathIRKS5_EEvOT_@plt"
+        },
+        {
+          "at": "0x8430",
+          "target": "_ZNSt3__16__treeINS_12__value_typeINS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEES7_EENS_19__map_value_compareIS7_S8_NS_4lessIS7_EELb1EEENS5_IS8_EEE25__emplace_unique_key_argsIS7_JRKS7_SH_EEENS_4pairINS_15__tree_iteratorIS8_PNS_11__tree_nodeIS8_PvEEiEEbEERKT_DpOT0_@plt"
+        },
+        {
+          "at": "0x8460",
+          "target": "__android_log_print@plt"
+        },
+        {
+          "at": "0x847a",
+          "target": "_ZNSt3__16__treeINS_12__value_typeINS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEES7_EENS_19__map_value_compareIS7_S8_NS_4lessIS7_EELb1EEENS5_IS8_EEE25__emplace_unique_key_argsIS7_JRKS7_SH_EEENS_4pairINS_15__tree_iteratorIS8_PNS_11__tree_nodeIS8_PvEEiEEbEERKT_DpOT0_@plt"
+        },
+        {
+          "at": "0x84a4",
+          "target": "__android_log_print@plt"
+        },
+        {
+          "at": "0x84dc",
+          "target": "_ZNSt3__119__shared_weak_count14__release_weakEv@plt"
+        },
+        {
+          "at": "0x84ec",
+          "target": "_ZNSt3__15mutex6unlockEv@plt"
+        },
+        {
+          "at": "0x8504",
+          "target": "__stack_chk_fail@plt"
+        }
+      ],
+      "literals": [
+        {
+          "at": "0x845c",
+          "text": "C2MtkComponentStore"
+        },
+        {
+          "at": "0x845e",
+          "text": "visit: name=%s, key=%s"
+        },
+        {
+          "at": "0x84a0",
+          "text": "C2MtkComponentStore"
+        },
+        {
+          "at": "0x84a2",
+          "text": "visit: alias=%s, key=%s"
+        }
+      ]
+    },
+    {
+      "file": "libcodec2store.so",
+      "name": "_ZN7android19C2MtkComponentStore15ComponentModule4initENSt3__112basic_stringIcNS2_11char_traitsIcEENS2_9allocatorIcEEEEj",
+      "address": "0x63ec",
+      "size": 2232,
+      "calls": [
+        {
+          "at": "0x6414",
+          "target": "__android_log_print@plt"
+        },
+        {
+          "at": "0x642c",
+          "target": "__android_log_print@plt"
+        },
+        {
+          "at": "0x6436",
+          "target": "_ZNKSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE7compareEPKc@plt"
+        },
+        {
+          "at": "0x644a",
+          "target": "dlopen@plt"
+        },
+        {
+          "at": "0x6456",
+          "target": "_Znwj@plt"
+        },
+        {
+          "at": "0x64b6",
+          "target": "dlopen@plt"
+        },
+        {
+          "at": "0x64c2",
+          "target": "_Znwj@plt"
+        },
+        {
+          "at": "0x6506",
+          "target": "_ZNSt3__119__shared_weak_count14__release_weakEv@plt"
+        },
+        {
+          "at": "0x6538",
+          "target": "_ZNSt3__119__shared_weak_count14__release_weakEv@plt"
+        },
+        {
+          "at": "0x654a",
+          "target": "dlsym@plt"
+        },
+        {
+          "at": "0x6560",
+          "target": "dlsym@plt"
+        },
+        {
+          "at": "0x65c4",
+          "target": "__android_log_print@plt"
+        },
+        {
+          "at": "0x65e8",
+          "target": "__android_log_print@plt"
+        },
+        {
+          "at": "0x65fa",
+          "target": "_ZnwjRKSt9nothrow_t@plt"
+        },
+        {
+          "at": "0x6624",
+          "target": "_Znwj@plt"
+        },
+        {
+          "at": "0x666e",
+          "target": "_ZdlPv@plt"
+        },
+        {
+          "at": "0x669e",
+          "target": "_Znwj@plt"
+        },
+        {
+          "at": "0x66d2",
+          "target": "_ZdlPv@plt"
+        },
+        {
+          "at": "0x66dc",
+          "target": "_ZdlPv@plt"
+        },
+        {
+          "at": "0x66f0",
+          "target": "__android_log_print@plt"
+        },
+        {
+          "at": "0x671a",
+          "target": "memchr@plt"
+        },
+        {
+          "at": "0x6728",
+          "target": "memcmp@plt"
+        }
+      ],
+      "literals": [
+        {
+          "at": "0x640c",
+          "text": "C2MtkComponentStore"
+        },
+        {
+          "at": "0x640e",
+          "text": "in %s"
+        },
+        {
+          "at": "0x6410",
+          "text": "init"
+        },
+        {
+          "at": "0x642a",
+          "text": "loading dll %s"
+        },
+        {
+          "at": "0x6548",
+          "text": "CreateCodec2Factory"
+        },
+        {
+          "at": "0x655e",
+          "text": "DestroyCodec2Factory"
+        },
+        {
+          "at": "0x65c0",
+          "text": "C2MtkComponentStore"
+        },
+        {
+          "at": "0x65c2",
+          "text": "could not create factory in %s"
+        },
+        {
+          "at": "0x65e4",
+          "text": "C2MtkComponentStore"
+        },
+        {
+          "at": "0x65e6",
+          "text": "failed to create interface: %d"
+        },
+        {
+          "at": "0x66ec",
+          "text": "C2MtkComponentStore"
+        },
+        {
+          "at": "0x66ee",
+          "text": "failed to query interface for kind and domain: %d"
+        },
+        {
+          "at": "0x6714",
+          "text": "encoder"
+        }
+      ]
+    },
+    {
+      "file": "libcodec2store.so",
+      "name": "_ZN7android19C2MtkComponentStore15ComponentModule15createInterfaceEjPNSt3__110shared_ptrI20C2ComponentInterfaceEENS2_8functionIFvPS4_EEE",
+      "address": "0x6e68",
+      "size": 408,
+      "calls": [
+        {
+          "at": "0x6ea6",
+          "target": "_ZNSt3__119__shared_weak_count14__release_weakEv@plt"
+        },
+        {
+          "at": "0x6ebe",
+          "target": "_ZNSt3__119__shared_weak_count4lockEv@plt"
+        },
+        {
+          "at": "0x6f16",
+          "target": "_Znwj@plt"
+        },
+        {
+          "at": "0x6fb0",
+          "target": "_ZNSt3__119__shared_weak_count14__release_weakEv@plt"
+        },
+        {
+          "at": "0x6fd0",
+          "target": "_ZNSt3__119__shared_weak_count14__release_weakEv@plt"
+        },
+        {
+          "at": "0x6fea",
+          "target": "__stack_chk_fail@plt"
+        }
+      ],
+      "literals": []
+    },
+    {
+      "file": "libcodec2store.so",
+      "name": "_ZN7android19C2MtkComponentStore14listComponentsEv",
+      "address": "0x8640",
+      "size": 106,
+      "calls": [
+        {
+          "at": "0x864a",
+          "target": "_ZN7android19C2MtkComponentStore15visitComponentsEv@plt"
+        },
+        {
+          "at": "0x8666",
+          "target": "_Znwj@plt"
+        },
+        {
+          "at": "0x86a6",
+          "target": "_ZNKSt3__120__vector_base_commonILb1EE20__throw_length_errorEv@plt"
+        }
+      ],
+      "literals": []
+    },
+    {
+      "file": "libcodec2.MTK.so",
+      "name": "MsVdecCheckSupported",
+      "address": "0x777a8",
+      "size": 40,
+      "calls": [
+        {
+          "at": "0x777c0",
+          "target": "Wrapper_MsVdec_CheckSupported@plt"
+        }
+      ],
+      "literals": []
+    },
+    {
+      "file": "libcodec2.MTK.so",
+      "name": "_ZN7android12C2MtkFactory14checkSupportedEj",
+      "address": "0x49e28",
+      "size": 88,
+      "calls": [
+        {
+          "at": "0x49e64",
+          "target": "__android_log_print@plt"
+        }
+      ],
+      "literals": [
+        {
+          "at": "0x49e5e",
+          "text": "Codec2Plugin"
+        },
+        {
+          "at": "0x49e60",
+          "text": "%s: unknow codec type 0x%x"
+        },
+        {
+          "at": "0x49e62",
+          "text": "checkSupported"
+        }
+      ]
+    },
+    {
+      "file": "libcodec2.MTK.so",
+      "name": "Wrapper_MsVdec_GetDolbyVisionSupportLevel",
+      "address": "0xa68c8",
+      "size": 120,
+      "calls": [
+        {
+          "at": "0xa68ec",
+          "target": "mi_video_GetDolbyVisionInfo@plt"
+        },
+        {
+          "at": "0xa690e",
+          "target": "_MS_OSAL_Log@plt"
+        },
+        {
+          "at": "0xa692a",
+          "target": "__stack_chk_fail@plt"
+        }
+      ],
+      "literals": [
+        {
+          "at": "0xa690a",
+          "text": "OMX_WRAPPER_MI3_C2MIX"
+        },
+        {
+          "at": "0xa690c",
+          "text": "GetDolbyVisionSupportLevel: profile: 0x%x, supported level: %d"
+        }
+      ]
+    },
+    {
+      "file": "libcodec2.MTK.so",
+      "name": "Wrapper_MsVdec_CheckSupported",
+      "address": "0xa79e8",
+      "size": 280,
+      "calls": [
+        {
+          "at": "0xa7aa6",
+          "target": "_MS_OSAL_Log@plt"
+        }
+      ],
+      "literals": [
+        {
+          "at": "0xa7aa2",
+          "text": "OMX_WRAPPER_MI3_C2MIX"
+        },
+        {
+          "at": "0xa7aa4",
+          "text": "Codec[%d] not support, 0x%x."
+        }
+      ]
+    },
+    {
+      "file": "libcodec2.MTK.so",
+      "name": "CreateCodec2Factory",
+      "address": "0x4a2f2",
+      "size": 14,
+      "calls": [
+        {
+          "at": "0x4a2f6",
+          "target": "_Znwj@plt"
+        }
+      ],
+      "literals": []
+    },
+    {
+      "file": "libcodec2.MTK.so",
+      "name": "_ZN7android12C2MtkFactory24_checkSupported_vidoeDecEj",
+      "address": "0x4a1b4",
+      "size": 76,
+      "calls": [
+        {
+          "at": "0x4a1ec",
+          "target": "MsVdecCheckSupported@plt"
+        }
+      ],
+      "literals": []
+    },
+    {
+      "file": "libcodec2.MTK.so",
+      "name": "_ZN7android12C2MtkFactory24_checkSupported_audioDecEj",
+      "address": "0x4a200",
+      "size": 192,
+      "calls": [
+        {
+          "at": "0x4a266",
+          "target": "MsAdecCheckSupported@plt"
+        },
+        {
+          "at": "0x4a282",
+          "target": "__android_log_print@plt"
+        },
+        {
+          "at": "0x4a28c",
+          "target": "_ZNSt3__16__treeINS_12__value_typeIj16MSADEC_CodecTypeEENS_19__map_value_compareIjS3_NS_4lessIjEELb1EEENS_9allocatorIS3_EEE7destroyEPNS_11__tree_nodeIS3_PvEE@plt"
+        },
+        {
+          "at": "0x4a2a4",
+          "target": "__stack_chk_fail@plt"
+        }
+      ],
+      "literals": [
+        {
+          "at": "0x4a27c",
+          "text": "Codec2Plugin"
+        },
+        {
+          "at": "0x4a27e",
+          "text": "%s: MI_AUDIO get codec type %d license fail"
+        },
+        {
+          "at": "0x4a280",
+          "text": "_checkSupported_audioDec"
+        }
+      ]
+    },
+    {
+      "file": "libcodec2.MTK.so",
+      "name": "_ZN7android12C2MtkFactory15createInterfaceEjPNSt3__110shared_ptrI20C2ComponentInterfaceEENS1_8functionIFvPS3_EEE",
+      "address": "0x49eac",
+      "size": 776,
+      "calls": [
+        {
+          "at": "0x49ed4",
+          "target": "__android_log_print@plt"
+        },
+        {
+          "at": "0x49ee2",
+          "target": "_ZN7android12C2MtkFactory13getTraitsByIdEj@plt"
+        },
+        {
+          "at": "0x49ef0",
+          "target": "_ZN7android12C2MtkFactory14checkSupportedEj@plt"
+        },
+        {
+          "at": "0x49f5e",
+          "target": "_ZN7android24createC2MtkVdecInterfaceENSt3__110shared_ptrI17C2ReflectorHelperEENS1_IN11C2Component6TraitsEEEjPNS1_I20C2ComponentInterfaceEENS0_8functionIFvPS7_EEE@plt"
+        },
+        {
+          "at": "0x49f92",
+          "target": "__android_log_print@plt"
+        },
+        {
+          "at": "0x49fb8",
+          "target": "_ZNSt3__119__shared_weak_count14__release_weakEv@plt"
+        },
+        {
+          "at": "0x4a01a",
+          "target": "_ZN7android24createC2MtkVencInterfaceENSt3__110shared_ptrI17C2ReflectorHelperEENS1_IN11C2Component6TraitsEEEjPNS1_I20C2ComponentInterfaceEENS0_8functionIFvPS7_EEE@plt"
+        },
+        {
+          "at": "0x4a074",
+          "target": "_ZN7android28createC2MtkAudioDecInterfaceENSt3__110shared_ptrI17C2ReflectorHelperEENS1_IN11C2Component6TraitsEEEjPNS1_I20C2ComponentInterfaceEENS0_8functionIFvPS7_EEE@plt"
+        },
+        {
+          "at": "0x4a0be",
+          "target": "_ZNSt3__119__shared_weak_count14__release_weakEv@plt"
+        },
+        {
+          "at": "0x4a106",
+          "target": "_ZNSt3__119__shared_weak_count14__release_weakEv@plt"
+        },
+        {
+          "at": "0x4a14e",
+          "target": "_ZNSt3__119__shared_weak_count14__release_weakEv@plt"
+        },
+        {
+          "at": "0x4a17a",
+          "target": "_ZNSt3__119__shared_weak_count14__release_weakEv@plt"
+        },
+        {
+          "at": "0x4a180",
+          "target": "__stack_chk_fail@plt"
+        }
+      ],
+      "literals": [
+        {
+          "at": "0x49ece",
+          "text": "Codec2Plugin"
+        },
+        {
+          "at": "0x49ed0",
+          "text": "%s(%d)"
+        },
+        {
+          "at": "0x49ed2",
+          "text": "createInterface"
+        },
+        {
+          "at": "0x49f7c",
+          "text": "Codec2Plugin"
+        },
+        {
+          "at": "0x49f7e",
+          "text": "%s: 0x%x not match any existed id"
+        },
+        {
+          "at": "0x49f88",
+          "text": "Codec2Plugin"
+        },
+        {
+          "at": "0x49f8a",
+          "text": "%s: 0x%x id not supported"
+        },
+        {
+          "at": "0x49f90",
+          "text": "createInterface"
+        },
+        {
+          "at": "0x4a08e",
+          "text": "Codec2Plugin"
+        },
+        {
+          "at": "0x4a090",
+          "text": "%s: unknow codec type 0x%x"
+        }
+      ]
+    },
+    {
+      "file": "libcodec2.MTK.so",
+      "name": "Wrapper_MsVdec_GetDolbyVisionSupportProfile",
+      "address": "0xa685c",
+      "size": 108,
+      "calls": [
+        {
+          "at": "0xa687a",
+          "target": "mi_video_GetDolbyVisionInfo@plt"
+        },
+        {
+          "at": "0xa6896",
+          "target": "_MS_OSAL_Log@plt"
+        },
+        {
+          "at": "0xa68b2",
+          "target": "__stack_chk_fail@plt"
+        }
+      ],
+      "literals": [
+        {
+          "at": "0xa6892",
+          "text": "OMX_WRAPPER_MI3_C2MIX"
+        },
+        {
+          "at": "0xa6894",
+          "text": "GetDolbyVisionSupportProfile: 0x%x"
+        }
+      ]
+    },
+    {
+      "file": "libcodec2.MTK.so",
+      "name": "MsVdec_CheckSupportDolbyVision",
+      "address": "0x6ff64",
+      "size": 408,
+      "calls": [
+        {
+          "at": "0x6ffa8",
+          "target": "_MS_OSAL_Log@plt"
+        },
+        {
+          "at": "0x6ffb8",
+          "target": "Wrapper_MsVdec_GetDolbyVisionSupportProfile@plt"
+        },
+        {
+          "at": "0x6ffd6",
+          "target": "_MS_OSAL_Log@plt"
+        },
+        {
+          "at": "0x6fffc",
+          "target": "Wrapper_MsVdec_ConvertDolbyVisionProfileID@plt"
+        },
+        {
+          "at": "0x70022",
+          "target": "Wrapper_MsVdec_GetDolbyVisionSupportLevel@plt"
+        },
+        {
+          "at": "0x7003c",
+          "target": "_MS_OSAL_Log@plt"
+        },
+        {
+          "at": "0x70054",
+          "target": "_MS_OSAL_Log@plt"
+        },
+        {
+          "at": "0x70066",
+          "target": "_MS_OSAL_Log@plt"
+        },
+        {
+          "at": "0x70088",
+          "target": "Wrapper_MsVdec_ConvertDolbyVisionProfileID@plt"
+        },
+        {
+          "at": "0x700a8",
+          "target": "_MS_OSAL_Log@plt"
+        },
+        {
+          "at": "0x700b8",
+          "target": "_MS_OSAL_Log@plt"
+        },
+        {
+          "at": "0x700be",
+          "target": "__stack_chk_fail@plt"
+        }
+      ],
+      "literals": [
+        {
+          "at": "0x6ffa4",
+          "text": "MSTAR_VDEC_API_C2MIX"
+        },
+        {
+          "at": "0x6ffa6",
+          "text": "DVStream: undefined profile >= RESERVED = %p"
+        },
+        {
+          "at": "0x6ffd2",
+          "text": "MSTAR_VDEC_API_C2MIX"
+        },
+        {
+          "at": "0x6ffd4",
+          "text": "DVStream: unsupport profile = vdec capability = 0"
+        },
+        {
+          "at": "0x70036",
+          "text": "DVStream: unsupported level: %d < %d"
+        },
+        {
+          "at": "0x70038",
+          "text": "MM_CP_ERR_OMX_VIDEO_API"
+        },
+        {
+          "at": "0x7004e",
+          "text": "DVStream: unsupported profile: 0x%p & 0x%p == 0"
+        },
+        {
+          "at": "0x70050",
+          "text": "MM_CP_ERR_OMX_VIDEO_API"
+        },
+        {
+          "at": "0x70064",
+          "text": "MSTAR_VDEC_API_C2MIX"
+        },
+        {
+          "at": "0x700a2",
+          "text": "DVStream: unsupported BL signal compatibility ID: 0x%p & 0x%p == 0"
+        },
+        {
+          "at": "0x700a4",
+          "text": "MM_CP_ERR_OMX_VIDEO_API"
+        },
+        {
+          "at": "0x700b6",
+          "text": "MSTAR_VDEC_API_C2MIX"
+        }
+      ]
+    }
+  ],
+  "tests": {
+    "java_helper": "javac --release 8 PASS; not deployed",
+    "powershell": "syntax +17 allowed mock commands and offline fail-fast after 1 call PASS; collector itself not executed on device",
+    "androidx_ci": "NOT_RUN; Settings APK unchanged"
+  }
+}

@@ -210,6 +210,8 @@ g_fusion_picture__film_mode        — плёночный режим (fusion-п�
 
 ## 2C. Скрытые функции через MtkTvConfig (проверено 2026-12-01)
 
+> **Уточнение независимой проверки:** [полный разбор](../hardware/DV-AND-HIDDEN-FEATURES-8054-REVIEW.md). Конструктор не принимает Context, в проверенной JNI-цепочке используется HIDL IMtkTvApiConfig/default. Отсутствие Context не установлено как причина -1. Settings2.40 уже содержит определения SDK в classes16.dex; первым проверять его загрузчик, не создавать второй DexClassLoader. Проверка записи из APK ещё NOT_RUN.
+
 ### Что найдено
 
 Класс `com.mediatek.twoworlds.tv.MtkTvConfig` **физически лежит внутри APK**
@@ -220,11 +222,11 @@ API (проверено рефлексией на живом устройств�
 MtkTvConfig cfg = MtkTvConfig.getInstance();          // static
 int r = cfg.setConfigValue(String cfgId, int value);   // cfgId — СТРОКА
 int v = cfg.getConfigValue(String cfgId);
-int min = cfg.getMinMaxConfigValue(String cfgId);
+int packed = cfg.getMinMaxConfigValue(String cfgId); // min/max упакованы в signed16-половины
 int en = cfg.isConfigEnabled(String cfgId);
 ```
 
-Константы `com.mediatek.twoworlds.tv.common.MtkTvConfigType` — **строки** (2446 полей), например:
+Config ID в `com.mediatek.twoworlds.tv.common.MtkTvConfigType` — строки. В независимо проверенном exact8054 SDK у TypeBase **1103String+1389int**, всего2492поля; приведённое ранее число2446 требует идентификации runtime-копии класса. Примеры ID:
 ```
 CFG_VIDEO_VID_DEBLOCKING        = "g_video__vid_deblocking"
 CFG_VIDEO_DE_CONTOUR            = "g_video__vid_de_contour"
@@ -252,27 +254,27 @@ CFG_VIDEO_VIBRANT_COLOR         = "g_video__vid_vibrant_color"
 cfg CFG_VIDEO_VID_DEBLOCKING = g_video__vid_deblocking
 getInstance() -> MtkTvConfig@...
 setConfigValue("g_video__vid_deblocking", 1) -> -1   (CFGR_CANT_INIT)
-getConfigValue("g_video__vid_deblocking") -> 1       (локально записалось)
+getConfigValue("g_video__vid_deblocking") -> 1       (readback; применение setter не доказано)
 ```
 
-**Причина:** RPC-клиент к TV-сервису (`dtvComRpcInit`, библиотека
-`libcom_mediatek_twoworlds_tv_jni.so`) не поднимается в процессе, запущенном
-через `app_process` — нет Android-контекста/сервисной инициализации.
+**Причина пока не локализована.** В exact8054 setter обращается через JNI к
+`a_mtktvapi_config_set_value` → `getMtkTvApiConfigService` → HIDLdefault.
+Недоступный service pointer действительно может дать -1; такой же код может
+вернуть сервер. В просмотренной цепочке нет `dtvComRpcInit`. Отсутствие Context,
+ABI/namespace, UID/SELinux и другая копия SDK — проверяемые условия, а не готовый диагноз.
 
 ### Что это значит для реализации
 
-**`setConfigValue` работает только из процесса с инициализированным TV-контекстом.**
-Наш APK `TvSettingsPlus` (uid system, запускается как обычное приложение) — подходящий кандидат.
+Наш APK `TvSettingsPlus` (system UID) — кандидат для отдельной проверки;
+его UID не гарантирует поддержку конкретного config ID или доступность сервиса.
 
 **План реализации в моде:**
-1. Загрузить dex из `TvServices.apk` через `DexClassLoader`
-   (путь: `/system_ext/priv-app/TvServices/TvServices.apk`)
-2. Вызвать `MtkTvConfig.getInstance().setConfigValue(cfgId, value)` рефлексией
-3. На первом вызове проверить код результата: `0` = работает, иначе — показать «недоступно»
-4. Если `CANT_INIT` — попробовать предварительно инициализировать через
-   `TVNativeWrapper` / `MtkTvConfigBase`
+1. Прочитать состояние из APK через `context.getClassLoader()`; проверить реальный native route, ABI и происхождение SDK.
+2. Использовать [диагностический helper без setter](../../tools/diagnostics/MtkTvConfigReadOnlyProbe.java), отдельный private процесс и внешнее ограничение времени. Не вызывать неизвестные init-функции.
+3. После согласования одной аппаратной пробы записать только проверенный ключ/диапазон/контекст; сохранить исходное значение и путь возврата.
+4. `0` означает принятие вызова, не подтверждённый эффект. Emulator-wrapper тоже может вернуть0 без native setter. Проверять readback, JNI/HIDL-лог, эффект и возврат отдельно; не добавлять фиктивные контролы.
 
-### Функции-кандидаты (без ключа Settings.Global, но с рабочим config ID)
+### Функции-кандидаты (config ID есть в SDK, применение ещё не подтверждено)
 
 | Функция | Config ID | Что даёт |
 |---|---|---|
@@ -290,7 +292,7 @@ getConfigValue("g_video__vid_deblocking") -> 1       (локально запи�
 
 Добавить в мод **экспериментальную группу «Скрытые функции»** с этими переключателями,
 но **обязательно с проверкой кода результата** и понятным статусом:
-- ✅ «работает» — если `setConfigValue` вернул `0`
+- «вызов принят» — при `setConfigValue=0` и подтверждённом native route; аппаратный эффект проверяется отдельно
 - ⚠️ «недоступно» — если `CANT_INIT`/`NOT_SUPPORT`
 
 Не добавлять, пока не подтверждено, что вызов из APK возвращает `0`.

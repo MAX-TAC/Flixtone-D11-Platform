@@ -1,0 +1,98 @@
+{
+  "schema_version": 1,
+  "verified_date": "2026-12-03",
+  "status": "ORIGINAL_AVB_CHECKS_PASSED_READ_ONLY",
+  "tool_source_commit": "fcf79925eb230fd8b773bec492659025b3a3d1da",
+  "tool_sha256": "5f1883a0834e8f8458d22104ce6e5becb7159ee0262fbda7d3d0fd0441de4720",
+  "metadata_images": [
+    {
+      "file": "vbmeta_a.img",
+      "algorithm": "SHA256_RSA4096",
+      "flags": 0,
+      "rollback_index": 0,
+      "embedded_public_key_sha1": "883f885174dcadcce97fefad1bcbd11a5c0289e7",
+      "signature_valid_with_embedded_key": true
+    },
+    {
+      "file": "vbmeta_system_a.img",
+      "algorithm": "SHA256_RSA4096",
+      "flags": 0,
+      "rollback_index": 0,
+      "embedded_public_key_sha1": "883f885174dcadcce97fefad1bcbd11a5c0289e7",
+      "signature_valid_with_embedded_key": true
+    }
+  ],
+  "system_chain_key_matches": true,
+  "system_chain_rollback_location": 2,
+  "hashtrees": [
+    {
+      "partition": "product",
+      "descriptor_owner": "vbmeta_system_a.img",
+      "hash_algorithm": "sha256",
+      "image_size": 75620352,
+      "tree_offset": 75620352,
+      "tree_size": 606208,
+      "data_block_size": 4096,
+      "hash_block_size": 4096,
+      "root_digest_and_stored_tree_match": true,
+      "fec_num_roots": 2,
+      "fec_verified": false
+    },
+    {
+      "partition": "system",
+      "descriptor_owner": "vbmeta_system_a.img",
+      "hash_algorithm": "sha256",
+      "image_size": 789757952,
+      "tree_offset": 789757952,
+      "tree_size": 6225920,
+      "data_block_size": 4096,
+      "hash_block_size": 4096,
+      "root_digest_and_stored_tree_match": true,
+      "fec_num_roots": 2,
+      "fec_verified": false
+    },
+    {
+      "partition": "system_ext",
+      "descriptor_owner": "vbmeta_system_a.img",
+      "hash_algorithm": "sha256",
+      "image_size": 85569536,
+      "tree_offset": 85569536,
+      "tree_size": 684032,
+      "data_block_size": 4096,
+      "hash_block_size": 4096,
+      "root_digest_and_stored_tree_match": true,
+      "fec_num_roots": 2,
+      "fec_verified": false
+    },
+    {
+      "partition": "vendor",
+      "descriptor_owner": "vbmeta_a.img",
+      "hash_algorithm": "sha256",
+      "image_size": 185036800,
+      "tree_offset": 185036800,
+      "tree_size": 1462272,
+      "data_block_size": 4096,
+      "hash_block_size": 4096,
+      "root_digest_and_stored_tree_match": true,
+      "fec_num_roots": 2,
+      "fec_verified": false
+    }
+  ],
+  "other_chains_not_verified": [
+    "3rd_a",
+    "bootdata",
+    "factory_a",
+    "linux_rootfs_a",
+    "tvservice"
+  ],
+  "oem_trust_anchor_independently_verified": false,
+  "fec_verified": false,
+  "new_image_signed": false,
+  "original_images_modified": false,
+  "device_access_performed": false,
+  "flashable_claimed": false,
+  "hash_descriptors_not_verified": [
+    "boot",
+    "dtbo"
+  ]
+}

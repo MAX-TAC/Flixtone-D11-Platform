@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "tool": "avbtool.py",
+  "version_reported": "avbtool 1.2.0",
+  "source_repository": "LineageOS/android_external_avb",
+  "source_commit": "fcf79925eb230fd8b773bec492659025b3a3d1da",
+  "source_url": "https://github.com/LineageOS/android_external_avb/blob/fcf79925eb230fd8b773bec492659025b3a3d1da/avbtool.py",
+  "bytes": 201929,
+  "sha256": "5f1883a0834e8f8458d22104ce6e5becb7159ee0262fbda7d3d0fd0441de4720",
+  "provenance": "AOSP-origin tool from pinned LineageOS Android 13 branch; license header retained in the local dependency; not independently rebuilt",
+  "vendored_in_repository": false
+}

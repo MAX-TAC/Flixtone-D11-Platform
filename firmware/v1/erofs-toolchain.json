@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "erofs_utils_version": "v1.9.4-gf36cadb5",
+  "provenance": "owner-provided Windows/Cygwin toolchain; binary source reproducibility not established",
+  "files": [
+    {
+      "file": "cygwin1.dll",
+      "bytes": 3234357,
+      "sha256": "d66788fce4ef1ce787fc1a83f2dd1e063e58bbf0d48ad93164ee195a983c035e"
+    },
+    {
+      "file": "mkfs.erofs.exe",
+      "bytes": 1923072,
+      "sha256": "8aebbe23c7fdf7d446f3bcd5d361a6f44e6b494a657ed2fb43908e90b8c877d3"
+    },
+    {
+      "file": "dump.erofs.exe",
+      "bytes": 1431040,
+      "sha256": "31abc61ed997bfd84563abe7eb59f4b1f2e991d0177212c6a40dca54a4bb06b2"
+    },
+    {
+      "file": "fsck.erofs.exe",
+      "bytes": 1443328,
+      "sha256": "42246917d422b58f55ba4f98c43dad1b6682c57f390133d4829066a2e11c0b05"
+    }
+  ]
+}

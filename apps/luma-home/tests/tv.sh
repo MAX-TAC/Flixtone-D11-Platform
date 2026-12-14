@@ -1,6 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
 [[ "$(adb shell getprop ro.kernel.qemu | tr -d '\r')" == 1 ]] || exit 3
+# Send Linux input events through the emulator keyboard. Injected shell keyevents
+# can reach the system policy directly, without exercising the service filter.
+hold(){
+  adb emu event send "EV_KEY:KEY_$1:1" EV_SYN:0:0
+  sleep 0.85
+  adb emu event send "EV_KEY:KEY_$1:0" EV_SYN:0:0
+  sleep 1
+}
 dir=apps/luma-home
 pkg=com.projectorlauncher
 mkdir -p evidence
@@ -113,21 +121,40 @@ adb shell am start -W -n dev.lumatest.demo10/android.app.Activity
 sleep 1
 adb shell am start -W -n dev.lumatest.demo11/android.app.Activity
 sleep 1
-adb shell input keyevent --longpress KEYCODE_BACK
+adb shell dumpsys input > evidence/input.txt
+hold BACK
 sleep 2
 adb shell dumpsys window | grep mCurrentFocus | tee evidence/longback.txt
-grep -q 'dev.lumatest.demo10/' evidence/longback.txt
+# A normal BACK would pop the top task. A second hold must bring it back.
+hold BACK
+adb shell dumpsys window | grep mCurrentFocus | tee evidence/back-again.txt
+hold BACK
+adb shell dumpsys window | grep mCurrentFocus | tee evidence/back-third.txt
 key HOME
 expect "$pkg/.MainActivity"
 sleep 2
-adb shell input keyevent --longpress KEYCODE_HOME
+hold HOME
 sleep 2
 shot longhome
 adb shell dumpsys window | grep mCurrentFocus | tee evidence/longhome.txt
 adb logcat -d -s PL ActivityTaskManager AndroidRuntime > evidence/gesture.txt
-grep -q 'RecentsActivity' evidence/longhome.txt
+if ! grep -q 'RecentsActivity' evidence/longhome.txt; then
+  # Capture the manual entry for diagnosis even on a failed remote test.
+  key HOME
+  key DPAD_UP
+  key DPAD_CENTER
+  key DPAD_CENTER
+  for i in {1..5}; do key DPAD_DOWN; done
+  key DPAD_CENTER
+  shot manual
+  adb shell dumpsys window | grep mCurrentFocus | tee evidence/manual.txt
+  exit 1
+fi
 key DPAD_CENTER
 expect "dev.lumatest.demo10/"
+grep -q 'dev.lumatest.demo10/' evidence/longback.txt
+grep -q 'dev.lumatest.demo11/' evidence/back-again.txt
+grep -q 'dev.lumatest.demo10/' evidence/back-third.txt
 key HOME
 expect "$pkg/.MainActivity"
 key DPAD_UP

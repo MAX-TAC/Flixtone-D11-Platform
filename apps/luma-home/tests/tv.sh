@@ -1,12 +1,19 @@
 #!/usr/bin/env bash
 set -euo pipefail
 [[ "$(adb shell getprop ro.kernel.qemu | tr -d '\r')" == 1 ]] || exit 3
-# Send Linux input events through the emulator keyboard. Injected shell keyevents
-# can reach the system policy directly, without exercising the service filter.
+# Use a virtual USB remote on the disposable TV AVD. Its Generic.kl maps
+# Linux 158 to Android BACK and 172 to HOME. Exercise the input filter directly.
 hold(){
-  adb emu event send "EV_KEY:KEY_$1:1" EV_SYN:0:0
-  sleep 0.85
-  adb emu event send "EV_KEY:KEY_$1:0" EV_SYN:0:0
+  local scan=158
+  if [[ "$1" == HOME ]]; then scan=172; fi
+  adb shell -T uinput - <<EVENTS
+{"id":1,"command":"register","name":"Luma Test Remote","vid":6353,"pid":797,"bus":"usb","configuration":[{"type":100,"data":[1]},{"type":101,"data":[28,103,105,106,108,158,172]}]}
+{"id":1,"command":"delay","duration":1300}
+{"id":1,"command":"inject","events":[1,$scan,1,0,0,0]}
+{"id":1,"command":"delay","duration":850}
+{"id":1,"command":"inject","events":[1,$scan,0,0,0,0]}
+{"id":1,"command":"delay","duration":600}
+EVENTS
   sleep 1
 }
 dir=apps/luma-home
@@ -121,6 +128,7 @@ adb shell am start -W -n dev.lumatest.demo10/android.app.Activity
 sleep 1
 adb shell am start -W -n dev.lumatest.demo11/android.app.Activity
 sleep 1
+adb shell grep -E ' (158|172) ' /system/usr/keylayout/Generic.kl || true
 adb shell dumpsys input > evidence/input.txt
 hold BACK
 sleep 2
@@ -137,7 +145,8 @@ hold HOME
 sleep 2
 shot longhome
 adb shell dumpsys window | grep mCurrentFocus | tee evidence/longhome.txt
-adb logcat -d -s PL ActivityTaskManager AndroidRuntime > evidence/gesture.txt
+adb logcat -d -s PL ActivityTaskManager AndroidRuntime InputReader EventHub Uinput > evidence/gesture.txt
+tail -n 26 evidence/gesture.txt
 if ! grep -q 'RecentsActivity' evidence/longhome.txt; then
   # Capture the manual entry for diagnosis even on a failed remote test.
   key HOME
@@ -148,6 +157,9 @@ if ! grep -q 'RecentsActivity' evidence/longhome.txt; then
   key DPAD_CENTER
   shot manual
   adb shell dumpsys window | grep mCurrentFocus | tee evidence/manual.txt
+  key DPAD_CENTER
+  sleep 1
+  adb shell dumpsys window | grep mCurrentFocus | tee evidence/manual-open.txt
   exit 1
 fi
 key DPAD_CENTER

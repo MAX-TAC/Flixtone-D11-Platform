@@ -179,7 +179,9 @@ public class RecentsView extends View {
                 if(li==null) continue;
                 ApplicationInfo ai = pm.getApplicationInfo(pkg, 0);
                 String label = pm.getApplicationLabel(ai).toString();
-                Drawable banner=pm.getApplicationBanner(pkg);
+                android.content.pm.ResolveInfo activity=pm.resolveActivity(li,0);
+                Drawable banner=activity==null?null:activity.loadBanner(pm);
+                if(banner==null)banner=pm.getApplicationBanner(pkg);
                 if(banner==null)banner=pm.getApplicationIcon(pkg);
                 li.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                 out.add(new RecentApp(label, pkg, banner, li));

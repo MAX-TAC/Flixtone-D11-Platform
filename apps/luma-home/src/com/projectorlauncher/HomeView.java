@@ -682,7 +682,7 @@ public class HomeView extends View {
         if(active && !focusOnButtons && focusIndex<apps.size()){
             String label=moveMode?"Переместить  ·  OK — сохранить  ·  BACK — отменить":apps.get(focusIndex).label;
             float x=left+pad+(focusIndex%cols+.5f)*cell;
-            drawTooltip(canvas,label,x,selectedIcon.top);
+            drawTooltip(canvas,label,x,top);
         }
     }
 

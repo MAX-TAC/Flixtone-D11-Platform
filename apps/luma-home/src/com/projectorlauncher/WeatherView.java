@@ -135,7 +135,7 @@ public class WeatherView extends View {
         canvas.drawText("Погода", cx, top + dp(40), titlePaint);
 
         if (data == null) {
-            canvas.drawText(finished ? "Нет данных о погоде" : "Загрузка…", cx, top + dp(120), curDescPaint);
+            canvas.drawText(getContext().getSharedPreferences("weather",0).getBoolean("disabled",false)?"Погода отключена в настройках":finished ? "Нет данных о погоде" : "Загрузка…", cx, top + dp(120), curDescPaint);
             canvas.drawText("НАЗАД — закрыть", dp(40), h - dp(28), hintPaint);
             return;
         }

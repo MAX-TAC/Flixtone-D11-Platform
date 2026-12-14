@@ -51,7 +51,7 @@ public class HomeView extends View {
     private final Path platePath = new Path();
 
     private Bitmap wallpaper;
-    private boolean darkText = true;
+    private boolean darkText;
     private boolean darkTextMode = true;
     private List<AppInfo> apps = new ArrayList<>();
 
@@ -92,7 +92,9 @@ public class HomeView extends View {
             if(!active)return;
             updateClock();
             long now=System.currentTimeMillis();
-            if(now>=nextWeather){nextWeather=now+3600000;loadWeatherAsync();}
+            if(now>=nextWeather && !getContext().getSharedPreferences("weather",0).getBoolean("disabled",false)){
+                nextWeather=now+3600000;loadWeatherAsync();
+            }
             if("online".equals(wallpaperMode) && !wallBusy) updateWallpaper();
             invalidate();
             postDelayed(this,Logic.untilMinute(now));
@@ -133,7 +135,7 @@ public class HomeView extends View {
         tooltipTextPaint.setColor(Color.WHITE);
         tooltipTextPaint.setTypeface(Typeface.DEFAULT_BOLD);
 
-        platePaint.setColor(0xC3000000);
+        platePaint.setColor(0xBF000000);
         focusPaint.setColor(0xFFE0F1FF);
         rowPaint.setColor(0x32FFFFFF);
         underlinePaint.setColor(0xFF8FCEFF);
@@ -315,7 +317,7 @@ public class HomeView extends View {
                 final Weather.Data d = Weather.fetch(c);
                 post(new Runnable() {
                     @Override public void run() {
-                        if (d != null) {
+                        if (d != null && isAttachedToWindow()) {
                             weatherData = d;
                             updateClock();
                             invalidate();
@@ -389,8 +391,8 @@ public class HomeView extends View {
             if (moveIndex < cols) return -1;
             return moveIndex - cols;
         } else if (dy == 1) { // вниз
-            int n = moveIndex + cols;
-            return n < apps.size() ? n : -1;
+            int n=Logic.down(moveIndex,apps.size(),cols);
+            return n==moveIndex ? -1 : n;
         } else {
             int col = moveIndex % cols;
             if (dx == -1 && col <= 0) return -1;

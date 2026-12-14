@@ -20,6 +20,7 @@ public class PowerService extends AccessibilityService {
 
     private final Logic.Hold home = new Logic.Hold();
     private final Logic.Hold back = new Logic.Hold();
+    private String foreground;
     private final List<String> history = new ArrayList<>();
 
     @Override
@@ -38,6 +39,7 @@ public class PowerService extends AccessibilityService {
             if (event.getEventType() == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED
                     && event.getPackageName() != null) {
                 String pkg = event.getPackageName().toString();
+                if(!pkg.equals("com.android.systemui") && !pkg.equals("android")) foreground=pkg;
                 if (!pkg.equals(getPackageName()) && !pkg.equals("com.android.systemui") && !pkg.equals("android")) {
                     history.remove(pkg);
                     history.add(0, pkg);
@@ -63,13 +65,14 @@ public class PowerService extends AccessibilityService {
     }
 
     private void openPreviousApp() {
-        String cur = currentForeground();
+        String cur=foreground!=null?foreground:currentForeground();
         if(cur==null && !history.isEmpty() && MainActivity.instance==null) cur=history.get(0);
         PackageManager pm = getPackageManager();
         for (String p : history) {
             if (p.equals(getPackageName())) continue;
             if (cur != null && p.equals(cur)) continue;
-            Intent li = Apps.launch(pm,p);
+            Intent li;
+            try{li=Apps.launch(pm,p);}catch(RuntimeException ignored){continue;}
             if (li != null) {
                 li.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                 try { startActivity(li); return; } catch (RuntimeException ignored) { }
@@ -88,7 +91,7 @@ public class PowerService extends AccessibilityService {
             return true;
         }
         if(event.getAction()!=KeyEvent.ACTION_UP) return false;
-        boolean held=key.up(event.getEventTime(),isHome?350:400,event.isCanceled());
+        boolean held=key.up(Math.max(event.getEventTime(),SystemClock.uptimeMillis()),isHome?350:400,event.isCanceled());
         if(event.isCanceled()) return true;
         RecentsActivity recent=RecentsActivity.instance;
         if(held && recent==null) {

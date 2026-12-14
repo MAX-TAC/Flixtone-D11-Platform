@@ -4,11 +4,11 @@ set -euo pipefail
 dir=apps/luma-home
 pkg=com.projectorlauncher
 mkdir -p evidence
-trap 'adb exec-out screencap -p > evidence/last.png || true; adb shell dumpsys window windows > evidence/window.txt || true; adb logcat -d -b crash >evidence/crash.txt || true' EXIT
+trap 'adb exec-out screencap -p > evidence/last.png || true; adb shell dumpsys window > evidence/window.txt || true; adb logcat -d -b crash >evidence/crash.txt || true' EXIT
 shot(){ sleep 0.7; adb exec-out screencap -p > "evidence/$1.png"; }
 key(){ adb shell input keyevent "$1"; sleep 0.45; }
 expect(){ for i in {1..20}; do
-  f=$(adb shell dumpsys window windows | grep mCurrentFocus || true)
+  f=$(adb shell dumpsys window | grep mCurrentFocus || true)
   if [[ "$f" == *"$1"* ]]; then echo "$f" | tee -a evidence/focus.txt; return; fi
   sleep 1
 done; echo "Expected $1 saw $f"; return 1; }
@@ -17,18 +17,28 @@ adb shell wm size 1920x1080
 adb shell wm density 320
 adb shell settings put global device_provisioned 1
 adb shell settings put secure user_setup_complete 1
+adb shell settings put secure tv_user_setup_complete 1
+adb shell svc power stayon true
 adb shell settings put secure immersive_mode_confirmations confirmed
 adb shell input keyevent WAKEUP
 adb shell wm dismiss-keyguard
-adb install -r "$dir/build/LumaHome-0.2.apk"
-for apk in "$RUNNER_TEMP"/fakes/*.apk; do adb install "$apk" >/dev/null; done
-adb shell cmd package set-home-activity "$pkg/.MainActivity"
+adb install --no-incremental -r "$dir/build/LumaHome-0.2.apk"
+for apk in "$RUNNER_TEMP"/fakes/*.apk; do adb install --no-incremental "$apk" >/dev/null; done
+adb shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.LEANBACK_LAUNCHER -p "$pkg" | tee evidence/resolve.txt
+adb shell cmd package set-home-activity --user 0 "$pkg/.MainActivity"
 adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LEANBACK_LAUNCHER -p "$pkg"
 expect "$pkg/.MainActivity"
 sleep 2
 shot setup
 key DPAD_CENTER
 shot language
+key DPAD_CENTER
+shot wifi
+key DPAD_DOWN
+key DPAD_CENTER
+shot city
+key DPAD_DOWN
+key DPAD_DOWN
 key DPAD_CENTER
 sleep 3
 shot home
@@ -58,7 +68,7 @@ key BACK
 shot dots
 adb shell am start -W -a android.settings.SETTINGS
 sleep 2
-adb shell dumpsys window windows | grep mCurrentFocus > evidence/other.txt
+adb shell dumpsys window | grep mCurrentFocus > evidence/other.txt
 ! grep -q "$pkg/" evidence/other.txt
 key HOME
 expect "$pkg/.MainActivity"
@@ -71,11 +81,11 @@ expect "$pkg/.MainActivity"
 shot reboot
 adb shell am start -W -a android.settings.SETTINGS
 sleep 1
-f=$(adb shell dumpsys window windows | grep mCurrentFocus)
+f=$(adb shell dumpsys window | grep mCurrentFocus)
 echo "$f" >> evidence/other.txt
 [[ "$f" != *"$pkg/"* && "$f" != *"null"* ]]
 sleep 15
-f2=$(adb shell dumpsys window windows | grep mCurrentFocus)
+f2=$(adb shell dumpsys window | grep mCurrentFocus)
 echo "$f2" >> evidence/other.txt
 [[ "$f2" != *"$pkg/"* && "$f2" != *"null"* ]]
 key HOME
@@ -83,4 +93,13 @@ expect "$pkg/.MainActivity"
 shot returned
 adb logcat -d -b crash > evidence/crash.txt
 if grep -q "$pkg" evidence/crash.txt; then exit 1; fi
+adb shell settings put secure enabled_accessibility_services com.projectorlauncher/com.projectorlauncher.PowerService
+adb shell settings put secure accessibility_enabled 1
+sleep 3
+adb shell input keyevent --longpress KEYCODE_HOME
+sleep 1
+shot longhome
+adb shell dumpsys window | grep mCurrentFocus > evidence/longhome.txt
+key BACK
+adb shell dumpsys accessibility > evidence/accessibility.txt
 echo PASS > evidence/result.txt

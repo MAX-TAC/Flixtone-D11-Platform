@@ -100,7 +100,7 @@ public class SettingsActivity extends Activity {
         scroll.addView(list,new ScrollView.LayoutParams(-1,-2));
         String mode=pref("wallpaper","image");
         String cols=pref("cols","10");
-        String city=getSharedPreferences("weather",0).getString("city","Авто");
+        String city=getSharedPreferences("weather",0).getBoolean("disabled",false)?"Выключена":getSharedPreferences("weather",0).getString("city","Авто");
         switch(page) {
             case 0:
                 row("Настройки лаунчера","›",()->show(1,0));
@@ -143,6 +143,10 @@ public class SettingsActivity extends Activity {
             case 4:
                 row("Выбрать город",city,this::chooseCity);
                 row("Определить по IP","›",()->changeCity(null));
+                row("Выключить погоду","›",()->{
+                    getSharedPreferences("weather",0).edit().clear().putBoolean("disabled",true).apply();
+                    refresh();
+                });
                 break;
             case 5:
                 row("Удержание HOME","Диспетчер",()->startActivity(new Intent(this,RecentsActivity.class)));
@@ -194,32 +198,11 @@ public class SettingsActivity extends Activity {
         return super.dispatchKeyEvent(e);
     }
     private void changeCity(Weather.Place place) {
-        SharedPreferences.Editor ed=getSharedPreferences("weather",0).edit().clear();
-        if(place!=null) ed.putString("city",place.name).putString("lat",""+place.lat).putString("lon",""+place.lon);
-        ed.apply();refresh();
+        CityPicker.save(this,place);
+        refresh();
     }
     private void chooseCity(){
-        EditText box=new EditText(this);
-        box.setSingleLine();
-        new AlertDialog.Builder(this).setTitle("Название города").setView(box)
-            .setNegativeButton("Отмена",null).setPositiveButton("Найти",(dialog,id)->{
-                String q=box.getText().toString().trim();
-                if(q.isEmpty())return;
-                message("Поиск города…");
-                new Thread(()->{
-                    try {
-                        java.util.List<Weather.Place> matches=Weather.search(q);
-                        String[] lines=new String[matches.size()];
-                        for(int i=0;i<lines.length;i++) lines[i]=matches.get(i).name+"  "+matches.get(i).detail;
-                        runOnUiThread(()->{
-                            if(isFinishing()||isDestroyed()||page!=4)return;
-                            if(lines.length==0){message("Город не найден. Проверьте подключение");return;}
-                            new AlertDialog.Builder(this).setTitle("Выберите город")
-                                .setItems(lines,(d,k)->changeCity(matches.get(k))).show();
-                        });
-                    } catch(Exception e) {runOnUiThread(()->message("Не удалось выполнить поиск"));}
-                },"city").start();
-            }).show();
+        CityPicker.show(this,place->{if(page==4)changeCity(place);});
     }
     @Override protected void onActivityResult(int request,int result,Intent data){
         super.onActivityResult(request,result,data);

@@ -61,7 +61,7 @@ final class Weather {
 
     /** Поиск города по названию (Open-Meteo geocoding). Вызывать вне основного потока. */
     static List<Place> search(String q) throws Exception {
-        String url = "https://geocoding-api.open-meteo.com/v1/search?count=8&language=en&name="
+        String url = "https://geocoding-api.open-meteo.com/v1/search?count=8&language=ru&name="
                 + URLEncoder.encode(q, "UTF-8");
         String body = httpGet(url);
         List<Place> out = new ArrayList<>();
@@ -96,6 +96,8 @@ final class Weather {
 
     static Data fetch(Context c) {
         SharedPreferences sp = c.getSharedPreferences("weather", Context.MODE_PRIVATE);
+        if(sp.getBoolean("disabled",false))return null;
+        long change=sp.getLong("generation",0);
         double lat = 0, lon = 0;
         String city = sp.getString("city", null);
         String latS = sp.getString("lat", null);
@@ -111,12 +113,13 @@ final class Weather {
                     lat = o.optDouble("latitude", 0);
                     lon = o.optDouble("longitude", 0);
                     city = o.optString("city", "");
+                    if(sp.getBoolean("disabled",false)||sp.getLong("generation",0)!=change)return null;
                     sp.edit().putString("lat", String.valueOf(lat)).putString("lon", String.valueOf(lon))
                             .putString("city", city == null ? "" : city).apply();
                 } catch (Exception ignored) { }
             }
         }
-        if (lat == 0 && lon == 0) { lat = 55.7558; lon = 37.6173; city = "Москва"; }
+        if (lat == 0 && lon == 0) return null;
 
         String url = "https://api.open-meteo.com/v1/forecast?latitude=" + lat + "&longitude=" + lon
                 + "&current=temperature_2m,weather_code"
@@ -150,6 +153,7 @@ final class Weather {
                     d.days.add(day);
                 }
             }
+            if(sp.getBoolean("disabled",false)||sp.getLong("generation",0)!=change)return null;
             save(c, d);
             return d;
         } catch (Exception e) {

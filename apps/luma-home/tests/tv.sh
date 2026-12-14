@@ -87,6 +87,7 @@ for i in {1..80}; do if [[ "$(adb shell getprop sys.boot_completed | tr -d '\r')
 adb shell input keyevent WAKEUP
 adb shell wm dismiss-keyguard
 expect "$pkg/.MainActivity"
+sleep 3
 shot reboot
 adb shell am start -W -a android.settings.SETTINGS
 sleep 1
@@ -105,13 +106,9 @@ adb logcat -d -b crash > evidence/crash.txt
 if grep -q "$pkg" evidence/crash.txt; then exit 1; fi
 adb shell settings put secure enabled_accessibility_services com.projectorlauncher/com.projectorlauncher.PowerService
 adb shell settings put secure accessibility_enabled 1
-sleep 3
-adb shell input keyevent --longpress KEYCODE_HOME
-sleep 1
-shot longhome
-adb shell dumpsys window | grep mCurrentFocus > evidence/longhome.txt
-key BACK
+sleep 5
 adb shell dumpsys accessibility > evidence/accessibility.txt
+grep -q 'Bound services:.*Luma Home' evidence/accessibility.txt
 adb shell am start -W -n dev.lumatest.demo10/android.app.Activity
 sleep 1
 adb shell am start -W -n dev.lumatest.demo11/android.app.Activity
@@ -119,6 +116,18 @@ sleep 1
 adb shell input keyevent --longpress KEYCODE_BACK
 sleep 2
 adb shell dumpsys window | grep mCurrentFocus | tee evidence/longback.txt
+grep -q 'dev.lumatest.demo10/' evidence/longback.txt
+key HOME
+expect "$pkg/.MainActivity"
+sleep 2
+adb shell input keyevent --longpress KEYCODE_HOME
+sleep 2
+shot longhome
+adb shell dumpsys window | grep mCurrentFocus | tee evidence/longhome.txt
+adb logcat -d -s PL ActivityTaskManager AndroidRuntime > evidence/gesture.txt
+grep -q 'RecentsActivity' evidence/longhome.txt
+key DPAD_CENTER
+expect "dev.lumatest.demo10/"
 key HOME
 expect "$pkg/.MainActivity"
 key DPAD_UP

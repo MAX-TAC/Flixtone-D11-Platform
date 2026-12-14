@@ -28,11 +28,15 @@ final class Logic {
     }
     static class Hold {
         private long start = -1;
-        void down(long time,int repeat) { if(repeat==0) start=time; }
+        private boolean longPress;
+        void down(long time,int repeat, boolean flagged) {
+            if (repeat==0) { start=time; longPress=false; }
+            if (start>=0 && flagged) longPress=true;
+        }
         boolean up(long time,int threshold,boolean canceled) {
             long down=start;
             start=-1;
-            return !canceled && down>=0 && time-down>=threshold;
+            return !canceled && down>=0 && (longPress || time-down>=threshold);
         }
     }
 }

@@ -62,9 +62,11 @@ public class RecentsView extends View {
     private long totalMem = 1;
     private long availMem = 0;
     private String memText = "";
+    private final boolean canStop;
 
     public RecentsView(Context c) {
         super(c);
+        canStop = c.checkSelfPermission("android.permission.FORCE_STOP_PACKAGES")==PackageManager.PERMISSION_GRANTED;
         setBackgroundColor(Color.TRANSPARENT);
         setFocusable(true);
         setFocusableInTouchMode(true);
@@ -164,7 +166,11 @@ public class RecentsView extends View {
             }
         } catch (Throwable ignored) {
         }
-        // если задач нет — список остаётся пустым (никакой истории)
+        // Without task access, show the recent foreground history of this service session.
+        if (c.checkSelfPermission("android.permission.REAL_GET_TASKS")!=PackageManager.PERMISSION_GRANTED) {
+            packages.clear();
+            for(String p : PowerService.recentHistory()) if(!skip.contains(p)) packages.add(p);
+        }
 
         for (String pkg : packages) {
             if (pkg.equals(c.getPackageName()) || seen.contains(pkg)) continue;
@@ -194,7 +200,7 @@ public class RecentsView extends View {
     }
 
     private int itemCount() {
-        return recents.size() + 1;
+        return recents.size() + (canStop ? 1 : 0);
     }
 
     private void finishNoAnim() {
@@ -238,11 +244,11 @@ public class RecentsView extends View {
 
     private void openSelected() {
         if (recents.isEmpty() || closingIdx >= 0) return;
-        if (selected >= recents.size()) { // корзина
+        if (canStop && selected >= recents.size()) { // корзина
             closeAll();
             return;
         }
-        if (selected < 0) return;
+        if (selected < 0 || selected>=recents.size()) return;
         try {
             getContext().startActivity(recents.get(selected).launch);
         } catch (Throwable ignored) {
@@ -252,7 +258,7 @@ public class RecentsView extends View {
 
     private void closeSelected() {
         if (closingIdx >= 0) return;
-        if (selected < 0 || selected >= recents.size()) return;
+        if (!canStop || selected < 0 || selected >= recents.size()) return;
         closingIdx = selected;
         closeAnim = 0f;
         if (closeAnimator != null) closeAnimator.cancel();
@@ -323,14 +329,14 @@ public class RecentsView extends View {
 
         if (recents.isEmpty() && closingIdx < 0) {
             hintPaint.setTextSize(dp(18));
-            canvas.drawText("Нет запущенных приложений", w / 2f, h / 2f, hintPaint);
+            canvas.drawText("Нет недавних приложений", w / 2f, h / 2f, hintPaint);
             hintPaint.setTextSize(dp(15));
         } else {
             drawCards(canvas, w, h);
             if (closingIdx >= 0) drawClosingCard(canvas, w, h);
         }
 
-        if(!recents.isEmpty())canvas.drawText(selected==recents.size()?"OK — закрыть все приложения":"▲  Закрыть приложение     ·     OK  Открыть",w/2f,h-dp(34),hintPaint);
+        if(!recents.isEmpty())canvas.drawText(!canStop?"Недавние приложения     ·     OK  Открыть":selected==recents.size()?"OK — закрыть все приложения":"▲  Закрыть приложение     ·     OK  Открыть",w/2f,h-dp(34),hintPaint);
     }
 
     private String gb(long bytes) {
@@ -355,7 +361,7 @@ public class RecentsView extends View {
             float cx = w / 2f + off * (cardW + gap);
             float left = cx - cw / 2f;
             float top = cy - ch / 2f;
-            if (i == n - 1) {
+            if (canStop && i == n - 1) {
                 drawTrash(canvas, left, top, cw, ch, sel);
             } else {
                 drawCard(canvas, recents.get(i), left, top, cw, ch, sel);

@@ -23,11 +23,15 @@ public class LogicTest {
             }
         }
         Logic.Hold key=new Logic.Hold();
-        key.down(100,0); key.down(500,1); key.down(590,2);
+        key.down(100,0,false); key.down(500,1,false); key.down(590,2,false);
         assert key.up(600,400,false);
         assert !key.up(900,400,false);
-        key.down(900,0); assert !key.up(1010,400,false);
-        key.down(1300,0); assert !key.up(1900,400,true);
+        key.down(900,0,false); assert !key.up(1010,400,false);
+        key.down(1300,0,false); assert !key.up(1900,400,true);
+        key.down(2000,0,false); key.down(2002,1,true);
+        assert key.up(2003,350,false);
+        key.down(2010,0,false); assert !key.up(2011,350,false);
+        key.down(2100,0,false); key.down(2150,1,true); assert !key.up(2152,350,true);
         assert Logic.untilMinute(60000)==60000 && Logic.untilMinute(119999)==1;
         assert Logic.due("boot",100,110,1,2) && !Logic.due("boot",100,110,2,2);
         assert !Logic.due("1",100,200,1,2) && Logic.due("1",100,3600100,1,1);

@@ -5,7 +5,7 @@ import android.accessibilityservice.AccessibilityServiceInfo;
 import android.app.ActivityManager;
 import android.content.Intent;
 import android.content.pm.PackageManager;
-import android.os.SystemClock;
+import java.util.concurrent.CopyOnWriteArrayList;
 import android.view.KeyEvent;
 import android.view.accessibility.AccessibilityEvent;
 
@@ -21,7 +21,12 @@ public class PowerService extends AccessibilityService {
     private final Logic.Hold home = new Logic.Hold();
     private final Logic.Hold back = new Logic.Hold();
     private String foreground;
-    private final List<String> history = new ArrayList<>();
+    private static final List<String> history = new CopyOnWriteArrayList<>();
+    static List<String> recentHistory() { return new ArrayList<>(history); }
+    @Override public void onDestroy() {
+        history.clear();
+        super.onDestroy();
+    }
 
     @Override
     protected void onServiceConnected() {
@@ -87,11 +92,11 @@ public class PowerService extends AccessibilityService {
         boolean isHome=code==KeyEvent.KEYCODE_HOME;
         Logic.Hold key=isHome ? home : back;
         if(event.getAction()==KeyEvent.ACTION_DOWN) {
-            key.down(SystemClock.uptimeMillis(),event.getRepeatCount());
+            key.down(event.getEventTime(),event.getRepeatCount(),event.isLongPress());
             return true;
         }
         if(event.getAction()!=KeyEvent.ACTION_UP) return false;
-        boolean held=key.up(SystemClock.uptimeMillis(),isHome?350:400,event.isCanceled());
+        boolean held=key.up(event.getEventTime(),isHome?350:400,event.isCanceled());
         if(event.isCanceled()) return true;
         RecentsActivity recent=RecentsActivity.instance;
         if(held && recent==null) {
@@ -100,7 +105,7 @@ public class PowerService extends AccessibilityService {
                     startActivity(new Intent(this, RecentsActivity.class)
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_MULTIPLE_TASK
                             |Intent.FLAG_ACTIVITY_NO_ANIMATION));
-                } catch(RuntimeException ignored) { performGlobalAction(GLOBAL_ACTION_HOME); }
+                } catch(RuntimeException error) { android.util.Log.w("PL","Cannot open recents",error); performGlobalAction(GLOBAL_ACTION_HOME); }
             } else openPreviousApp();
         } else if(isHome && recent!=null) {
             recent.fadeAndFinish();

@@ -9,12 +9,21 @@ public class WeatherView extends View {
     private Weather.Data data;
     private boolean finished,loading;
     private String error="";
+    private Bitmap fallback;
     private final Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);
     public WeatherView(Context c){super(c);setFocusable(true);setFocusableInTouchMode(true);}
     private float dp(float v){return v*getResources().getDisplayMetrics().density;}
-    @Override protected void onAttachedToWindow(){super.onAttachedToWindow();requestFocus();data=Weather.cached(getContext());reload();}
+    @Override protected void onAttachedToWindow(){
+        super.onAttachedToWindow();requestFocus();data=Weather.cached(getContext());
+        if(MainActivity.instance==null || MainActivity.instance.home==null)new Thread(()->{
+            Bitmap b=Wallpaper.load(getContext());post(()->{if(isAttachedToWindow()){fallback=b;invalidate();}});
+        },"forecast-background").start();
+        reload();
+    }
     private void reload(){
-        if(loading)return;loading=true;error="";invalidate();
+        if(loading)return;
+        if(getContext().getSharedPreferences("weather",0).getBoolean("disabled",false)){finished=true;error="";invalidate();return;}
+        loading=true;error="";invalidate();
         new Thread(()->{
             Weather.Data next=Weather.fetch(getContext());
             post(()->{if(!isAttachedToWindow())return;loading=false;finished=true;
@@ -27,7 +36,12 @@ public class WeatherView extends View {
     }
     private String day(String iso){try{return new SimpleDateFormat("EEE, d MMM",Locale.forLanguageTag("ru")).format(new SimpleDateFormat("yyyy-MM-dd",Locale.US).parse(iso));}catch(Exception e){return iso;}}
     @Override protected void onDraw(Canvas c){
-        float w=getWidth(),h=getHeight();c.drawColor(0xBF000000);
+        float w=getWidth(),h=getHeight();
+        HomeView home=MainActivity.instance==null?null:MainActivity.instance.home;
+        if(home!=null)home.drawBackground(c,w,h);
+        else if(fallback!=null)c.drawBitmap(fallback,Wallpaper.crop(fallback,(int)w,(int)h),new RectF(0,0,w,h),p);
+        else c.drawColor(0xFF17191D);
+        c.drawColor(0xBF000000);
         text(c,"Погода",dp(44),dp(48),24,-1,Paint.Align.LEFT);
         boolean disabled=getContext().getSharedPreferences("weather",0).getBoolean("disabled",false);
         if(disabled){text(c,"Погода выключена. Включите её в настройках лаунчера.",w/2,h/2,20,-1,Paint.Align.CENTER);}

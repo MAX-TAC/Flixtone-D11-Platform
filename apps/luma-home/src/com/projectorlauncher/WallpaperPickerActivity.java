@@ -36,7 +36,8 @@ public class WallpaperPickerActivity extends OverlayActivity {
                 if(isFinishing()||isDestroyed())return;
                 if(ids.isEmpty())label("Изображения не найдены. Скопируйте картинки в папку Pictures или выберите их через файловый менеджер.");
                 for(int i=0;i<ids.size();i++){
-                    final long id=ids.get(i);Button b=new Button(this);b.setText(names.get(i));list.addView(b);
+                    final long id=ids.get(i);Button b=new Button(this);b.setAllCaps(false);b.setText(names.get(i));list.addView(b);
+                    if(i==0)b.requestFocus();
                     b.setOnClickListener(v->{b.setEnabled(false);new Thread(()->{
                         boolean ok=Wallpaper.importPhoto(this,ContentUris.withAppendedId(MediaStore.Images.Media.EXTERNAL_CONTENT_URI,id));
                         runOnUiThread(()->{if(isDestroyed())return;if(ok)finish();else{b.setEnabled(true);Toast.makeText(this,"Не удалось прочитать изображение",0).show();}});

@@ -531,14 +531,18 @@ public class HomeView extends View {
 
     // ---------- отрисовка ----------
 
+    void drawBackground(Canvas canvas,float w,float h){
+        if("gray".equals(wallpaperMode))canvas.drawColor(0xFFE9E9EC);
+        else if("white".equals(wallpaperMode))canvas.drawColor(Color.WHITE);
+        else if(wallpaper!=null)canvas.drawBitmap(wallpaper,srcRect,destRect,imagePaint);
+        else canvas.drawColor(0xFF17191D);
+    }
     @Override
     protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);
         float w=getWidth(),h=getHeight();
         if(w<=0 || h<=0)return;
-        if("gray".equals(wallpaperMode))canvas.drawColor(0xFFE9E9EC);
-        else if("white".equals(wallpaperMode))canvas.drawColor(Color.WHITE);
-        else if(wallpaper!=null)canvas.drawBitmap(wallpaper,srcRect,destRect,imagePaint);
+        drawBackground(canvas,w,h);
         applyTextColors();
         float p=expandProgress;
         if(p>0){

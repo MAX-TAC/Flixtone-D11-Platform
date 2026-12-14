@@ -85,6 +85,9 @@ key BACK
 key BACK
 expect "$pkg/.MainActivity"
 shot dots
+adb shell am instrument -w dev.lumatest.forecast/.ForecastFixture
+adb shell am start -W -n "$pkg/.MainActivity"
+expect "$pkg/.MainActivity"
 key DPAD_UP
 key DPAD_LEFT
 key DPAD_CENTER
@@ -99,9 +102,9 @@ key DPAD_DOWN
 key DPAD_CENTER
 ui weather-settings "Показывать погоду"
 key DPAD_CENTER
-ui weather-on "Включено"
-key DPAD_CENTER
 ui weather-off "Выключено"
+key DPAD_CENTER
+ui weather-on "Включено"
 key DPAD_DOWN
 key DPAD_DOWN
 ui ip-focus "Определить по IP"

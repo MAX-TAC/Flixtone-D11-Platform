@@ -41,5 +41,5 @@ jobs:
           name: Luma-Home-TV
           path: |
             evidence/
-            apps/luma-home/build/LumaHome-0.2.apk
+            apps/luma-home/build/LumaHome-0.3.apk
           retention-days: 10

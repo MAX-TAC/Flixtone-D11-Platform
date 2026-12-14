@@ -1,179 +1,63 @@
 package com.projectorlauncher;
-
 import android.app.Activity;
 import android.content.Context;
-import android.graphics.Canvas;
-import android.graphics.Color;
-import android.graphics.Paint;
-import android.graphics.RectF;
-import android.graphics.Typeface;
-import android.view.KeyEvent;
-import android.view.View;
-
+import android.graphics.*;
+import android.view.*;
 import java.text.SimpleDateFormat;
-import java.util.Date;
 import java.util.Locale;
-
-/** Экран погоды: оконная панель справа в стиле меню настроек. */
 public class WeatherView extends View {
-
     private Weather.Data data;
-    private boolean finished;
-
-    private final Paint bgPaint = new Paint();
-    private final Paint panelPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint rowBgPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint titlePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint cityPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint curPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint curDescPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint rowPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint rowRightPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint linePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint hintPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-
-    public WeatherView(Context c) {
-        super(c);
-        setFocusable(true);
-        setFocusableInTouchMode(true);
-
-        bgPaint.setColor(Color.parseColor("#BF000000"));
-        panelPaint.setColor(Color.parseColor("#F5292929"));
-        rowBgPaint.setColor(Color.parseColor("#FF454545"));
-
-        titlePaint.setColor(Color.WHITE);
-        titlePaint.setTextSize(dp(20));
-        titlePaint.setTypeface(Typeface.DEFAULT_BOLD);
-        titlePaint.setTextAlign(Paint.Align.CENTER);
-
-        cityPaint.setColor(Color.parseColor("#C9CED6"));
-        cityPaint.setTextSize(dp(15));
-        cityPaint.setTextAlign(Paint.Align.CENTER);
-
-        curPaint.setColor(Color.WHITE);
-        curPaint.setTextSize(dp(56));
-        curPaint.setTypeface(Typeface.create("sans-serif-thin", Typeface.NORMAL));
-        curPaint.setTextAlign(Paint.Align.CENTER);
-
-        curDescPaint.setColor(Color.parseColor("#C9CED6"));
-        curDescPaint.setTextSize(dp(17));
-        curDescPaint.setTextAlign(Paint.Align.CENTER);
-
-        rowPaint.setColor(Color.parseColor("#EEF1F4"));
-        rowPaint.setTextSize(dp(15));
-
-        rowRightPaint.setColor(Color.parseColor("#C9CED6"));
-        rowRightPaint.setTextSize(dp(15));
-        rowRightPaint.setTextAlign(Paint.Align.RIGHT);
-
-        linePaint.setColor(Color.parseColor("#33FFFFFF"));
-        linePaint.setStrokeWidth(dp(1.5f));
-
-        hintPaint.setColor(Color.parseColor("#99FFFFFF"));
-        hintPaint.setTextSize(dp(14));
-        hintPaint.setTextAlign(Paint.Align.LEFT);
+    private boolean finished,loading;
+    private String error="";
+    private final Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);
+    public WeatherView(Context c){super(c);setFocusable(true);setFocusableInTouchMode(true);}
+    private float dp(float v){return v*getResources().getDisplayMetrics().density;}
+    @Override protected void onAttachedToWindow(){super.onAttachedToWindow();requestFocus();data=Weather.cached(getContext());reload();}
+    private void reload(){
+        if(loading)return;loading=true;error="";invalidate();
+        new Thread(()->{
+            Weather.Data next=Weather.fetch(getContext());
+            post(()->{if(!isAttachedToWindow())return;loading=false;finished=true;
+                if(next!=null)data=next;else error=data==null?"Нет данных. Проверьте сеть и выбранный город.":"Не удалось обновить. Показан сохранённый прогноз.";
+                invalidate();});
+        },"forecast").start();
     }
-
-    private float dp(float v) {
-        return v * getResources().getDisplayMetrics().density;
+    private void text(Canvas c,String s,float x,float y,float size,int color,Paint.Align align){
+        p.setColor(color);p.setTextSize(dp(size));p.setTypeface(Typeface.DEFAULT);p.setTextAlign(align);c.drawText(s,x,y,p);
     }
-
-    @Override
-    protected void onAttachedToWindow() {
-        super.onAttachedToWindow();
-        requestFocus();
-        Weather.Data cached = Weather.cached(getContext());
-        if (cached != null) {
-            data = cached;
-            invalidate();
-        }
-        final Context c = getContext();
-        new Thread(new Runnable() {
-            @Override public void run() {
-                final Weather.Data d = Weather.fetch(c);
-                post(new Runnable() {
-                    @Override public void run() {
-                        finished = true;
-                        invalidate();
-                        if (d != null) {
-                            data = d;
-                            invalidate();
-                        }
-                    }
-                });
+    private String day(String iso){try{return new SimpleDateFormat("EEE, d MMM",Locale.forLanguageTag("ru")).format(new SimpleDateFormat("yyyy-MM-dd",Locale.US).parse(iso));}catch(Exception e){return iso;}}
+    @Override protected void onDraw(Canvas c){
+        float w=getWidth(),h=getHeight();c.drawColor(0xBF000000);
+        text(c,"Погода",dp(44),dp(48),24,-1,Paint.Align.LEFT);
+        boolean disabled=getContext().getSharedPreferences("weather",0).getBoolean("disabled",false);
+        if(disabled){text(c,"Погода выключена. Включите её в настройках лаунчера.",w/2,h/2,20,-1,Paint.Align.CENTER);}
+        else if(data==null){text(c,finished?error:"Загрузка прогноза…",w/2,h/2,20,-1,Paint.Align.CENTER);}
+        else{
+            text(c,data.city,dp(44),dp(91),21,0xFFCED8E2,Paint.Align.LEFT);
+            text(c,Weather.tempStr(data.temp),dp(44),dp(196),80,-1,Paint.Align.LEFT);
+            text(c,Weather.describe(data.code),dp(46),dp(232),22,-1,Paint.Align.LEFT);
+            float detailX=w*.45f;
+            if(!Double.isNaN(data.feels))text(c,"Ощущается как "+Weather.tempStr(data.feels),detailX,dp(136),20,-1,Paint.Align.LEFT);
+            if(!Double.isNaN(data.humidity))text(c,"Влажность "+Math.round(data.humidity)+" %",detailX,dp(174),20,-1,Paint.Align.LEFT);
+            if(!Double.isNaN(data.wind))text(c,String.format(Locale.forLanguageTag("ru"),"Ветер %.1f м/с",data.wind),detailX,dp(212),20,-1,Paint.Align.LEFT);
+            int n=Math.min(7,data.days.size());float gap=dp(10),left=dp(44),cw=(w-left*2-gap*6)/7;
+            float top=Math.max(dp(270),h*.53f),bottom=h-dp(68);
+            for(int i=0;i<n;i++){
+                Weather.Day d=data.days.get(i);float x=left+i*(cw+gap),cx=x+cw/2;
+                p.setColor(0x24FFFFFF);c.drawRoundRect(x,top,x+cw,bottom,dp(12),dp(12),p);
+                text(c,day(d.label),cx,top+dp(28),14,0xFFE5EAF0,Paint.Align.CENTER);
+                text(c,Weather.tempStr(d.tmax),cx,top+dp(67),26,-1,Paint.Align.CENTER);
+                text(c,Weather.tempStr(d.tmin),cx,top+dp(92),18,0xFFBDCAD8,Paint.Align.CENTER);
+                text(c,Weather.describe(d.code),cx,top+dp(124),13,-1,Paint.Align.CENTER);
+                if(!Double.isNaN(d.rain))text(c,"Осадки "+Math.round(d.rain)+" %",cx,top+dp(148),12,0xFFBDCAD8,Paint.Align.CENTER);
             }
-        }, "weather").start();
+        }
+        text(c,loading?"Обновление…":error.isEmpty()?"Open-Meteo":error,dp(44),h-dp(25),13,0xFFC0C9D0,Paint.Align.LEFT);
+        text(c,"OK — обновить     BACK — закрыть",w-dp(44),h-dp(25),13,0xFFC0C9D0,Paint.Align.RIGHT);
     }
-
-    private static String dayLabel(String iso) {
-        try {
-            Date d = new SimpleDateFormat("yyyy-MM-dd", Locale.US).parse(iso);
-            return new SimpleDateFormat("EEE, d MMM", new Locale("ru")).format(d);
-        } catch (Exception e) {
-            return iso;
-        }
-    }
-
-    @Override
-    protected void onDraw(Canvas canvas) {
-        super.onDraw(canvas);
-        float w = getWidth();
-        float h = getHeight();
-        if (w <= 0 || h <= 0) return;
-
-        canvas.drawRect(0, 0, w, h, bgPaint);
-
-        float panelW = Math.min(dp(470), w * 0.52f);
-        float left = w - panelW - dp(24);
-        float top = dp(20);
-        float bottom = h - dp(20);
-        float right = left + panelW;
-        RectF panel = new RectF(left, top, right, bottom);
-        canvas.drawRoundRect(panel, dp(24), dp(24), panelPaint);
-
-        float cx = left + panelW / 2f;
-        canvas.drawText("Погода", cx, top + dp(40), titlePaint);
-
-        if (data == null) {
-            canvas.drawText(getContext().getSharedPreferences("weather",0).getBoolean("disabled",false)?"Погода отключена в настройках":finished ? "Нет данных о погоде" : "Загрузка…", cx, top + dp(120), curDescPaint);
-            canvas.drawText("НАЗАД — закрыть", dp(40), h - dp(28), hintPaint);
-            return;
-        }
-
-        canvas.drawText(data.city, cx, top + dp(68), cityPaint);
-        canvas.drawText(Weather.tempStr(data.temp), cx, top + dp(134), curPaint);
-        canvas.drawText(Weather.describe(data.code), cx, top + dp(158), curDescPaint);
-
-        float lineY = top + dp(176);
-        canvas.drawLine(left + dp(18), lineY, right - dp(18), lineY, linePaint);
-
-        float y = top + dp(186);
-        float rowH = dp(38);
-        float gap = dp(5);
-        int shown = 0;
-        for (Weather.Day day : data.days) {
-            if (y + rowH > bottom - dp(10)) break;
-            RectF rr = new RectF(left + dp(14), y, right - dp(14), y + rowH);
-            canvas.drawRoundRect(rr, dp(10), dp(10), rowBgPaint);
-            Paint.FontMetrics fm = rowPaint.getFontMetrics();
-            float ty = rr.centerY() - (fm.ascent + fm.descent) / 2f;
-            canvas.drawText(dayLabel(day.label), left + dp(30), ty, rowPaint);
-            String r = Weather.tempStr(day.tmin) + " … " + Weather.tempStr(day.tmax)
-                    + "   " + Weather.describe(day.code);
-            canvas.drawText(r, right - dp(30), ty, rowRightPaint);
-            y += rowH + gap;
-            shown++;
-        }
-
-        canvas.drawText("НАЗАД — закрыть", dp(40), h - dp(28), hintPaint);
-    }
-
-    @Override
-    public boolean onKeyDown(int keyCode, KeyEvent event) {
-        if (keyCode == KeyEvent.KEYCODE_BACK) {
-            ((Activity) getContext()).finish();
-            return true;
-        }
-        return super.onKeyDown(keyCode, event);
+    @Override public boolean onKeyDown(int key,KeyEvent e){
+        if(key==KeyEvent.KEYCODE_BACK){((Activity)getContext()).finish();return true;}
+        if(key==KeyEvent.KEYCODE_DPAD_CENTER||key==KeyEvent.KEYCODE_ENTER){if(e.getRepeatCount()==0)reload();return true;}
+        return super.onKeyDown(key,e);
     }
 }

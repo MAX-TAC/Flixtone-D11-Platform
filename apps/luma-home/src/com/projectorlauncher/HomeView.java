@@ -101,41 +101,40 @@ public class HomeView extends View {
         }
     };
 
+    private final RectF selectedIcon=new RectF();
     private void appMenu(){
         if(focusIndex<0 || focusIndex>=apps.size())return;
         AppInfo current=apps.get(focusIndex);
-        boolean pinned=focusIndex<cols;
-        List<String> options=new ArrayList<>();
-        options.add("Переместить");
-        if(apps.size()>cols)options.add(pinned?"Убрать из дока":"Добавить в док");
-        int info=options.size();
-        options.add("Сведения о приложении");
-        new android.app.AlertDialog.Builder(getContext())
-            .setTitle(current.label)
-            .setItems(options.toArray(new String[0]),(dialog,choice)->{
-                int position=apps.indexOf(current);
-                if(position<0)return;
+        android.widget.LinearLayout menu=new android.widget.LinearLayout(getContext());
+        menu.setOrientation(android.widget.LinearLayout.VERTICAL);menu.setPadding((int)dp(6),(int)dp(6),(int)dp(6),(int)dp(6));
+        android.graphics.drawable.GradientDrawable bg=new android.graphics.drawable.GradientDrawable();
+        bg.setColor(0xF0242424);bg.setCornerRadius(dp(12));menu.setBackground(bg);
+        android.widget.PopupWindow popup=new android.widget.PopupWindow(menu,(int)dp(240),-2,true);
+        popup.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
+        popup.setOutsideTouchable(true);popup.setElevation(dp(8));popup.setAnimationStyle(0);
+        String[] choices={"Переместить","Сведения о приложении"};
+        for(int i=0;i<choices.length;i++){
+            final int choice=i;
+            android.widget.TextView row=new android.widget.TextView(getContext());
+            row.setText(choices[i]);row.setTextSize(17);row.setTextColor(Color.WHITE);
+            row.setGravity(android.view.Gravity.CENTER_VERTICAL);row.setPadding((int)dp(14),0,(int)dp(10),0);
+            row.setFocusable(true);row.setClickable(true);
+            row.setOnFocusChangeListener((v,f)->{v.setBackgroundColor(f?0xFF80C4FF:Color.TRANSPARENT);row.setTextColor(f?0xFF121820:Color.WHITE);});
+            row.setOnClickListener(v->{
+                popup.dismiss();int position=apps.indexOf(current);if(position<0)return;
                 if(choice==0){
                     if(!expanded && apps.size()>cols)setExpanded(true);
-                    moveMode=true;
-                    moveIndex=focusIndex=position;
-                    moveSnapshot=new ArrayList<>(apps);
-                } else if(choice==info) {
-                    try {
-                        getContext().startActivity(new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                            android.net.Uri.fromParts("package",current.pkg,null)));
-                    } catch(RuntimeException e) {
-                        Toast.makeText(getContext(),"Сведения недоступны",Toast.LENGTH_SHORT).show();
-                    }
-                } else {
-                    int target=pinned?cols:cols-1;
-                    apps.remove(position);
-                    apps.add(target,current);
-                    focusIndex=expanded?target:Math.min(cols-1,position);
-                    saveOrder();
-                }
+                    moveMode=true;moveIndex=focusIndex=position;moveSnapshot=new ArrayList<>(apps);
+                }else try{getContext().startActivity(new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    android.net.Uri.fromParts("package",current.pkg,null)));}catch(RuntimeException e){Toast.makeText(getContext(),"Сведения недоступны",Toast.LENGTH_SHORT).show();}
                 invalidate();
-            }).show();
+            });
+            menu.addView(row,new android.widget.LinearLayout.LayoutParams(-1,(int)dp(44)));
+        }
+        float x=Math.max(dp(8),Math.min(getWidth()-dp(248),selectedIcon.centerX()-dp(120)));
+        float y=Math.max(dp(8),selectedIcon.top-dp(112));
+        popup.showAtLocation(this,android.view.Gravity.TOP|android.view.Gravity.LEFT,(int)x,(int)y);
+        menu.getChildAt(0).requestFocus();
     }
 
     public HomeView(Context c) {
@@ -195,7 +194,7 @@ public class HomeView extends View {
         Locale loc=Locale.forLanguageTag(lang);
         clockDate=new java.text.SimpleDateFormat("EEEE, d MMMM",loc).format(now.getTime());
         if(!clockDate.isEmpty())clockDate=clockDate.substring(0,1).toUpperCase(loc)+clockDate.substring(1);
-        weatherLine=weatherData==null?"":"   ·   "+Weather.tempStr(weatherData.temp)+"   "+weatherData.city;
+        weatherLine=weatherData==null?"":Weather.tempStr(weatherData.temp)+"   "+Weather.describe(weatherData.code)+"   "+weatherData.city;
     }
     void resumeHome(){
         if(!isAttachedToWindow())return;
@@ -208,14 +207,14 @@ public class HomeView extends View {
                 wallGeneration++;wallpaper=null;
             }else loadWallpaperAsync();
         }
-        Weather.Data cache=Weather.cached(getContext());
+        Weather.Data cache=getContext().getSharedPreferences("weather",0).getBoolean("disabled",false)?null:Weather.cached(getContext());
         if(cache==null && weatherData!=null)nextWeather=0;
         if(!getContext().getSharedPreferences("weather",0).getBoolean("disabled",false) &&
                 cache==null && Prefs.sp(getContext()).getLong("weatherVersion",0)!=getContext().getSharedPreferences("weather",0).getLong("generation",0)){
             Prefs.sp(getContext()).edit().putLong("weatherVersion",getContext().getSharedPreferences("weather",0).getLong("generation",0)).apply();
             nextWeather=0;
         }
-        weatherData=cache;
+        weatherData=cache;updateClock();
         removeCallbacks(tick);post(tick);
     }
     void pauseHome(){
@@ -542,18 +541,17 @@ public class HomeView extends View {
             overlay.setColor(((int)(p*86))<<24);
             canvas.drawRect(0,0,w,h,overlay);
         }
-        float cy=h*(.41f-.28f*p);
-        float size=Math.min(dp(112),h*.215f)*(1-.54f*p);
-        datePaint.setTextSize(Math.min(dp(18),h*.034f)*(1-.22f*p));
-        String line=clockDate+weatherLine;
-        if(datePaint.measureText(line)>w*.49f)line=clockDate+(weatherData==null?"":"   ·   "+Weather.tempStr(weatherData.temp));
-        if(p>.5f){datePaint.setColor(Color.WHITE);timePaint.setColor(Color.WHITE);darkTextMode=false;}
-        canvas.drawText(line,w/2,cy-size*.50f,datePaint);
+        float cy=h*(.41f-.25f*p);
+        float scale=1-.40f*p;
+        float size=Math.min(dp(112),h*.215f)*scale;
+        datePaint.setTextSize(Math.min(dp(18),h*.034f)*scale);
+        weatherPaint.setTextSize(Math.min(dp(18),h*.034f)*scale);
+        weatherPaint.setColor(datePaint.getColor());
+        canvas.drawText(clockDate,w/2,cy-size*.72f,datePaint);
         ClockFace.draw(canvas,clockTime,w/2,cy,size,clockFont,timePaint);
-        if(h12){
-            weatherPaint.setColor(timePaint.getColor());weatherPaint.setTextSize(dp(14));
-            canvas.drawText(Calendar.getInstance().get(Calendar.HOUR_OF_DAY)<12?"AM":"PM",w/2,cy+size*.6f,weatherPaint);
-        }
+        String below=weatherLine;
+        if(h12)below=(Calendar.getInstance().get(Calendar.HOUR_OF_DAY)<12?"AM":"PM")+(below.isEmpty()?"":"   ·   "+below);
+        canvas.drawText(below,w/2,cy+size*.74f,weatherPaint);
         drawButtons(canvas,w);
         drawDockLayer(canvas,w,h);
         drawChevron(canvas,w,h);
@@ -644,9 +642,9 @@ public class HomeView extends View {
             canvas.drawText("Приложения",w/2,h-dp(56),tooltipTextPaint);
             tooltipTextPaint.setColor(Color.WHITE);return;
         }
-        float cell=Math.min(dp(78),(w-dp(66))/count);
-        float rowH=Math.min(dp(68),Math.min(cell*.94f,h*.134f));
-        float pad=dp(10), bottom=h-dp(24), width=count*cell+pad*2;
+        float cell=Math.min(dp(72),(w-dp(66))/count);
+        float rowH=Math.min(dp(58),Math.min(cell*.94f,h*.134f));
+        float pad=dp(6), bottom=h-dp(24), width=count*cell+pad*2;
         float left=(w-width)/2;
         int rows=Logic.rows(apps.size(),cols);
         int cap=Math.max(1,(int)((bottom-h*.29f-2*pad)/rowH)-1);
@@ -654,7 +652,7 @@ public class HomeView extends View {
         firstRow=Logic.scroll(firstRow,focusIndex/cols,cap,rows);
         float top=bottom-(rowH+2*pad)-n*rowH*expandProgress;
         float y=top+pad;
-        float icon=Math.min(dp(51),rowH*.75f);
+        float icon=Math.min(dp(46),rowH*.80f);
         RectF plate=new RectF(left,top,left+width,bottom);
         platePath.reset();platePath.addRoundRect(plate,dp(24),dp(24),Path.Direction.CW);
         canvas.save();
@@ -683,8 +681,8 @@ public class HomeView extends View {
         canvas.restore();
         if(active && !focusOnButtons && focusIndex<apps.size()){
             String label=moveMode?"Переместить  ·  OK — сохранить  ·  BACK — отменить":apps.get(focusIndex).label;
-            float x=expandProgress>.2f?w/2:left+pad+(focusIndex%cols+.5f)*cell;
-            drawTooltip(canvas,label,x,top);
+            float x=left+pad+(focusIndex%cols+.5f)*cell;
+            drawTooltip(canvas,label,x,selectedIcon.top);
         }
     }
 
@@ -694,6 +692,7 @@ public class HomeView extends View {
         float cy = top + rowH / 2f;
         boolean focused = !focusOnButtons && focusIndex == idx;
         boolean isMoving = moveMode && moveIndex == idx;
+        if(focused)selectedIcon.set(cx-icon/2,cy-icon/2,cx+icon/2,cy+icon/2);
         if(focused)icon*=1.05f;
         float focusSize=Math.min(cell*.92f,rowH*.91f);
         RectF fr = new RectF(cx - focusSize / 2f, cy - focusSize / 2f,
@@ -730,9 +729,9 @@ public class HomeView extends View {
         String t=label.length()>34 && !moveMode?label.substring(0,33)+"…":label;
         float tw = tooltipTextPaint.measureText(t);
         float bw = tw + dp(28);
-        float bh = dp(36);
+        float bh = dp(26);
         float bx = cx - bw / 2f;
-        float by = iconTop - dp(42);
+        float by = iconTop - dp(30);
         if (bx < dp(8)) bx = dp(8);
         if (bx + bw > getWidth() - dp(8)) bx = getWidth() - dp(8) - bw;
         canvas.drawRoundRect(new RectF(bx, by, bx + bw, by + bh), dp(10), dp(10), tooltipPaint);

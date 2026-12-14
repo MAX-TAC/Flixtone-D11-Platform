@@ -51,8 +51,8 @@ with tempfile.TemporaryDirectory(dir=out) as d:
         dex=z.read('classes.dex')
         for s in [b'com.my.settings',b'QUICKBOOT_POWERON',b'BootReceiver;',b'QuickPanelActivity;']:
             assert s not in dex
-        for s in [b'com.android.tv.settings.mod.SettingsLauncher',b'clock_font',b'wallhaven.cc',b'Logic;',b'PowerService;']:
+        for s in [b'com.android.tv.settings.MainSettings',b'clock_font',b'wallhaven.cc',b'Logic;',b'PowerService;']:
             assert s in dex
     print(info)
     print(hashlib.sha256(final.read_bytes()).hexdigest(),final.stat().st_size)
-    final.replace(out/'LumaHome-0.2.apk')
+    final.replace(out/'LumaHome-0.3.apk')

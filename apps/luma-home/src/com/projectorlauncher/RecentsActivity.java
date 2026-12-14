@@ -6,7 +6,7 @@ import android.view.Window;
 import android.view.WindowManager;
 
 /** Диспетчер запущенных приложений (открывается по долгому HOME). */
-public class RecentsActivity extends Activity {
+public class RecentsActivity extends OverlayActivity {
 
     static RecentsActivity instance;
 

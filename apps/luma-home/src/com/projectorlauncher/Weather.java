@@ -22,11 +22,13 @@ final class Weather {
         int code;
         double tmax;
         double tmin;
+        double rain=Double.NaN;
     }
 
     static final class Data {
         String city = "Москва";
         double temp;
+        double feels=Double.NaN,humidity=Double.NaN,wind=Double.NaN;
         int code;
         final List<Day> days = new ArrayList<>();
     }
@@ -106,25 +108,19 @@ final class Weather {
             try { lat = Double.parseDouble(latS); lon = Double.parseDouble(lonS); } catch (Exception ignored) { }
         }
         if (lat == 0 && lon == 0) {
-            String loc = httpGet("https://ipwho.is/");
-            if (loc != null) {
-                try {
-                    JSONObject o = new JSONObject(loc);
-                    lat = o.optDouble("latitude", 0);
-                    lon = o.optDouble("longitude", 0);
-                    city = o.optString("city", "");
-                    if(sp.getBoolean("disabled",false)||sp.getLong("generation",0)!=change)return null;
-                    sp.edit().putString("lat", String.valueOf(lat)).putString("lon", String.valueOf(lon))
-                            .putString("city", city == null ? "" : city).apply();
-                } catch (Exception ignored) { }
+            Place place=locate();
+            if(place!=null){
+                lat=place.lat;lon=place.lon;city=place.name;
+                if(sp.getBoolean("disabled",false)||sp.getLong("generation",0)!=change)return null;
+                sp.edit().putString("lat",""+lat).putString("lon",""+lon).putString("city",city).apply();
             }
         }
         if (lat == 0 && lon == 0) return null;
 
         String url = "https://api.open-meteo.com/v1/forecast?latitude=" + lat + "&longitude=" + lon
-                + "&current=temperature_2m,weather_code"
-                + "&daily=weather_code,temperature_2m_max,temperature_2m_min"
-                + "&timezone=auto&forecast_days=7";
+                + "&current=temperature_2m,weather_code,relative_humidity_2m,apparent_temperature,wind_speed_10m"
+                + "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max"
+                + "&timezone=auto&forecast_days=7&wind_speed_unit=ms";
         String body = httpGet(url);
         if (body == null) return null;
 
@@ -136,6 +132,7 @@ final class Weather {
             if (cur != null) {
                 d.temp = cur.optDouble("temperature_2m", 0);
                 d.code = cur.optInt("weather_code", 0);
+                d.feels=cur.optDouble("apparent_temperature",Double.NaN);d.humidity=cur.optDouble("relative_humidity_2m",Double.NaN);d.wind=cur.optDouble("wind_speed_10m",Double.NaN);
             }
             JSONObject daily = root.optJSONObject("daily");
             if (daily != null) {
@@ -143,10 +140,12 @@ final class Weather {
                 JSONArray codes = daily.optJSONArray("weather_code");
                 JSONArray tmax = daily.optJSONArray("temperature_2m_max");
                 JSONArray tmin = daily.optJSONArray("temperature_2m_min");
+                JSONArray rain=daily.optJSONArray("precipitation_probability_max");
                 int n = time != null ? time.length() : 0;
                 for (int i = 0; i < n; i++) {
                     Day day = new Day();
                     day.label = time.optString(i);
+                    day.rain=rain==null?Double.NaN:rain.optDouble(i,Double.NaN);
                     day.code = codes != null ? codes.optInt(i) : 0;
                     day.tmax = tmax != null ? tmax.optDouble(i) : 0;
                     day.tmin = tmin != null ? tmin.optDouble(i) : 0;
@@ -167,6 +166,9 @@ final class Weather {
             o.put("city", d.city);
             o.put("temp", d.temp);
             o.put("code", d.code);
+            if(!Double.isNaN(d.feels))o.put("feels",d.feels);
+            if(!Double.isNaN(d.humidity))o.put("humidity",d.humidity);
+            if(!Double.isNaN(d.wind))o.put("wind",d.wind);
             JSONArray arr = new JSONArray();
             for (Day day : d.days) {
                 JSONObject dd = new JSONObject();
@@ -174,6 +176,7 @@ final class Weather {
                 dd.put("code", day.code);
                 dd.put("tmax", day.tmax);
                 dd.put("tmin", day.tmin);
+                if(!Double.isNaN(day.rain))dd.put("rain",day.rain);
                 arr.put(dd);
             }
             o.put("days", arr);
@@ -188,6 +191,7 @@ final class Weather {
         d.city = o.optString("city", "Москва");
         d.temp = o.optDouble("temp", 0);
         d.code = o.optInt("code", 0);
+        d.feels=o.optDouble("feels",Double.NaN);d.humidity=o.optDouble("humidity",Double.NaN);d.wind=o.optDouble("wind",Double.NaN);
         JSONArray arr = o.optJSONArray("days");
         if (arr != null) {
             for (int i = 0; i < arr.length(); i++) {
@@ -198,12 +202,23 @@ final class Weather {
                 day.code = dd.optInt("code");
                 day.tmax = dd.optDouble("tmax");
                 day.tmin = dd.optDouble("tmin");
+                day.rain=dd.optDouble("rain",Double.NaN);
                 d.days.add(day);
             }
         }
         return d;
     }
 
+    static Place locate(){
+        String body=httpGet("https://ipwho.is/");
+        try{
+            JSONObject o=new JSONObject(body);
+            if(!o.optBoolean("success",false))return null;
+            Place p=new Place();p.name=o.optString("city","");
+            p.lat=o.getDouble("latitude");p.lon=o.getDouble("longitude");
+            return p.name.isEmpty()?null:p;
+        }catch(Exception e){return null;}
+    }
     private static String httpGet(String url) {
         HttpURLConnection con = null;
         try {

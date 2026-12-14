@@ -179,7 +179,8 @@ public class RecentsView extends View {
                 if(li==null) continue;
                 ApplicationInfo ai = pm.getApplicationInfo(pkg, 0);
                 String label = pm.getApplicationLabel(ai).toString();
-                Drawable banner=pm.getApplicationIcon(pkg);
+                Drawable banner=pm.getApplicationBanner(pkg);
+                if(banner==null)banner=pm.getApplicationIcon(pkg);
                 li.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                 out.add(new RecentApp(label, pkg, banner, li));
                 seen.add(pkg);
@@ -385,7 +386,10 @@ public class RecentsView extends View {
         canvas.drawRoundRect(r, dp(16), dp(16), cardPaint);
         if (app.banner != null) {
             int half=(int)(ch*.23f), cx=(int)r.centerX(), cy=(int)(r.centerY()-ch*.09f);
-            app.banner.setBounds(cx-half,cy-half,cx+half,cy+half);
+            int iw=app.banner.getIntrinsicWidth(),ih=app.banner.getIntrinsicHeight();
+            float ratio=iw>0 && ih>0?(float)iw/ih:1;
+            int hw=(int)Math.min(cw*.39f,half*ratio);
+            app.banner.setBounds(cx-hw,cy-half,cx+hw,cy+half);
             app.banner.draw(canvas);
         }
         String label=app.label;

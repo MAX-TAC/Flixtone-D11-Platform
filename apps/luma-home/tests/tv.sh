@@ -38,7 +38,7 @@ adb shell svc power stayon true
 adb shell settings put secure immersive_mode_confirmations confirmed
 adb shell input keyevent WAKEUP
 adb shell wm dismiss-keyguard
-adb install --no-incremental -r "$dir/build/LumaHome-0.2.apk"
+adb install --no-incremental -r "$dir/build/LumaHome-0.3.apk"
 for apk in "$RUNNER_TEMP"/fakes/*.apk; do adb install --no-incremental "$apk" >/dev/null; done
 adb shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.LEANBACK_LAUNCHER -p "$pkg" | tee evidence/resolve.txt
 # Only on the disposable Google TV AVD after the qemu guard. The system image
@@ -90,6 +90,14 @@ key BACK
 expect "$pkg/.MainActivity"
 key BACK
 shot dots
+key DPAD_UP
+key DPAD_LEFT
+key DPAD_CENTER
+expect "$pkg/.WeatherActivity"
+shot weather-fullscreen
+key BACK
+expect "$pkg/.MainActivity"
+key BACK
 adb shell am start -W -a android.settings.SETTINGS
 sleep 2
 adb shell dumpsys window | grep mCurrentFocus > evidence/other.txt
@@ -147,21 +155,7 @@ shot longhome
 adb shell dumpsys window | grep mCurrentFocus | tee evidence/longhome.txt
 adb logcat -d -s PL ActivityTaskManager AndroidRuntime InputReader EventHub Uinput > evidence/gesture.txt
 tail -n 26 evidence/gesture.txt
-if ! grep -q 'RecentsActivity' evidence/longhome.txt; then
-  # Capture the manual entry for diagnosis even on a failed remote test.
-  key HOME
-  key DPAD_UP
-  key DPAD_CENTER
-  key DPAD_CENTER
-  for i in {1..5}; do key DPAD_DOWN; done
-  key DPAD_CENTER
-  shot manual
-  adb shell dumpsys window | grep mCurrentFocus | tee evidence/manual.txt
-  key DPAD_CENTER
-  sleep 1
-  adb shell dumpsys window | grep mCurrentFocus | tee evidence/manual-open.txt
-  exit 1
-fi
+grep -q 'RecentsActivity' evidence/longhome.txt
 key DPAD_CENTER
 expect "dev.lumatest.demo10/"
 grep -q 'dev.lumatest.demo10/' evidence/longback.txt
@@ -175,7 +169,8 @@ expect "$pkg/.SettingsActivity"
 key DPAD_DOWN
 key DPAD_CENTER
 sleep 1
-shot missing-mod
+expect "com.android.tv.settings/"
+shot system-settings
 key BACK
 expect "$pkg/.MainActivity"
 adb logcat -d -b crash >evidence/crash.txt

@@ -6,7 +6,7 @@ import android.view.Window;
 import android.view.WindowManager;
 
 /** Экран погоды (по кнопке «Погода»). */
-public class WeatherActivity extends Activity {
+public class WeatherActivity extends OverlayActivity {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);

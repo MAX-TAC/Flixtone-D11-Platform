@@ -201,8 +201,9 @@ for i in {1..3}; do key DPAD_RIGHT; done
 key DPAD_CENTER
 expect "com.android.tv.settings/"
 shot system-settings
-key BACK
+key HOME
 expect "$pkg/.MainActivity"
 adb logcat -d -b crash >evidence/crash.txt
 if grep -q "$pkg" evidence/crash.txt; then exit 1; fi
 echo PASS > evidence/result.txt
+

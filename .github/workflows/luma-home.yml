@@ -1,0 +1,45 @@
+name: Luma Home Android TV
+on:
+  push:
+    branches: ['codex/luma-home-02']
+    paths: ['apps/luma-home/**', '.github/workflows/luma-home.yml']
+permissions:
+  contents: read
+concurrency:
+  group: luma-home-tv
+  cancel-in-progress: true
+jobs:
+  tv:
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Build and verify signature with public AOSP test key
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-34' 'build-tools;36.0.0'
+          base='https://raw.githubusercontent.com/aosp-mirror/platform_build/045a3d6a3e359633a14853a5a5e1e4f2a11cbdae/target/product/security'
+          for f in platform.pk8 platform.x509.pem; do curl -fsSL --retry 3 "$base/$f" -o "$RUNNER_TEMP/$f"; done
+          python3 apps/luma-home/build.py --tools "$ANDROID_HOME/build-tools/36.0.0" --android "$ANDROID_HOME/platforms/android-34/android.jar" --jdk "$JAVA_HOME" --key "$RUNNER_TEMP/platform.pk8" --cert "$RUNNER_TEMP/platform.x509.pem"
+          bash apps/luma-home/tests/fixtures.sh
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
+        with:
+          api-level: 33
+          target: android-tv
+          arch: x86
+          profile: tv_1080p
+          emulator-options: -no-window -skin 1920x1080 -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: bash apps/luma-home/tests/tv.sh
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: Luma-Home-TV
+          path: |
+            evidence/
+            apps/luma-home/build/LumaHome-0.2.apk
+          retention-days: 10

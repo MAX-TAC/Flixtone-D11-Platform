@@ -9,11 +9,9 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
-import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
-import android.graphics.Path;
 import android.graphics.RectF;
 import android.graphics.drawable.Drawable;
 import android.view.KeyEvent;
@@ -22,7 +20,6 @@ import android.view.animation.DecelerateInterpolator;
 import android.widget.Toast;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -54,7 +51,6 @@ public class RecentsView extends View {
     private final Paint trashFill = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint trashX = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint focusRing = new Paint(Paint.ANTI_ALIAS_FLAG);
-
 
     private List<RecentApp> recents = new ArrayList<>();
     private int selected = 0;
@@ -172,14 +168,12 @@ public class RecentsView extends View {
 
         for (String pkg : packages) {
             if (pkg.equals(c.getPackageName()) || seen.contains(pkg)) continue;
-            Intent li = Apps.launch(pm,pkg);
-            if (li == null) continue;
             try {
+                Intent li=Apps.launch(pm,pkg);
+                if(li==null) continue;
                 ApplicationInfo ai = pm.getApplicationInfo(pkg, 0);
                 String label = pm.getApplicationLabel(ai).toString();
-                Drawable banner = null;
-        
-                if (banner == null) banner = pm.getApplicationIcon(pkg);
+                Drawable banner=pm.getApplicationIcon(pkg);
                 li.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                 out.add(new RecentApp(label, pkg, banner, li));
                 seen.add(pkg);
@@ -237,13 +231,13 @@ public class RecentsView extends View {
     private void closeAll() {
         int n = 0;
         for (RecentApp a : recents) if(forceStop(getContext(), a.pkg)) n++;
-        recents.clear();
+        if(n==recents.size())recents.clear();
         Toast.makeText(getContext(), "Закрыто приложений: " + n, Toast.LENGTH_SHORT).show();
         finishNoAnim();
     }
 
     private void openSelected() {
-        if (closingIdx >= 0) return;
+        if (recents.isEmpty() || closingIdx >= 0) return;
         if (selected >= recents.size()) { // корзина
             closeAll();
             return;
@@ -336,7 +330,7 @@ public class RecentsView extends View {
             if (closingIdx >= 0) drawClosingCard(canvas, w, h);
         }
 
-        canvas.drawText("Нажмите ▲ чтобы закрыть приложение", w / 2f, h - dp(34), hintPaint);
+        if(!recents.isEmpty())canvas.drawText(selected==recents.size()?"OK — закрыть все приложения":"▲  Закрыть приложение     ·     OK  Открыть",w/2f,h-dp(34),hintPaint);
     }
 
     private String gb(long bytes) {

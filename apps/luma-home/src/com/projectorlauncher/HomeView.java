@@ -3,9 +3,7 @@ package com.projectorlauncher;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.content.res.AssetManager;
 import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
@@ -16,8 +14,6 @@ import android.view.KeyEvent;
 import android.view.View;
 import android.widget.Toast;
 
-import java.io.InputStream;
-import java.text.DateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.List;
@@ -41,12 +37,9 @@ public class HomeView extends View {
     private final Paint platePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint focusPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint underlinePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint btnPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint btnFocusPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint btnTextPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint iconStroke = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint iconFill = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint shadowPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint moveBorderPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path platePath = new Path();
 
@@ -101,18 +94,49 @@ public class HomeView extends View {
         }
     };
 
-    private final Runnable longPress = new Runnable() {
-        @Override public void run() {
-            if (!moveMode && !focusOnButtons && focusIndex < apps.size()) {
-                if(!expanded && apps.size()>cols)setExpanded(true);
-                moveMode = true;
-                longPressFired = true;
-                moveIndex = focusIndex;
-                moveSnapshot = new ArrayList<>(apps);
-                invalidate();
-            }
+    private final Runnable longPress=()->{
+        if(!moveMode && centerDown && !focusOnButtons && focusIndex<apps.size()){
+            longPressFired=true;
+            invalidate();
         }
     };
+
+    private void appMenu(){
+        if(focusIndex<0 || focusIndex>=apps.size())return;
+        AppInfo current=apps.get(focusIndex);
+        boolean pinned=focusIndex<cols;
+        List<String> options=new ArrayList<>();
+        options.add("Переместить");
+        if(apps.size()>cols)options.add(pinned?"Убрать из дока":"Добавить в док");
+        int info=options.size();
+        options.add("Сведения о приложении");
+        new android.app.AlertDialog.Builder(getContext())
+            .setTitle(current.label)
+            .setItems(options.toArray(new String[0]),(dialog,choice)->{
+                int position=apps.indexOf(current);
+                if(position<0)return;
+                if(choice==0){
+                    if(!expanded && apps.size()>cols)setExpanded(true);
+                    moveMode=true;
+                    moveIndex=focusIndex=position;
+                    moveSnapshot=new ArrayList<>(apps);
+                } else if(choice==info) {
+                    try {
+                        getContext().startActivity(new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                            android.net.Uri.fromParts("package",current.pkg,null)));
+                    } catch(RuntimeException e) {
+                        Toast.makeText(getContext(),"Сведения недоступны",Toast.LENGTH_SHORT).show();
+                    }
+                } else {
+                    int target=pinned?cols:cols-1;
+                    apps.remove(position);
+                    apps.add(target,current);
+                    focusIndex=expanded?target:Math.min(cols-1,position);
+                    saveOrder();
+                }
+                invalidate();
+            }).show();
+    }
 
     public HomeView(Context c) {
         super(c);
@@ -139,12 +163,6 @@ public class HomeView extends View {
         focusPaint.setColor(0xFFE0F1FF);
         rowPaint.setColor(0x32FFFFFF);
         underlinePaint.setColor(0xFF8FCEFF);
-        btnPaint.setColor(Color.WHITE);
-        btnFocusPaint.setColor(Color.parseColor("#4C8DFF"));
-        btnTextPaint.setTextSize(dp(16));
-        btnTextPaint.setTextAlign(Paint.Align.CENTER);
-        btnTextPaint.setTypeface(Typeface.DEFAULT_BOLD);
-
         moveBorderPaint.setStyle(Paint.Style.STROKE);
         moveBorderPaint.setStrokeWidth(dp(4));
         moveBorderPaint.setColor(Color.parseColor("#4C8DFF"));
@@ -191,7 +209,12 @@ public class HomeView extends View {
             }else loadWallpaperAsync();
         }
         Weather.Data cache=Weather.cached(getContext());
-        if(cache==null)nextWeather=0;
+        if(cache==null && weatherData!=null)nextWeather=0;
+        if(!getContext().getSharedPreferences("weather",0).getBoolean("disabled",false) &&
+                cache==null && Prefs.sp(getContext()).getLong("weatherVersion",0)!=getContext().getSharedPreferences("weather",0).getLong("generation",0)){
+            Prefs.sp(getContext()).edit().putLong("weatherVersion",getContext().getSharedPreferences("weather",0).getLong("generation",0)).apply();
+            nextWeather=0;
+        }
         weatherData=cache;
         removeCallbacks(tick);post(tick);
     }
@@ -224,7 +247,7 @@ public class HomeView extends View {
                         if(generation!=appGeneration || moveMode)return;
                         apps=list;
                         if(!expanded || apps.size()<=cols)collapse();
-                        if(!apps.isEmpty())saveOrder();
+                        if(!apps.isEmpty() && getContext().getSharedPreferences("order",0).getString("apps","").isEmpty())saveOrder();
                         focusIndex = Math.min(focusIndex, Math.max(0, apps.size() - 1));
                         invalidate();
                     }
@@ -492,7 +515,8 @@ public class HomeView extends View {
     public boolean onKeyUp(int keyCode, KeyEvent event) {
         if (keyCode == KeyEvent.KEYCODE_DPAD_CENTER || keyCode == KeyEvent.KEYCODE_ENTER) {
             removeCallbacks(longPress);
-            if (longPressFired) { longPressFired = false; centerDown = false; return true; }
+            if(event.isCanceled()) {longPressFired=false; centerDown=false;return true;}
+            if(longPressFired) {longPressFired=false;centerDown=false;appMenu();return true;}
             if (!centerDown) return true; // «чужая» отдача ОК — игнорируем
             centerDown = false;
             if (moveMode) { commitMove(); return true; }
@@ -567,7 +591,7 @@ public class HomeView extends View {
             float l = left + i * (size + gap);
             boolean focused = focusOnButtons && btnIndex == i;
             if (focused) {
-                Paint bg = new Paint(Paint.ANTI_ALIAS_FLAG);
+                Paint bg=btnFocusPaint;
                 bg.setColor(darkTextMode ? 0x1F000000 : 0x33FFFFFF);
                 canvas.drawRoundRect(new RectF(l - dp(8), top - dp(8), l + size + dp(8), top + size + dp(8)),
                         dp(14), dp(14), bg);
@@ -684,7 +708,7 @@ public class HomeView extends View {
             d.setBounds((int) il, (int) it, (int) (il + icon), (int) (it + icon));
             d.draw(canvas);
         }
-        if (isMoving) {
+        if (isMoving || (longPressFired && focused)) {
             canvas.drawRoundRect(fr, dp(14), dp(14), moveBorderPaint);
         }
     }

@@ -87,11 +87,11 @@ public class PowerService extends AccessibilityService {
         boolean isHome=code==KeyEvent.KEYCODE_HOME;
         Logic.Hold key=isHome ? home : back;
         if(event.getAction()==KeyEvent.ACTION_DOWN) {
-            key.down(event.getDownTime(),event.getRepeatCount());
+            key.down(SystemClock.uptimeMillis(),event.getRepeatCount());
             return true;
         }
         if(event.getAction()!=KeyEvent.ACTION_UP) return false;
-        boolean held=key.up(Math.max(event.getEventTime(),SystemClock.uptimeMillis()),isHome?350:400,event.isCanceled());
+        boolean held=key.up(SystemClock.uptimeMillis(),isHome?350:400,event.isCanceled());
         if(event.isCanceled()) return true;
         RecentsActivity recent=RecentsActivity.instance;
         if(held && recent==null) {

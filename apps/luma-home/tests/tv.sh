@@ -9,7 +9,8 @@ shot(){ sleep 0.7; adb exec-out screencap -p > "evidence/$1.png"; }
 key(){ adb shell input keyevent "$1"; sleep 0.45; }
 expect(){ for i in {1..20}; do
   f=$(adb shell dumpsys window | grep mCurrentFocus || true)
-  if [[ "$f" == *"$1"* ]]; then echo "$f" | tee -a evidence/focus.txt; return; fi
+  short=$(echo "$f" | sed "s@com.projectorlauncher/com.projectorlauncher\.@com.projectorlauncher/.@g")
+  if [[ "$short" == *"$1"* ]]; then echo "$f" | tee -a evidence/focus.txt; return; fi
   sleep 1
 done; echo "Expected $1 saw $f"; return 1; }
 ui(){ adb shell uiautomator dump /sdcard/view.xml >/dev/null; adb exec-out cat /sdcard/view.xml > "evidence/$1.xml"; grep -q "$2" "evidence/$1.xml"; }
@@ -69,7 +70,7 @@ shot dots
 adb shell am start -W -a android.settings.SETTINGS
 sleep 2
 adb shell dumpsys window | grep mCurrentFocus > evidence/other.txt
-! grep -q "$pkg/" evidence/other.txt
+if grep -q "$pkg/" evidence/other.txt; then exit 1; fi
 key HOME
 expect "$pkg/.MainActivity"
 adb reboot
@@ -102,4 +103,24 @@ shot longhome
 adb shell dumpsys window | grep mCurrentFocus > evidence/longhome.txt
 key BACK
 adb shell dumpsys accessibility > evidence/accessibility.txt
+adb shell am start -W -n dev.lumatest.demo10/android.app.Activity
+sleep 1
+adb shell am start -W -n dev.lumatest.demo11/android.app.Activity
+sleep 1
+adb shell input keyevent --longpress KEYCODE_BACK
+sleep 2
+adb shell dumpsys window | grep mCurrentFocus | tee evidence/longback.txt
+key HOME
+expect "$pkg/.MainActivity"
+key DPAD_UP
+key DPAD_CENTER
+expect "$pkg/.SettingsActivity"
+key DPAD_DOWN
+key DPAD_CENTER
+sleep 1
+shot missing-mod
+key BACK
+expect "$pkg/.MainActivity"
+adb logcat -d -b crash >evidence/crash.txt
+if grep -q "$pkg" evidence/crash.txt; then exit 1; fi
 echo PASS > evidence/result.txt

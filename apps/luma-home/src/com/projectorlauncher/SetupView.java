@@ -1,7 +1,6 @@
 package com.projectorlauncher;
 
 import android.app.Activity;
-import android.app.AlertDialog;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Bitmap;
@@ -13,28 +12,12 @@ import android.graphics.Paint;
 import android.graphics.RectF;
 import android.graphics.Shader;
 import android.graphics.Typeface;
-import android.graphics.drawable.GradientDrawable;
-import android.net.wifi.ScanResult;
-import android.net.wifi.WifiManager;
-import android.os.Handler;
-import android.os.Looper;
 import android.provider.Settings;
-import android.text.Editable;
-import android.text.InputType;
-import android.text.TextWatcher;
-import android.view.Gravity;
 import android.view.KeyEvent;
-import android.view.View;
-import android.view.WindowInsets;
-import android.view.inputmethod.InputMethodManager;
-import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.Toast;
 
 import java.io.InputStream;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
 
 /** Мастер первичной настройки в стиле tvOS. */
 public class SetupView extends FrameLayout {
@@ -82,8 +65,6 @@ public class SetupView extends FrameLayout {
     private final Paint textFocusPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint checkPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint dotPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    
-    
 
     public SetupView(Context c) {
         super(c);
@@ -183,7 +164,8 @@ public class SetupView extends FrameLayout {
     private void finishSetup() {
         Prefs.putStr(getContext(), "setup_done", "1");
         try {
-            ((MainActivity) getContext()).showHome();
+            if(getContext() instanceof MainActivity)((MainActivity)getContext()).showHome();
+            else ((Activity)getContext()).finish();
         } catch (Throwable e) {
             ((Activity) getContext()).finish();
         }

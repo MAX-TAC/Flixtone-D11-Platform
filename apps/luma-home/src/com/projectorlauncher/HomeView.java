@@ -439,7 +439,8 @@ public class HomeView extends View {
     private void activate() {
         if (focusOnButtons) {
             if(btnIndex==0) SettingsActivity.openMod(getContext(),true);
-            else getContext().startActivity(new Intent(getContext(),btnIndex==1?WeatherActivity.class:SettingsActivity.class));
+            else if(btnIndex==1)getContext().startActivity(new Intent(getContext(),WeatherActivity.class).addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION));
+            else SettingsActivity.openMod(getContext(),false);
         } else if (focusIndex>=0 && focusIndex<apps.size()) {
             try { getContext().startActivity(apps.get(focusIndex).launch); }
             catch(RuntimeException e) {
@@ -487,6 +488,9 @@ public class HomeView extends View {
     @Override
     public boolean onKeyDown(int keyCode, KeyEvent event) {
         switch (keyCode) {
+            case KeyEvent.KEYCODE_MENU:
+                if(event.getRepeatCount()==0)getContext().startActivity(new Intent(getContext(),SettingsActivity.class).addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION));
+                return true;
             case KeyEvent.KEYCODE_DPAD_LEFT: moveLeft(); return true;
             case KeyEvent.KEYCODE_DPAD_RIGHT: moveRight(); return true;
             case KeyEvent.KEYCODE_DPAD_UP: moveUp(); return true;

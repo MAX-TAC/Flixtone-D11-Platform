@@ -22,6 +22,7 @@ public class SettingsActivity extends OverlayActivity {
     private int returnRow;
     private boolean locating;
     private String locationStatus="";
+    private PanelStyle style;
     private final Paint preview=new Paint(Paint.ANTI_ALIAS_FLAG);
     private int dp(int v) {return Math.round(v*getResources().getDisplayMetrics().density);}
     private String pref(String k,String def){return Prefs.getStr(this,k,def);}
@@ -43,71 +44,81 @@ public class SettingsActivity extends OverlayActivity {
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         getWindow().getDecorView().setSystemUiVisibility(5894);
+        style=new PanelStyle(this);
         root=new FrameLayout(this);
-        root.setBackgroundColor(0xBF000000);
+        root.setBackgroundColor(Color.TRANSPARENT);
         setContentView(root);
-        show(0,0);
+        show(1,0);
     }
     private void row(String title,String value,Runnable click) {
         final int position=list.getChildCount();
         LinearLayout line=new LinearLayout(this);
-        line.setGravity(Gravity.CENTER_VERTICAL); line.setPadding(dp(18),0,dp(16),0);
+        line.setGravity(Gravity.CENTER_VERTICAL); line.setPadding(dp(14),0,dp(14),0);
         line.setFocusable(true); line.setClickable(true);
-        TextView label=text(title,page==0?20:17,Color.WHITE);
-        TextView detail=text(value,15,0xFFBAD1E4);
-        detail.setMaxWidth(dp(205));
-        line.addView(label,new LinearLayout.LayoutParams(0,-1,1));
-        line.addView(detail,new LinearLayout.LayoutParams(-2,-1));
-        line.setBackground(box(0xFF373737,14));
+        LinearLayout words=new LinearLayout(this);words.setOrientation(1);words.setGravity(Gravity.CENTER_VERTICAL);
+        TextView label=text(title,18,style.text);
+        TextView detail=text(value,14,style.secondary);
+        words.addView(label,new LinearLayout.LayoutParams(-1,-2));
+        if(!value.equals("›"))words.addView(detail,new LinearLayout.LayoutParams(-1,-2));
+        View glyph=new View(this){
+            Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);
+            protected void onDraw(Canvas c){
+                paint.setColor(line.hasFocus()?style.surface:style.text);paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(dp(2));
+                float l=dp(3),t=dp(3),r=getWidth()-dp(3),b=getHeight()-dp(3),cx=getWidth()/2f,cy=getHeight()/2f;
+                if(position==1){c.drawCircle(cx,cy,dp(9),paint);c.drawLine(cx,cy,cx,cy-dp(6),paint);c.drawLine(cx,cy,cx+dp(5),cy,paint);}
+                else if(position==2){c.drawCircle(cx,cy,dp(5),paint);for(int i=0;i<8;i++){double a=i*Math.PI/4;c.drawLine(cx+(float)Math.cos(a)*dp(7),cy+(float)Math.sin(a)*dp(7),cx+(float)Math.cos(a)*dp(10),cy+(float)Math.sin(a)*dp(10),paint);}}
+                else {c.drawRoundRect(l,t,r,b,dp(3),dp(3),paint);if(position==0){c.drawLine(l,b,cx,cy,paint);c.drawLine(cx,cy,r,b,paint);}}
+            }
+        };
+        if(page==1){LinearLayout.LayoutParams icon=new LinearLayout.LayoutParams(dp(24),dp(24));icon.setMarginEnd(dp(14));line.addView(glyph,icon);}
+        line.addView(words,new LinearLayout.LayoutParams(0,-1,1));
+        line.setBackground(box(style.card,14));
         line.setOnFocusChangeListener((v,focus)->{
-            v.setBackground(box(focus?0xFF9ED3FF:0xFF373737,14));
-            label.setTextColor(focus?0xFF101D27:Color.WHITE);
-            detail.setTextColor(focus?0xFF123752:0xFFBAD1E4);
-            if(focus) selected=position;
+            v.setBackground(box(focus?style.text:style.card,14));
+            label.setTextColor(focus?style.surface:style.text);
+            detail.setTextColor(focus?style.surface:style.secondary);
+            glyph.invalidate();if(focus)selected=position;
         });
         line.setOnClickListener(v->click.run());
-        LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,dp(page==0?66:51));
-        lp.bottomMargin=dp(7);list.addView(line,lp);
+        LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,dp(44));
+        lp.bottomMargin=dp(4);list.addView(line,lp);
     }
     private void show(int category,int focus){
         page=category;
         root.removeAllViews();
         LinearLayout panel=new LinearLayout(this);
         panel.setOrientation(LinearLayout.VERTICAL);
-        panel.setBackground(box(0xF7292929,24));
-        panel.setPadding(dp(20),dp(16),dp(20),dp(14));
-        int width=Math.min(dp(page==0?388:492),getResources().getDisplayMetrics().widthPixels-dp(40));
-        FrameLayout.LayoutParams frame=new FrameLayout.LayoutParams(width,page==0?-2:-1,
-                page==0?Gravity.CENTER:Gravity.END|Gravity.CENTER_VERTICAL);
-        frame.setMargins(dp(20),dp(20),dp(20),dp(20));
+        panel.setBackground(box(0xBF000000,24));
+        panel.setElevation(dp(16));
+        panel.setPadding(dp(12),dp(14),dp(12),dp(12));
+        int width=Math.min(dp(380),(int)(getResources().getDisplayMetrics().widthPixels*.4f)-dp(24));
+        FrameLayout.LayoutParams frame=new FrameLayout.LayoutParams(width,-1,Gravity.END|Gravity.CENTER_VERTICAL);
+        frame.setMargins(dp(24),dp(24),dp(24),dp(24));
         root.addView(panel,frame);
         String[] names={"Настройки","Настройки лаунчера","Часы","Обои","Погода",""};
-        TextView title=text(names[category],23,Color.WHITE);
+        TextView title=text(names[category],22,style.text);
+        title.setGravity(Gravity.CENTER);
         title.setTypeface(Typeface.create("sans-serif-medium",0));
-        title.setPadding(dp(6),0,0,dp(8));
-        panel.addView(title,new LinearLayout.LayoutParams(-1,dp(55)));
+        title.setPadding(0,0,0,dp(8));
+        panel.addView(title,new LinearLayout.LayoutParams(-1,dp(36)));
         if(page==2) {
             panel.addView(new View(this) {
                 protected void onDraw(Canvas c) {
                     preview.setColor(0xFFE5F4FF);
-                    ClockFace.draw(c,"12:48",getWidth()/2f,getHeight()/2f,dp(80),font(),preview);
+                    ClockFace.draw(c,"12:48",getWidth()/2f,getHeight()/2f,dp(65),font(),preview);
                 }
-            },new LinearLayout.LayoutParams(-1,dp(105)));
+            },new LinearLayout.LayoutParams(-1,dp(85)));
         }
         ScrollView scroll=new ScrollView(this);
         scroll.setVerticalScrollBarEnabled(false);
         scroll.setDescendantFocusability(ViewGroup.FOCUS_AFTER_DESCENDANTS);
-        panel.addView(scroll,new LinearLayout.LayoutParams(-1,page==0?-2:0,page==0?0:1));
+        panel.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
         list=new LinearLayout(this); list.setOrientation(LinearLayout.VERTICAL);
         scroll.addView(list,new ScrollView.LayoutParams(-1,-2));
         String mode=pref("wallpaper","image");
         String cols=pref("cols","10");
         String city=getSharedPreferences("weather",0).getBoolean("disabled",false)?"Выключена":getSharedPreferences("weather",0).getString("city","Авто");
         switch(page) {
-            case 0:
-                row("Настройки лаунчера","›",()->show(1,0));
-                row("Настройки системы","›",()->{if(openMod(this,false)) finish();});
-                break;
             case 1:
                 row("Обои",WALL[index("wallpaper",MODES,"image")],()->sub(3));
                 row("Часы",ClockFace.NAMES[font()],()->sub(2));
@@ -147,7 +158,7 @@ public class SettingsActivity extends OverlayActivity {
                 break;
 
         }
-        if(page!=0) panel.addView(text("Luma Home   ·   0.3",13,0xFFB2B7BE),new LinearLayout.LayoutParams(-1,dp(25)));
+
         View target=list.getChildAt(Logic.visible(focus,list.getChildCount()));
         target.requestFocus();
         target.post(target::requestFocus);
@@ -193,8 +204,7 @@ public class SettingsActivity extends OverlayActivity {
         },"locate").start();
     }
     @Override public void onBackPressed(){
-        if(page==0) finish();
-        else if(page==1) show(0,0);
+        if(page==1) finish();
         else show(1,returnRow);
     }
     @Override public boolean dispatchKeyEvent(KeyEvent e){

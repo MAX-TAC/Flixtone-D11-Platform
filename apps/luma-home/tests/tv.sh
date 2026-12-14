@@ -70,14 +70,11 @@ key DPAD_DOWN
 key DPAD_DOWN
 shot apps
 key BACK
-key DPAD_UP
-key DPAD_CENTER
+key MENU
 expect "$pkg/.SettingsActivity"
-shot chooser
-ui chooser "Настройки системы"
-key DPAD_CENTER
 shot launcher
 ui launcher "Иконок в доке"
+! grep -q 'Кнопки пульта\|Недавние приложения\|Настройки системы' evidence/launcher.xml
 key DPAD_DOWN
 key DPAD_CENTER
 ui clock "Стиль"
@@ -86,9 +83,7 @@ shot dot-preview
 ui dot "Точечный"
 key BACK
 key BACK
-key BACK
 expect "$pkg/.MainActivity"
-key BACK
 shot dots
 key DPAD_UP
 key DPAD_LEFT
@@ -98,6 +93,41 @@ shot weather-fullscreen
 key BACK
 expect "$pkg/.MainActivity"
 key BACK
+key MENU
+key DPAD_DOWN
+key DPAD_DOWN
+key DPAD_CENTER
+ui weather-settings "Показывать погоду"
+key DPAD_CENTER
+ui weather-on "Включено"
+key DPAD_CENTER
+ui weather-off "Выключено"
+key DPAD_DOWN
+key DPAD_DOWN
+ui ip-focus "Определить по IP"
+shot weather-settings
+key BACK
+key BACK
+expect "$pkg/.MainActivity"
+adb shell pm grant "$pkg" android.permission.READ_MEDIA_IMAGES
+mkdir -p "$RUNNER_TEMP/gallery"
+cp apps/luma-home/assets/wallpaper.jpg "$RUNNER_TEMP/gallery/luma.jpg"
+adb shell mkdir -p /sdcard/Pictures
+adb push "$RUNNER_TEMP/gallery/luma.jpg" /sdcard/Pictures/luma.jpg
+adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Pictures/luma.jpg
+sleep 2
+key MENU
+key DPAD_CENTER
+key DPAD_DOWN
+key DPAD_CENTER
+expect "$pkg/.WallpaperPickerActivity"
+shot gallery
+ui gallery "luma.jpg"
+key DPAD_CENTER
+expect "$pkg/.SettingsActivity"
+key BACK
+key BACK
+expect "$pkg/.MainActivity"
 adb shell am start -W -a android.settings.SETTINGS
 sleep 2
 adb shell dumpsys window | grep mCurrentFocus > evidence/other.txt
@@ -164,11 +194,8 @@ grep -q 'dev.lumatest.demo10/' evidence/back-third.txt
 key HOME
 expect "$pkg/.MainActivity"
 key DPAD_UP
+for i in {1..3}; do key DPAD_RIGHT; done
 key DPAD_CENTER
-expect "$pkg/.SettingsActivity"
-key DPAD_DOWN
-key DPAD_CENTER
-sleep 1
 expect "com.android.tv.settings/"
 shot system-settings
 key BACK

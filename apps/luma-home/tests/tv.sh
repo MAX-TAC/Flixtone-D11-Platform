@@ -26,7 +26,15 @@ adb shell wm dismiss-keyguard
 adb install --no-incremental -r "$dir/build/LumaHome-0.2.apk"
 for apk in "$RUNNER_TEMP"/fakes/*.apk; do adb install --no-incremental "$apk" >/dev/null; done
 adb shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.LEANBACK_LAUNCHER -p "$pkg" | tee evidence/resolve.txt
+# Only on the disposable Google TV AVD after the qemu guard. The system image
+# gives the preinstalled TV Home precedence even after set-home-activity.
 adb shell cmd package set-home-activity --user 0 "$pkg/.MainActivity"
+adb shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME | tee evidence/home-before.txt
+if adb shell pm path com.google.android.tvlauncher | grep -q package:; then
+    adb shell pm disable-user --user 0 com.google.android.tvlauncher
+fi
+adb shell cmd package set-home-activity --user 0 "$pkg/.MainActivity"
+adb shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME | tee evidence/home-after.txt
 adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LEANBACK_LAUNCHER -p "$pkg"
 expect "$pkg/.MainActivity"
 sleep 2
@@ -89,6 +97,7 @@ sleep 15
 f2=$(adb shell dumpsys window | grep mCurrentFocus)
 echo "$f2" >> evidence/other.txt
 [[ "$f2" != *"$pkg/"* && "$f2" != *"null"* ]]
+[[ "$f" == *"com.android.tv.settings/"* && "$f2" == *"com.android.tv.settings/"* ]]
 key HOME
 expect "$pkg/.MainActivity"
 shot returned

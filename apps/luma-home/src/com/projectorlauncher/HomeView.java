@@ -219,7 +219,7 @@ public class HomeView extends View {
         removeCallbacks(tick);post(tick);
     }
     void pauseHome(){
-        active=false;removeCallbacks(tick);removeCallbacks(longPress);
+        active=false;invalidate();removeCallbacks(tick);removeCallbacks(longPress);
         centerDown=false;longPressFired=false;
         if(moveMode)cancelMove();
     }
@@ -596,7 +596,7 @@ public class HomeView extends View {
                 canvas.drawRoundRect(new RectF(l - dp(8), top - dp(8), l + size + dp(8), top + size + dp(8)),
                         dp(14), dp(14), bg);
             }
-            if(focused)drawTooltip(canvas,BUTTONS[i],l+size/2,top+size+dp(58));
+            if(focused && active)drawTooltip(canvas,BUTTONS[i],l+size/2,top+size+dp(58));
             drawGlyph(canvas, i, new RectF(l, top, l + size, top + size),
                     darkTextMode ? Color.parseColor("#1A1A1A") : Color.WHITE);
         }
@@ -681,7 +681,7 @@ public class HomeView extends View {
             }
         }
         canvas.restore();
-        if(!focusOnButtons && focusIndex<apps.size()){
+        if(active && !focusOnButtons && focusIndex<apps.size()){
             String label=moveMode?"Переместить  ·  OK — сохранить  ·  BACK — отменить":apps.get(focusIndex).label;
             float x=expandProgress>.2f?w/2:left+pad+(focusIndex%cols+.5f)*cell;
             drawTooltip(canvas,label,x,top);
@@ -694,7 +694,7 @@ public class HomeView extends View {
         float cy = top + rowH / 2f;
         boolean focused = !focusOnButtons && focusIndex == idx;
         boolean isMoving = moveMode && moveIndex == idx;
-        if(focused)icon*=1.08f;
+        if(focused)icon*=1.05f;
         float focusSize=Math.min(cell*.92f,rowH*.91f);
         RectF fr = new RectF(cx - focusSize / 2f, cy - focusSize / 2f,
                 cx + focusSize / 2f, cy + focusSize / 2f);
@@ -703,12 +703,25 @@ public class HomeView extends View {
         }
         android.graphics.drawable.Drawable d = app.icon;
         if (d != null) {
+            canvas.save();
+            if(focused){
+                platePath.reset();
+                platePath.addRoundRect(fr,dp(14),dp(14),Path.Direction.CW);
+                canvas.clipPath(platePath);
+            }
             float il = cx - icon / 2f;
             float it = cy - icon / 2f;
             d.setBounds((int) il, (int) it, (int) (il + icon), (int) (it + icon));
             d.draw(canvas);
+            canvas.restore();
+        }
+        if(focused && !isMoving){
+            moveBorderPaint.setStrokeWidth(dp(2));
+            moveBorderPaint.setColor(0xFFA8DCFF);
+            canvas.drawRoundRect(fr,dp(14),dp(14),moveBorderPaint);
         }
         if (isMoving || (longPressFired && focused)) {
+            moveBorderPaint.setStrokeWidth(dp(4));moveBorderPaint.setColor(0xFF4C8DFF);
             canvas.drawRoundRect(fr, dp(14), dp(14), moveBorderPaint);
         }
     }

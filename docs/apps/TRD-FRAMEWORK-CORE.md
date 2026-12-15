@@ -1,5 +1,7 @@
 # `com.trd.framework` — ядро работы с железом проектора
 
+> **Errata exact-8054, 2026-12-01:** проверенная библиотека `/vendor/priv-app/trdmiddle/lib/arm/libtrdmiddle.so` из исходного super — **ELF32 ARM**, не arm64. SHA и прямые зависимости зафиксированы в [firmware-integration.json](../../research/oem-mod-audit/2026-12-01/firmware-integration.json). Прежнее описание архитектуры ниже не использовать для выбора ABI при переносе интерфейса.
+
 Дата: 2026-11-24. Источник: DEX (2.1 МБ), `libtrdmiddle.so` (arm64, 104 КБ), `libopencv_java4.so`.
 Уровень: **`STATIC_CONFIRMED`**.
 

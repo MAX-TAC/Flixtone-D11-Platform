@@ -1,0 +1,296 @@
+{
+  "level": "STATIC_CONFIRMED",
+  "device_access": false,
+  "apk_changed": false,
+  "apks": {
+    "mod-protection": {
+      "dex": [
+        {
+          "file": "classes.dex",
+          "header_sha1_adler32": "PASS"
+        }
+      ],
+      "manifest_classes_present": [
+        "com.coolux.source.activity.HighTemperatureActivity",
+        "com.coolux.source.activity.FanDetectionActivity",
+        "com.coolux.source.activity.DustproofActivity",
+        "com.coolux.source.service.BootupReceiver",
+        "com.coolux.source.service.BrightReceiver",
+        "com.coolux.source.service.TimeService",
+        "androidx.startup.InitializationProvider"
+      ]
+    },
+    "mod-trdservice": {
+      "dex": [
+        {
+          "file": "classes.dex",
+          "header_sha1_adler32": "PASS"
+        }
+      ],
+      "manifest_classes_present": [
+        "com.trd.service.MainActivity",
+        "com.trd.service.TrdService",
+        "com.trd.service.system.shutdown.PreShutdownReceiver",
+        "androidx.startup.InitializationProvider"
+      ]
+    },
+    "stock-keystone": {
+      "dex": [
+        {
+          "file": "classes.dex",
+          "header_sha1_adler32": "PASS"
+        }
+      ],
+      "manifest_classes_present": [
+        "com.rjpj.tcorrection.FourCornerActivity",
+        "com.rjpj.tcorrection.DigitalZoomActivity",
+        "com.rjpj.tcorrection.HVKeystoneActivity",
+        "com.rjpj.tcorrection.MainActivity",
+        "com.rjpj.tcorrection.TCorrectionBroadcastReceiver",
+        "androidx.startup.InitializationProvider"
+      ]
+    }
+  },
+  "native": [
+    {
+      "partition": "system_a",
+      "path": "/system/lib/librjpj_private_function.so",
+      "sha256": "5fc3f493f7914998e2fd6027802cc1f845dfb6679f2b7b442dfa1de5b7a19728",
+      "bits": 32,
+      "machine": 40,
+      "needed": [
+        "libnativehelper.so",
+        "liblog.so",
+        "libc++.so",
+        "libc.so",
+        "libm.so",
+        "libdl.so"
+      ],
+      "jni_expected": [
+        "Java_com_trd_service_jni_MotorJNI_GetLimiterFront",
+        "Java_com_trd_service_jni_MotorJNI_GetLimiterBack",
+        "Java_com_trd_service_jni_MotorJNI_RunMotorFront",
+        "Java_com_trd_service_jni_MotorJNI_RunMotorBack",
+        "Java_com_trd_service_jni_MotorJNI_RunMotorStop"
+      ],
+      "jni_missing": [],
+      "export_sample": [
+        "Java_com_trd_service_jni_MotorJNI_GetLimiterBack",
+        "Java_com_trd_service_jni_MotorJNI_GetLimiterFront",
+        "Java_com_trd_service_jni_MotorJNI_GetMissStep",
+        "Java_com_trd_service_jni_MotorJNI_GetPwrOnStep",
+        "Java_com_trd_service_jni_MotorJNI_GetResetStep",
+        "Java_com_trd_service_jni_MotorJNI_GetReturnCnt",
+        "Java_com_trd_service_jni_MotorJNI_GetRunStep",
+        "Java_com_trd_service_jni_MotorJNI_GetSumStep",
+        "Java_com_trd_service_jni_MotorJNI_RunMotorBack",
+        "Java_com_trd_service_jni_MotorJNI_RunMotorFront",
+        "Java_com_trd_service_jni_MotorJNI_RunMotorStop",
+        "Java_com_trd_service_jni_MotorJNI_SetMissStep",
+        "Java_com_trd_service_jni_MotorJNI_SetPwrOnStep",
+        "Java_com_trd_service_jni_MotorJNI_SetResetStep",
+        "Java_com_trd_service_jni_MotorJNI_SetReturnCnt",
+        "Java_com_trd_service_jni_MotorJNI_SetRunStep",
+        "Java_com_trd_service_jni_MotorJNI_SetSumStep",
+        "Java_com_trd_service_jni_MotorJNI_ioctl"
+      ],
+      "direct_dependencies_present": {
+        "libnativehelper.so": true,
+        "liblog.so": true,
+        "libc++.so": true,
+        "libc.so": true,
+        "libm.so": true,
+        "libdl.so": true
+      }
+    },
+    {
+      "partition": "system_a",
+      "path": "/system/lib/libi2c_jni.so",
+      "sha256": "0499727b71adad604b55c44a73b308f0e727b109ac19f02f203ce770d303c101",
+      "bits": 32,
+      "machine": 40,
+      "needed": [
+        "libnativehelper.so",
+        "liblog.so",
+        "libc++.so",
+        "libc.so",
+        "libm.so",
+        "libdl.so"
+      ],
+      "jni_expected": [
+        "Java_com_rjpj_tcorrection_I2CDevice_open",
+        "Java_com_rjpj_tcorrection_I2CDevice_close",
+        "Java_com_rjpj_tcorrection_I2CDevice_readRegister",
+        "Java_com_rjpj_tcorrection_I2CDevice_writeRegister"
+      ],
+      "jni_missing": [],
+      "export_sample": [
+        "Java_com_rjpj_tcorrection_I2CDevice_close",
+        "Java_com_rjpj_tcorrection_I2CDevice_open",
+        "Java_com_rjpj_tcorrection_I2CDevice_readRegister",
+        "Java_com_rjpj_tcorrection_I2CDevice_writeRegister"
+      ],
+      "direct_dependencies_present": {
+        "libnativehelper.so": true,
+        "liblog.so": true,
+        "libc++.so": true,
+        "libc.so": true,
+        "libm.so": true,
+        "libdl.so": true
+      }
+    },
+    {
+      "partition": "vendor_a",
+      "path": "/priv-app/trdmiddle/lib/arm/libtrdmiddle.so",
+      "sha256": "81f8c4c0508418153c4724384842fe1fe4e1e29fb11b69c3233ffc798cd142d0",
+      "bits": 32,
+      "machine": 40,
+      "needed": [
+        "libopencv_java4.so",
+        "liblog.so",
+        "libm.so",
+        "libc++_shared.so",
+        "libdl.so",
+        "libc.so"
+      ],
+      "jni_expected": [],
+      "jni_missing": [],
+      "export_sample": [],
+      "direct_dependencies_present": {
+        "libopencv_java4.so": true,
+        "liblog.so": true,
+        "libm.so": true,
+        "libc++_shared.so": true,
+        "libdl.so": true,
+        "libc.so": true
+      }
+    },
+    {
+      "partition": "vendor_a",
+      "path": "/priv-app/trdmiddle/lib/arm/libopencv_java4.so",
+      "sha256": "424bd8f36798e24282d497ebc89bc55653acebfc64e26318090955dd8dd673e4",
+      "bits": 32,
+      "machine": 40,
+      "needed": [
+        "libdl.so",
+        "libm.so",
+        "liblog.so",
+        "libjnigraphics.so",
+        "libz.so",
+        "libmediandk.so",
+        "libc.so",
+        "libc++_shared.so"
+      ],
+      "jni_expected": [],
+      "jni_missing": [],
+      "export_sample": []
+    },
+    {
+      "partition": "vendor_a",
+      "path": "/priv-app/trdmiddle/lib/arm/libc++_shared.so",
+      "sha256": "f1a369c68c00d7186838c78ef33a6b82e4423298e224a49892b7f246c824de7c",
+      "bits": 32,
+      "machine": 40,
+      "needed": [
+        "libc.so",
+        "libdl.so"
+      ],
+      "jni_expected": [],
+      "jni_missing": [],
+      "export_sample": []
+    },
+    {
+      "partition": "system_a",
+      "path": "/system/apex/com.android.art/lib/libnativehelper.so",
+      "sha256": "70ded5ae16beba1c71fabaea77efad0364f1d0c3c2f278ffde6010ec3c324fa5",
+      "bits": 32,
+      "machine": 40,
+      "needed": [
+        "liblog.so",
+        "libc.so",
+        "libm.so",
+        "libdl.so"
+      ],
+      "jni_expected": [],
+      "jni_missing": [],
+      "export_sample": []
+    },
+    {
+      "partition": "system_a",
+      "path": "/system/lib/liblog.so",
+      "sha256": "6f8c4c36abebba15e5a5a1ebea8dade8b8cf77f89c3b7b0dd97799b6273bf2e7",
+      "bits": 32,
+      "machine": 40,
+      "needed": [
+        "libc++.so",
+        "libc.so",
+        "libm.so",
+        "libdl.so"
+      ],
+      "jni_expected": [],
+      "jni_missing": [],
+      "export_sample": []
+    },
+    {
+      "partition": "system_a",
+      "path": "/system/lib/libc++.so",
+      "sha256": "32a9596f5910e1273b3b7a6ff5f732ce142d1b80f472e6e4cd733dd59de3f0e9",
+      "bits": 32,
+      "machine": 40,
+      "needed": [
+        "libc.so",
+        "libm.so",
+        "libdl.so"
+      ],
+      "jni_expected": [],
+      "jni_missing": [],
+      "export_sample": []
+    },
+    {
+      "partition": "system_a",
+      "path": "/system/apex/com.android.runtime/lib/bionic/libc.so",
+      "sha256": "66c77b5dd3be07ea2efc8314f2c81b70e042f5611ea705313ba209144b303633",
+      "bits": 32,
+      "machine": 40,
+      "needed": [
+        "ld-android.so",
+        "libdl.so"
+      ],
+      "jni_expected": [],
+      "jni_missing": [],
+      "export_sample": []
+    },
+    {
+      "partition": "system_a",
+      "path": "/system/apex/com.android.runtime/lib/bionic/libm.so",
+      "sha256": "c3b7332b7ebf67e518d0eee06fbd35dd2666a7d6339a65fe5f3178407ba24b15",
+      "bits": 32,
+      "machine": 40,
+      "needed": [
+        "libc.so"
+      ],
+      "jni_expected": [],
+      "jni_missing": [],
+      "export_sample": []
+    },
+    {
+      "partition": "system_a",
+      "path": "/system/apex/com.android.runtime/lib/bionic/libdl.so",
+      "sha256": "de1f77d4c651291e73ca4123a91c8cbd52ed1dd691bfe4d24dbe5a50427e7b28",
+      "bits": 32,
+      "machine": 40,
+      "needed": [
+        "ld-android.so"
+      ],
+      "jni_expected": [],
+      "jni_missing": [],
+      "export_sample": []
+    }
+  ],
+  "limitation": "Direct ELF dependencies/JNI exports/DEX integrity only; no Android runtime or hardware execution",
+  "owner_decisions": {
+    "date": "2026-12-01",
+    "protection_nonpersistent": "Intentional updateable TEST firmware variant; retain OEM startup/watchdog; owner plans persistent in RELEASE",
+    "geometry_tilt": "Existing horizontal/vertical correction, not image rotation"
+  }
+}

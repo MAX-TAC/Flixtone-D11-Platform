@@ -1,0 +1,57 @@
+{
+  "status": "BUILT_UNTESTED",
+  "device_access": false,
+  "source_commit": "12273639681591f93e39db28f848bc2cf230f659",
+  "exact_ci": "https://github.com/MAX-TAC/Projector-Soft/actions/runs/46663449258",
+  "androidx_ci": "https://github.com/MAX-TAC/Projector-Soft/actions/runs/46660592847",
+  "ci_conclusion": "success",
+  "local_download_verification": "Archive digests, APK SHA256SUMS, certificate, shared UID, versionCode and source commit verified on downloaded final payloads",
+  "artifact_retention_until": "2026-12-15",
+  "androidx_baseline": {
+    "source_commit": "0decf3da8b166120e7c0602317d8f21d0cbbcb6c",
+    "tests": 107,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "suites": 14,
+    "artifact_id": 15494392746,
+    "archive_sha256": "e51305c3a4aa1484aa7a508b76fe04fef6edee661df1f766a7d5007f76ea5fb9",
+    "final_exact_job_reran_androidx": true
+  },
+  "certificate_sha256": "c8a2e9bccf597c2fb6dc66bee293fc13f2fc47ec77bc6b2b0d52c11f51192ab8",
+  "settings": {
+    "versionCode": 240,
+    "apk_sha256_from_ci": "0d2719e7ec21fdc032a4ba18bb74e4632f26e7ba78c26981eb9bfeb292904bca",
+    "artifact_id": 15494369495,
+    "archive_sha256": "148e75676987b30d589c04978c7105fa435ab8c416b564e9031a0965897dbf13",
+    "artifact_url": "https://github.com/MAX-TAC/Projector-Soft/actions/runs/46663449258/artifacts/15494369495",
+    "signature_verified_locally": true,
+    "watchdog": "Enabled private boot/update receiver and service; system UID target verified; replacement when KuSettings absent or explicitly disabled; no duplicate owner"
+  },
+  "geometry": {
+    "package": "com.rjpj.tcorrection",
+    "label_all_locales": "Projection Correction",
+    "versionCode": 34,
+    "versionName": "14",
+    "apk_sha256_from_ci": "e3cc4a2ae43070f26459fdd6060fb4b1520ba314d3f1dd7a817fef6695e025c8",
+    "artifact_id": 15496048180,
+    "archive_sha256": "ab4173d4988c02d3182f23f7a8200c7245217e3aa54109ee2a5dca3e025aaf3e",
+    "artifact_url": "https://github.com/MAX-TAC/Projector-Soft/actions/runs/46663449258/artifacts/15496048180",
+    "signature_verified_locally": true,
+    "original_resource_ids_preserved": 1586,
+    "original_method_changes": [
+      "FourCornerActivity.checkDisplay: read-only presentation callback",
+      "HVKeystoneActivity.checkDisplay: read-only presentation callback",
+      "DigitalZoomActivity.checkDisplay: read-only presentation callback"
+    ],
+    "original_key_reset_hardware_methods": "Unchanged after build/decode comparison",
+    "helper_dex": "classes2.dex",
+    "graphics": "16x9 medium vector grid, light field/dark lines, center circle/cross, original selected corner and XY readout, stored-coordinate area and asymmetric LT/LB/RB/RT zoom outline, Roboto labels"
+  },
+  "limitations": [
+    "No projector install or hardware geometry/thermal test",
+    "Watchdog tests do not establish all other dependencies needed to remove KuSettings",
+    "Stored coordinate readback is not proof of physical hardware application",
+    "Local SDK37 and official CI SDK33 builds may have different APK bytes; use CI hashes for the published artifacts"
+  ]
+}
